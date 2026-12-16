@@ -13,6 +13,7 @@
 | 2026-12-16 | 03 | Claude Code | [Restyle the technician date picker and move completed jobs down](2026-12-16-03-claude-code.md) |
 | 2026-12-16 | 04 | Claude Code | [Make the demo day busy](2026-12-16-04-claude-code.md) |
 | 2026-12-16 | 05 | Claude Code | [Show completed jobs by day on the owner dashboard](2026-12-16-05-claude-code.md) |
+| 2026-12-16 | 06 | Codex | [Manually test the hosted demo on desktop and mobile](2026-12-16-06-codex.md) |
 
 ## Adding sessions
 
@@ -130,3 +131,10 @@
 - Sticking point. Another session was editing the same folder, so this work moved to its own Git worktree.
 - Sticking point. Turbo dropped the `#job-history` anchor when the lower date form was submitted, which sent the owner back to the top. That form now submits without Turbo.
 - Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary.
+
+### 2026-12-16 · 06 · Codex
+
+- Findings. The owner can read a closed job at its direct history link, but the dashboard offers no path to find a closed job that never had a visit. Mobile Timeline cards omit visible time windows, and two visits for the same job have identical technician link names. Theo's hosted hours differ from the documented weekday fixture.
+- Sticking point. The mobile override initially applied to the second booking tab. Closing that tab and applying the override again let the desktop and mobile sizes be verified in the QA tab.
+- First fix. The user approved a Closed jobs list under a shared Job history date picker. The new browser test reached the owner dashboard and failed because the list was missing. It passed after the implementation, along with the full Rails and Chrome suites.
+- Scope and gaps. The transcript excludes browser and tool calls, tool output, screenshots, and system-provided context. The assessment records the limits of role, account, and browser coverage.

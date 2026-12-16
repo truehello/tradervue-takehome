@@ -122,28 +122,28 @@ class DashboardTest < ActionDispatch::IntegrationTest
 
     get "/dashboard", params: { date: "2027-03-09" }
 
-    assert_equal [ "No hot water", "Leaking kitchen tap" ], css_select("#job-history li a").map(&:text)
-    assert_select "#job-history a[href=?]", "/job-history/#{jobs(:tap).id}"
-    assert_select "#job-history li", /No hot water.*Complete.*11:59 p.m./m
+    assert_equal [ "No hot water", "Leaking kitchen tap" ], css_select("#completed-jobs li a").map(&:text)
+    assert_select "#completed-jobs a[href=?]", "/job-history/#{jobs(:tap).id}"
+    assert_select "#completed-jobs li", /No hot water.*Complete.*11:59 p.m./m
 
     get "/dashboard"
 
-    assert_equal [ day_after.title ], css_select("#job-history li a").map(&:text)
-    assert_not_includes css_select("#job-history").text, day_before.title
+    assert_equal [ day_after.title ], css_select("#completed-jobs li a").map(&:text)
+    assert_not_includes css_select("#completed-jobs").text, day_before.title
   end
 
   test "a day without completed jobs says so" do
     get "/dashboard", params: { date: "2027-03-09" }
 
-    assert_select "#job-history li", 0
-    assert_select "#job-history", /No jobs were completed on this day/
+    assert_select "#completed-jobs li", 0
+    assert_select "#completed-jobs", /No jobs were completed on this day/
   end
 
   test "both date pickers show the chosen day and keep the list view, and the lower one returns to its table" do
     get "/dashboard", params: { date: "2027-03-09", view: "list" }
 
     assert_select "#schedule-date", "Tuesday, March 9, 2027"
-    assert_select "#completed-date", "Tuesday, March 9, 2027"
+    assert_select "#history-date", "Tuesday, March 9, 2027"
     assert_select "#technician-schedule a[aria-label='Next day'][href=?]", "/dashboard?date=2027-03-10&view=list"
     assert_select "#job-history a[aria-label='Next day'][href=?]", "/dashboard?date=2027-03-10&view=list#job-history"
     assert_select "#job-history form[action=?] input[type=hidden][name=view][value=list]", "/dashboard#job-history"

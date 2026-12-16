@@ -68,7 +68,7 @@ class RolesTest < ApplicationSystemTestCase
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, page.evaluate_script("window.innerWidth")
 
     visit "/dashboard"
-    within("#job-history") { click_link archived_job.title }
+    within("#completed-jobs") { click_link archived_job.title }
     assert_selector "h1", exact_text: archived_job.title
     assert_selector "#visits li", text: "Replaced the fixture."
     assert_no_selector "main form"
@@ -85,19 +85,57 @@ class RolesTest < ApplicationSystemTestCase
     assert_text "No jobs were completed on this day."
 
     within("#job-history") { find("a[aria-label='Previous day']").send_keys :enter }
-    assert_selector "#job-history li", text: "Outdoor light repaired"
+    assert_selector "#completed-jobs li", text: "Outdoor light repaired"
     assert_dates Date.yesterday
-    assert_completed_jobs_in_view
+    assert_job_history_in_view
 
     within("#technician-schedule") { pick_date Date.tomorrow }
     assert_dates Date.tomorrow
     assert_selector "#day-board", text: "Leaking kitchen tap"
-    assert_no_selector "#job-history li"
+    assert_no_selector "#completed-jobs li"
 
     within("#job-history") { pick_date Date.yesterday }
-    assert_selector "#job-history li", text: "Outdoor light repaired"
+    assert_selector "#completed-jobs li", text: "Outdoor light repaired"
     assert_dates Date.yesterday
-    assert_completed_jobs_in_view
+    assert_job_history_in_view
+  end
+
+  test "the owner finds a job with no visits on the day it was closed" do
+    # At 6:30 p.m. in Victoria, it is already the next day in UTC.
+    travel_to Date.current.in_time_zone.change(hour: 18, min: 30)
+    title = "Blocked drain"
+    reason = "Customer hired someone else."
+    earlier_job = customers(:ana).jobs.create!(title: "Loose gate latch", address: "25 Fictional Street, Victoria",
+      closed_at: 1.hour.ago, closed_reason: "Customer canceled the work.")
+
+    sign_in_as "office"
+    click_link "Book job"
+    select "Ana Demo", from: "Customer"
+    fill_in "Service", with: title, exact: true
+    check "Schedule later"
+    click_button "Save job"
+    click_link "Close job"
+    fill_in "Reason", with: reason
+    click_button "Close job"
+    assert_text "Job closed."
+    sign_out
+
+    sign_in_as "owner"
+    within("#closed-jobs") do
+      assert_equal [ title, earlier_job.title ], all(:link).map(&:text)
+      assert_selector "li", text: /Blocked drain.*Ana Demo.*6:30 p\.m\./m
+      click_link title
+    end
+    assert_selector "h1", exact_text: title
+    assert_text reason
+    assert_text "No visits yet."
+
+    click_link "Back to dashboard"
+    within("#job-history") { pick_date Date.tomorrow }
+    within("#closed-jobs") do
+      assert_text "No jobs were closed on this day."
+      assert_no_link title
+    end
   end
 
   test "adding a role to the form before submitting it doesn't change the role" do
@@ -128,10 +166,10 @@ class RolesTest < ApplicationSystemTestCase
     def assert_dates(date)
       label = date.strftime("%A, %B %-d, %Y")
       assert_selector "#schedule-date", exact_text: label
-      assert_selector "#completed-date", exact_text: label
+      assert_selector "#history-date", exact_text: label
     end
 
-    def assert_completed_jobs_in_view
+    def assert_job_history_in_view
       assert_equal "#job-history", URI(page.current_url).fragment.then { "##{it}" }
       top = page.evaluate_script("document.querySelector('#job-history').getBoundingClientRect().top")
       assert_operator top, :>=, 0

@@ -1,0 +1,17 @@
+<% if jobs.any? %>
+  <ul class="rows mt-3">
+    <% jobs.each do |job| %>
+      <li class="row flex-wrap sm:flex-nowrap">
+        <div class="min-w-0 grow basis-full sm:basis-auto">
+          <%= link_to job.title, job_history_path(job), class: "row-link" %>
+          <p class="mt-0.5 text-sm text-slate-600"><%= job.customer.name %></p>
+        </div>
+        <%= render "jobs/status", job: job %>
+        <span class="text-sm text-slate-600"><%= clock(job.closed_at || job.completed_at) %></span>
+        <%= icon "right", "hidden size-4 text-slate-600 sm:block" %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty mt-3"><%= empty_message %></p>
+<% end %>

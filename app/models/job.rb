@@ -12,6 +12,7 @@ class Job < ApplicationRecord
 
   scope :open, -> { where(completed_at: nil, closed_at: nil) }
   scope :completed_on, ->(date) { where(completed_at: date.in_time_zone.all_day) }
+  scope :closed_on, ->(date) { where(closed_at: date.in_time_zone.all_day) }
   # The office queue: work remains and no visit is scheduled or in progress.
   scope :awaiting_booking, -> { open.where.not(id: Visit.active.select(:job_id)) }
   scope :awaiting_return, -> { awaiting_booking.where(id: Visit.completed.select(:job_id)) }
