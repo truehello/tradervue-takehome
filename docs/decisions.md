@@ -45,6 +45,7 @@ The user agreed to a single **Book job** page, so the office can do everything d
 - **Both or neither.** The job and its visit are saved in one database transaction. If the technician is already booked, neither is saved and the form keeps what was typed. [`JobBooking`](../app/models/job_booking.rb) does this and reuses the same booking rules as every other visit.
 - **Schedule later** saves the job alone, and it appears in the Unscheduled list.
 - **Start and end times** replace start and length on every booking form. Choosing a start suggests an end two hours later. Changing the start afterwards keeps the visit the same length.
+- **Only times that can be booked are offered.** For today, the lists leave out starts that have passed in Victoria time. The last start is 6 p.m. and the last end is 7 p.m. End times begin an hour after the chosen start. Once today’s last start has passed, the date field begins at tomorrow. The server still checks the times on saving, since a form can sit open. Choosing a technician also leaves out their days off, hours outside their shift, and existing visits. Rescheduling ignores the visit being moved, so its own time stays available. If availability can’t be loaded, the lists go back to company hours and the server still refuses a taken time.
 - **Add customer** opens the customer form, then returns with the new customer chosen. Anything already typed on the Book job page is lost, so the customer is the first question.
 
 ### Customer names and addresses

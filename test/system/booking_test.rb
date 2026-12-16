@@ -3,16 +3,21 @@ require "application_system_test_case"
 class OfficeBookingTest < ApplicationSystemTestCase
   test "two office staff try for the same technician, and the second sees the conflict" do
     open_booking_form "Leaking kitchen tap"
-    using_session("second office worker") { open_booking_form "No hot water" }
+    using_session("second office worker") do
+      open_booking_form "No hot water"
+      choose_visit from: "11:30 a.m.", to: "12:30 p.m."
+    end
 
     book from: "10:00 a.m.", to: "12:00 p.m."
     assert_text "Visit booked. Call Ana Demo at 250-555-0101"
     assert_selector "#visits li", text: "10:00 a.m. to 12:00 p.m."
 
     using_session("second office worker") do
-      book from: "11:30 a.m.", to: "12:30 p.m."
+      click_button "Save visit"
       assert_selector "[role=alert]", text: "Sam is already booked during that time."
-      assert_select "Start time", selected: "11:30 a.m."
+      assert_select "Technician", selected: "Sam"
+      assert_select "Start time", selected: "Choose a start time"
+      assert_equal "12:00 p.m.", offered("Start time").find { it.end_with?("p.m.") }
       within("#day-board") { assert_text "Leaking kitchen tap" }
 
       open_page "Schedule"
@@ -137,7 +142,6 @@ class OfficeBookingTest < ApplicationSystemTestCase
   end
 
   test "books a new job and its visit on one page, and a conflict keeps everything typed" do
-    create_visit job: jobs(:heater), from: "10:00", to: "12:00"
     sign_in_as "office"
     click_link "Book job"
     assert_selector "h1", exact_text: "Book job"
@@ -145,7 +149,9 @@ class OfficeBookingTest < ApplicationSystemTestCase
     select "Ana Demo", from: "Customer"
     fill_in "Service address", with: "5 Test Road"
     fill_in "Service", with: "Blocked drain", exact: true
-    book from: "11:00 a.m.", button: "Save job"
+    choose_visit from: "11:00 a.m."
+    create_visit job: jobs(:heater), from: "10:00", to: "12:00"
+    click_button "Save job"
 
     assert_selector "[role=alert]", text: "Sam is already booked during that time."
     assert_select "Customer", selected: "Ana Demo"
@@ -174,6 +180,7 @@ class OfficeBookingTest < ApplicationSystemTestCase
 
   test "choosing a start time suggests two hours, then keeps the chosen length" do
     open_booking_form "Leaking kitchen tap"
+    fill_in "Date", with: Date.tomorrow
 
     select "9:00 a.m.", from: "Start time"
     assert_select "End time", selected: "11:00 a.m."
@@ -183,6 +190,107 @@ class OfficeBookingTest < ApplicationSystemTestCase
 
     select "6:00 p.m.", from: "Start time"
     assert_select "End time", selected: "7:00 p.m."
+  end
+
+  test "only offers times that can still be booked, in Victoria time" do
+    page.driver.browser.execute_cdp("Emulation.setTimezoneOverride", timezoneId: "Asia/Tokyo")
+    travel_to Time.zone.local(2026, 12, 16, 11, 5) do
+      open_form_at_current_time "Book visit for Leaking kitchen tap"
+
+      assert_equal [ "11:30 a.m.", "6:00 p.m." ], offered("Start time").values_at(0, -1)
+      assert_equal [ "12:30 p.m.", "7:00 p.m." ], offered("End time").values_at(0, -1)
+
+      select "3:00 p.m.", from: "Start time"
+      assert_select "End time", selected: "5:00 p.m."
+      assert_equal [ "4:00 p.m.", "7:00 p.m." ], offered("End time").values_at(0, -1)
+
+      fill_in "Date", with: Date.tomorrow
+      assert_equal [ "7:00 a.m.", "6:00 p.m." ], offered("Start time").values_at(0, -1)
+      assert_select "Start time", selected: "3:00 p.m."
+      assert_select "End time", selected: "5:00 p.m."
+
+      select "9:00 a.m.", from: "Start time"
+      fill_in "Date", with: Date.current
+      assert_select "Start time", selected: "Choose a start time"
+      assert_select "End time", selected: "Choose an end time"
+      assert_equal "11:30 a.m.", offered("Start time").first
+    end
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setTimezoneOverride", timezoneId: "")
+  end
+
+  test "rescheduling a missed visit asks for a new date, then keeps its length" do
+    travel_to Time.zone.local(2026, 12, 16, 11, 5) do
+      create_visit on: Date.yesterday, from: "8:00", to: "11:00"
+      sign_in_as "office"
+      set_browser_clock
+      open_page "Customers"
+      click_link "Ana Demo"
+      click_link "Leaking kitchen tap"
+      click_link "Reschedule"
+
+      assert_select "Start time", selected: "No times available on this day"
+      assert_empty offered("Start time")
+
+      click_link "Back to job"
+      assert_selector "h1", exact_text: "Leaking kitchen tap"
+      page.go_back
+      assert_selector "h1", exact_text: "Reschedule visit"
+      assert_select "Start time", selected: "No times available on this day"
+
+      fill_in "Date", with: Date.tomorrow
+      assert_select "Start time", selected: "Choose a start time"
+      assert_equal [ "7:00 a.m.", "6:00 p.m." ], offered("Start time").values_at(0, -1)
+      select "9:00 a.m.", from: "Start time"
+      assert_select "End time", selected: "12:00 p.m."
+    end
+  end
+
+  test "only offers times when the chosen technician is free" do
+    tomorrow = WeeklySchedule.day_for(Date.tomorrow)
+    users(:sam).update!(weekly_hours: { tomorrow => { start: "09:00", end: "17:00" } })
+    create_visit job: jobs(:heater), from: "11:00", to: "12:00"
+    open_booking_form "Leaking kitchen tap"
+    fill_in "Date", with: Date.tomorrow
+    select "8:00 a.m.", from: "Start time"
+
+    select "Sam", from: "Technician"
+    assert_select "Start time", selected: "Choose a start time"
+    assert_equal [ "9:00 a.m.", "9:30 a.m.", "10:00 a.m.", "12:00 p.m." ], offered("Start time").first(4)
+    assert_equal "4:00 p.m.", offered("Start time").last
+
+    select "9:30 a.m.", from: "Start time"
+    assert_select "End time", selected: "11:00 a.m."
+    assert_equal [ "10:30 a.m.", "11:00 a.m." ], offered("End time")
+
+    select "Priya", from: "Technician"
+    assert_select "End time", with_options: [ "7:00 p.m." ]
+    assert_select "Start time", selected: "9:30 a.m."
+
+    select "Sam", from: "Technician"
+    fill_in "Date", with: Date.tomorrow + 1
+    assert_select "Start time", selected: "No times available on this day"
+  end
+
+  test "if availability can't be loaded, company hours are offered and the server still refuses a taken time" do
+    create_visit job: jobs(:heater), from: "10:00", to: "12:00"
+    open_booking_form "Leaking kitchen tap"
+    page.execute_script("const load = fetch; window.fetch = (url, ...rest) => String(url).includes('/availability') ? Promise.reject(new Error('offline')) : load(url, ...rest)")
+
+    book from: "11:00 a.m."
+
+    assert_selector "[role=alert]", text: "Sam is already booked during that time."
+  end
+
+  test "rescheduling still offers the visit's own time" do
+    create_visit from: "10:00", to: "12:00"
+    create_visit job: jobs(:heater), from: "13:00", to: "14:00"
+    sign_in_as "office"
+    visit "/jobs/#{jobs(:tap).id}"
+    click_link "Reschedule"
+
+    assert_select "End time", selected: "12:00 p.m.", options: [ "Choose an end time", "11:00 a.m.", "11:30 a.m.", "12:00 p.m.", "12:30 p.m.", "1:00 p.m." ]
+    assert_select "Start time", selected: "10:00 a.m."
   end
 
   test "schedule later hides the visit fields and puts the job in the unscheduled list" do
@@ -238,11 +346,32 @@ class OfficeBookingTest < ApplicationSystemTestCase
       assert_selector "h1", exact_text: "Book a visit"
     end
 
-    def book(from:, to: nil, button: "Save visit")
+    def open_form_at_current_time(link)
+      sign_in_as "office"
+      set_browser_clock
+      click_link link
+      assert_selector "h1", exact_text: "Book a visit"
+    end
+
+    # travel_to only changes the server's clock. Turbo keeps this override while following links.
+    def set_browser_clock
+      page.execute_script("Date.now = () => #{Time.current.to_i * 1000}")
+    end
+
+    # The times in a list, without its "Choose…" prompt.
+    def offered(label)
+      find_field(label).all("option").reject { it.value.empty? }.map(&:text)
+    end
+
+    def book(button: "Save visit", **times)
+      choose_visit(**times)
+      click_button button
+    end
+
+    def choose_visit(from:, to: nil)
       select "Sam", from: "Technician"
       fill_in "Date", with: Date.tomorrow
       select from, from: "Start time"
       select to, from: "End time" if to
-      click_button button
     end
 end

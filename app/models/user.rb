@@ -23,6 +23,22 @@ class User < ApplicationRecord
     WeeklySchedule.new(weekly_hours)
   end
 
+  # The parts of the shift with no visit booked, such as [["09:00", "10:00"], ["12:00", "17:00"]].
+  # Leaves out the visit being moved, so its own time counts as free.
+  def free_windows(date, moving: nil)
+    opening, closing = work_schedule.on(WeeklySchedule.day_for(date))
+    return [] unless opening
+
+    windows = visits.where.not(status: "canceled").where.not(id: moving).on_day(date).in_time_order.map do |visit|
+      starts, ends = [ visit.starts_at, visit.ends_at ].map { it.strftime("%H:%M") }
+      window = [ opening, [ starts, closing ].min ]
+      opening = [ opening, ends ].max
+      window
+    end
+
+    [ *windows, [ opening, closing ] ].select { |from, to| from < to }
+  end
+
   private
     def valid_working_hours
       work_schedule.errors.each { errors.add(:base, it) }

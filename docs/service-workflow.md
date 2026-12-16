@@ -5,7 +5,7 @@
 - Use demo data for one company in Victoria, BC, with eight technicians, two office staff, and one owner. Show and book visits in Victoria local time.
 - The office books, reschedules, and cancels visits. Each visit reserves one technician for a time window. The office leaves room for travel when choosing times.
 - Unassigned work stays in the office queue. The office confirms the time window by phone only after assigning a technician and saving the booking successfully.
-- Offer booking hours from 7 a.m. to 7 p.m. in half-hour steps. Default to two hours with a minimum of one hour. Reject new bookings and reschedules with a start time in the past.
+- Offer booking hours from 7 a.m. to 7 p.m. in half-hour steps. Default to two hours with a minimum of one hour. Offer only times that haven’t passed and when the chosen technician is free. Reject new bookings and reschedules with a start time in the past.
 - A technician’s visit windows can’t overlap. If two office workers try to book the same technician for overlapping times, the first successful booking keeps the slot and the second receives a conflict.
 - Signed-in technicians see jobs through their assigned visits and can record progress, outcomes, and notes for those visits. Only the owner can access the company-wide read-only dashboard.
 

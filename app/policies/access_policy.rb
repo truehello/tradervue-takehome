@@ -8,13 +8,14 @@
 module AccessPolicy
   ROLES = {
     "office" => {
-      "schedules"     => %w[ show ],
-      "customers"     => %w[ index show new create edit update ],
-      "bookings"      => %w[ new create ],
-      "jobs"          => %w[ show edit update ],
-      "closures"      => %w[ new create ],
-      "visits"        => %w[ new create edit update ],
-      "cancellations" => %w[ create ]
+      "schedules"      => %w[ show ],
+      "customers"      => %w[ index show new create edit update ],
+      "bookings"       => %w[ new create ],
+      "availabilities" => %w[ show ],
+      "jobs"           => %w[ show edit update ],
+      "closures"       => %w[ new create ],
+      "visits"         => %w[ new create edit update ],
+      "cancellations"  => %w[ create ]
     },
     "technician" => {
       "my_visits" => %w[ index show update start finish ]

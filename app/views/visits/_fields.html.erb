@@ -1,27 +1,31 @@
 <%# Who and when. Used by the Book job page and the pages that book or move a visit. %>
 <% times = ->(list) { list.map { [ clock(Time.zone.parse("2000-01-01 #{it}")), it ] } } %>
-<div class="grid gap-5 sm:grid-cols-2" data-controller="visit-times" data-visit-times-length-value="<%= Visit::DEFAULT_LENGTH.in_minutes.to_i %>">
+<div class="grid gap-5 sm:grid-cols-2" data-controller="visit-times" data-action="turbo:before-cache@document->visit-times#showAll"
+  data-visit-times-length-value="<%= Visit::DEFAULT_LENGTH.in_minutes.to_i %>" data-visit-times-zone-value="<%= Time.zone.tzinfo.name %>"
+  data-visit-times-hours-value="<%= [ Booking::START_TIMES.first, Booking::END_TIMES.last ].to_json %>"
+  data-visit-times-url-value="<%= technician_availability_path(":technician", moving: form.object.visit&.id) %>">
   <div>
     <%= form.label :technician_id, "Technician", class: "label" %>
     <%= form.collection_select :technician_id, User.technician.order(:name), :id, :name,
-      { prompt: "Choose a technician" }, required: true, class: "field" %>
+      { prompt: "Choose a technician" }, required: true, class: "field",
+      data: { visit_times_target: "technician", action: "change->visit-times#refresh" } %>
   </div>
 
   <div>
     <%= form.label :date, class: "label" %>
-    <%= form.date_field :date, min: Date.current, required: true, class: "field",
-      data: { day_board_target: "date", action: "change->day-board#load" } %>
+    <%= form.date_field :date, min: Booking.next_bookable_date, required: true, class: "field",
+      data: { day_board_target: "date", visit_times_target: "date", action: "change->day-board#load change->visit-times#refresh" } %>
   </div>
 
   <div>
     <%= form.label :start_time, "Start time", class: "label" %>
-    <%= form.select :start_time, times.(Booking::START_TIMES), { prompt: "Choose a start time" }, required: true, class: "field",
+    <%= form.select :start_time, times.(Booking::START_TIMES), { include_blank: "Choose a start time" }, required: true, class: "field",
       data: { visit_times_target: "start", action: "change->visit-times#suggestEnd" } %>
   </div>
 
   <div>
     <%= form.label :end_time, "End time", class: "label" %>
-    <%= form.select :end_time, times.(Booking::END_TIMES), { prompt: "Choose an end time" }, required: true, class: "field",
+    <%= form.select :end_time, times.(Booking::END_TIMES), { include_blank: "Choose an end time" }, required: true, class: "field",
       data: { visit_times_target: "end", action: "change->visit-times#rememberLength" } %>
   </div>
 </div>

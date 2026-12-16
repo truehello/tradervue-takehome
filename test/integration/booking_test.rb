@@ -183,7 +183,7 @@ class BookingTest < ActionDispatch::IntegrationTest
       link = css_select("#queue a[href*='/jobs/#{@job.id}/visits/new']").first["href"]
       get link
 
-      assert_select "input[name='booking[date]'][value='#{expected}']"
+      assert_select "input[name='booking[date]'][value='#{expected}'][min='#{expected}']"
     end
   end
 

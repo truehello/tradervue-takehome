@@ -109,4 +109,7 @@
 - Tool switch. The user moved from Codex to Claude Code to continue the uncommitted technician Jobs page.
 - Design direction. The user supplied a screenshot of the office schedule's date picker and asked for the same style on the technician page, with completed jobs at the bottom of the day's list.
 - Sticking point. The first browser test couldn't find the arrow links because Capybara ignores `aria-label` by default. The test now selects them by that label.
-- Scope and gaps. The transcript excludes tool calls, tool output, the attached screenshot, and system-provided context. It stops before the assistant's final summary.
+- Booking times. The user asked for the booking time lists to show only possible times, leaving out past times and times after closing. An older browser test chose 9:00 a.m. today, which is now hidden later in the day, so it uses tomorrow.
+- Technician availability. The user then asked to hide times when the chosen technician is off or already booked. Two older conflict tests picked a taken time, which is no longer offered, so the rival booking now lands after the time is chosen.
+- Open questions. The user hasn't answered the interview questions about sorting completed jobs in Ruby or in the database, and about why the server still checks for past times.
+- Scope and gaps. The transcript excludes tool calls, tool output, the attached screenshot, and system-provided context. It stops before the assistant's final summary of the technician availability change.

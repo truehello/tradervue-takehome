@@ -13,6 +13,9 @@ Rails.application.routes.draw do
       resource :cancellation, only: :create
     end
   end
+  resources :technicians, only: [] do
+    resource :availability, only: :show
+  end
   resources :my_visits, path: "my-visits", only: %i[ index show update ] do
     member do
       patch :start
