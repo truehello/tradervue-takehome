@@ -1,7 +1,8 @@
 /.bundle/
-/.env*
+.env*
 /config/master.key
-/config/credentials/*.key
+/config/credentials.yml.enc
+/config/credentials/
 /log/*
 !/log/.keep
 /tmp/*

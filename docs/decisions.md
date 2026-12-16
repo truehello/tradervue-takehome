@@ -10,6 +10,8 @@ The first version covers office scheduling, a technician’s phone view, and an 
 
 The first runnable slice is a homepage and a Rails liveness endpoint. It uses Ruby 3.4.13, Rails 8.1.4.1, Hotwire via import maps, Tailwind, and Minitest. Development, test, and GitHub Actions all use PostgreSQL 18. The liveness endpoint returns a fixed response with an empty HTML body.
 
+CI builds a fresh PostgreSQL test database and runs Rails eager loading, unit and request tests, Chrome system tests, RuboCop, Brakeman, and Bundler Audit. The workflow’s only repository-token permission is `contents: read`. The user will set production environment variables manually when deploying.
+
 ## Jobs, visits, and booking
 
 - **A job can have multiple visits.** Each visit has one technician, one reserved time window, and its own progress and notes. We considered one visit per job. If Sam needs a part and comes back tomorrow, keeping both visits on the same job preserves the history of one repair.

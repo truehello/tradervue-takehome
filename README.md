@@ -24,6 +24,14 @@ bin/ci
 
 Minitest's request test calls `GET /up`. The homepage system test uses Capybara and Selenium to load `/` in headless Chrome. Install Chrome for that test and let Selenium find a matching ChromeDriver, or put a matching driver on your PATH. Capybara is pinned to an [upstream commit](https://github.com/teamcapybara/capybara/pull/2868) that fixes session cleanup with Chrome 158 and later. GitHub Actions runs `bin/ci` against a disposable PostgreSQL 18 service, matching the local database engine and major version.
 
+`bin/ci` prepares the test database, checks that Zeitwerk can eager-load the Rails application, and runs the unit/request suite and browser suite. It also runs RuboCop with the Rails Omakase style rules, Brakeman for Rails security warnings, and Bundler Audit against the current Ruby advisory database for vulnerable locked gems.
+
+The GitHub Actions job creates a fresh test database in a disposable PostgreSQL service published on the runner’s loopback address. Its repository token has only `contents: read`, and checkout discards its credentials after fetching the code. [GitHub token permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions) · [Checkout configuration](https://github.com/actions/checkout)
+
+## Production configuration
+
+Set `DATABASE_URL` and `SECRET_KEY_BASE` manually in the hosting environment when deploying. Keep production values out of Git and Actions CI. Git ignores `.env*`, the Rails master key, and Rails credential files. The CI job uses a disposable test database and requires no project secrets.
+
 ## Rails folders
 
 | Folder | What lives there |
