@@ -15,4 +15,9 @@
 ### 2026-12-15 · 01 · Codex
 
 - Change of direction. The user chose to start fresh in this folder after an earlier take-home attempt.
-- Scope and gaps. The transcript starts with the requested opening message. It excludes the earlier attempt, tool calls and output, and system-provided context. No conversational text required redaction. File links in the transcript use relative paths.
+- Planning decision. The user chose Tailwind and asked to walk through a service call before writing application code.
+- Change of mind. The user opened with one visit per job, then chose to keep multiple visits on the same job after considering a technician returning with a part. They kept phone confirmation for the first version and marked customer email or text updates as a stretch goal.
+- Scheduling and access. The user chose one Victoria company, an owner-only dashboard, technician access by assignment, an unassigned queue, and booking hours and durations. They asked to compare PostgreSQL with SQLite for overlap prevention before settling on a database.
+- Booking decision. The user confirmed that the office assigns a technician before confirming a visit window with the customer.
+- Review checkpoint. The user asked for a decision file with alternatives, cancellation, customer data protection, and a five-minute demo, then paused to review the plan.
+- Scope and gaps. The transcript starts with the requested opening message. It excludes the earlier attempt, tool calls and output, and system-provided context. Local attachment paths are marked `[redacted]`. Links to files in the project use relative paths.

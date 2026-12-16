@@ -1,0 +1,55 @@
+# Service job tracker decisions
+
+Use this plan alongside the [service workflow](service-workflow.md) for the booking and return-visit walkthrough.
+
+## Scope and stack
+
+Build for one home-service company in Victoria, BC, with fictional data for eight technicians, two office staff, and one owner. Use Victoria local time for the schedule and for the owner’s “today” counts. The brief requires a current Rails version with Hotwire (Turbo and Stimulus). We chose Tailwind for styling.
+
+The first version covers office scheduling, a technician’s phone view, and an owner-only dashboard. Confirm bookings and changes by phone. Automated customer emails or texts when a job changes status are a stretch goal.
+
+## Jobs, visits, and booking
+
+- **A job can have multiple visits.** Each visit has one technician, one reserved time window, and its own progress and notes. We considered one visit per job. If Sam needs a part and comes back tomorrow, keeping both visits on the same job preserves the history of one repair.
+- **Assign before confirming.** Unassigned work stays in the office queue. Confirm a window with the customer after assigning a technician and successfully saving the visit. The office leaves travel time between visits where needed.
+- **Book in half-hour steps.** Booking hours are 7 a.m. to 7 p.m. Victoria time. Visits default to two hours and can be as short as one hour. Reject new bookings or reschedules with a start time in the past. Technicians can still finish recording an existing visit after its scheduled end.
+- **Protect the schedule on save.** Two office staff can see the same opening. Enforce the overlap rule in the database so only one conflicting booking can succeed. Adjacent windows are allowed. Sam can take a noon visit after one that ends at noon.
+- **Keep the repair open when work remains.** The technician records the outcome of each visit. If the work carries over to another day, the office books a new visit on the same job. The proposed default lets the technician mark the job complete when the repair is finished.
+
+## Who can do what
+
+| Role | Access and actions |
+| --- | --- |
+| Office | View schedules and the unassigned queue, manage customer details, and book, assign, reschedule, or cancel visits. Confirm changes with customers by phone. |
+| Technician | Sign in to see jobs through their own assigned visits. View the information needed to do the work and update the status and notes on their own visits. |
+| Owner | Access the company-wide read-only dashboard and its job history views. See today’s scheduled, in-progress, and completed visit counts, overdue visits, and jobs awaiting another booking. |
+
+## When a visit is canceled
+
+The office cancels a scheduled visit. Keep the original appointment and its canceled status in the job history, free the technician’s reserved window, and remove the visit from the active schedule. Keeping the record shows what was originally booked. When work remains and there’s no other visit scheduled or in progress, the job returns to the office queue. If another visit is already arranged, keep it on the schedule. The office calls the customer to confirm the change when needed.
+
+## How we’ll protect customer details
+
+- **Collect and display what each role needs.** The proposed first version keeps name, phone number, service address, and work notes as needed. Office staff get the contact details they need for calls. Technicians get the address and work instructions for assigned visits. The owner dashboard shows progress and exceptions, with customer phone numbers kept in the office view.
+- **Check access on the server.** Require sign-in and enforce the role and visit assignment on every request that reads or changes a record, including direct links and Turbo requests. Serve the hosted demo over HTTPS. [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request) · [Rails security guide](https://guides.rubyonrails.org/security.html#session-hijacking)
+- **Keep customer data out of shared materials.** Use fictional customer details in seed data, screenshots, and AI sessions. Filter customer contact fields, addresses, and free-text job notes from request logs. Keep deployment credentials out of the repository. [Rails log filtering](https://guides.rubyonrails.org/security.html#logging) · [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
+
+## Choices to revisit
+
+| Topic | Current direction and trade-off |
+| --- | --- |
+| Closing time | For planning, treat 7 p.m. as the latest scheduled end. A one-hour visit can start at 6 p.m. A 6:30–7:30 p.m. visit depends on whether 7 p.m. is the end of the service day or the cutoff for starts. |
+| Database and hosting | Prefer Render Postgres. Its exclusion constraint expresses the overlap rule directly for each technician’s time ranges. SQLite can enforce the same half-hour schedule with unique slots reserved in a transaction. On a Render disk, that setup is limited to a single service instance. Hosting is still open. [PostgreSQL range constraints](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-CONSTRAINT) · [SQLite uniqueness](https://www.sqlite.org/lang_createtable.html#unique_constraints) · [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [Render disk limits](https://render.com/docs/disks#disk-limitations-and-considerations) |
+| Cancellation and contact details | A visit cancellation preserves the job. Decide separately how the office closes a job when a customer abandons the repair entirely. Revisit technician access to customer phone numbers if field staff need to call directly. |
+| Customer updates | Keep phone confirmation in the first version. Revisit automated email or text status updates after the core workflow is working. |
+
+## Five-minute demo
+
+Prepare fictional records for two unassigned jobs, one visit in progress for Sam, and a visit assigned to a different technician. Open separate signed-in sessions for both office staff, Sam, and the owner. Use the next bookable day for the scheduling example.
+
+| Time | Try this | Expected result |
+| --- | --- | --- |
+| 0:00–1:20 | Open Sam’s schedule in both office sessions. Book one queued job from 10 a.m. to noon. From the other session’s old view, try booking Sam from 11:30 a.m. to 12:30 p.m. for the other job. | The first job has an assigned visit and can be confirmed. The second save reports an overlap and the other job stays in the queue. |
+| 1:20–2:20 | As Sam, finish the in-progress visit with a note that a part is needed. | The visit is completed, the repair stays open, and the job appears in the office queue for a return visit. |
+| 2:20–3:40 | As office staff, book the return and then cancel it. | Both visits remain in the same job’s history. The return shows as canceled, its time is available again, and the open job returns to the queue. |
+| 3:40–5:00 | As Sam, open the seeded coworker’s visit link and the dashboard link. Then open the dashboard as owner. | Sam sees neither the coworker’s customer details nor the company dashboard. The owner can see today’s counts and the job awaiting a return booking. |
