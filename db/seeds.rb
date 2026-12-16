@@ -17,3 +17,5 @@ staff.each do |role, names|
     user.update!(name: name.capitalize, role: role)
   end
 end
+
+load Rails.root.join("db/seeds/demo_jobs.rb") if Customer.none?
