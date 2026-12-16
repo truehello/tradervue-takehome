@@ -16,6 +16,7 @@
 | 2026-12-16 | 06 | Codex | [Manually test the hosted demo on desktop and mobile](2026-12-16-06-codex.md) |
 | 2026-12-16 | 07 | Codex | [Limit bookings to one year ahead](2026-12-16-07-codex.md) |
 | 2026-12-16 | 08 | Codex | [Deactivate employees and show former staff](2026-12-16-08-codex.md) |
+| 2026-12-16 | 09 | Claude Code | [Push and deploy employee deactivation](2026-12-16-09-claude-code.md) |
 
 ## Adding sessions
 
@@ -156,3 +157,12 @@
 - Final alignment. The user asked to center the employee table on owner Settings. The heading and table controls share the centered column.
 - Sticking point. PostgreSQL needed permission to use shared memory on a disposable local instance. The first full Chrome run also timed out in the dashboard date picker. The same test order passed on retry.
 - Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context.
+
+### 2026-12-16 · 09 · Claude Code
+
+- Deployment. The user asked to push three commits and deploy them to Render. The build ran the migration and seeds, and the live Settings page then showed Avery and Ellis as inactive.
+- Sticking point. GitHub's CI run failed three times while downloading the PostgreSQL image, during a Docker outage listed on GitHub's status page. No project code ran there. The full `bin/ci` had passed locally on the same commit, so Claude Code deployed without a passing GitHub run.
+- Sticking point. The first local runs failed on the Mac's system Ruby, then on a throwaway database with the wrong text encoding. The suite passed with the project's Ruby and a UTF-8 database.
+- Follow-up. The user asked to bring `render.yaml` up to date. It was missing the seed step and three demo variables that Render already had. The deployment notes were corrected to match.
+- Open questions. The user hasn't answered the interview questions about why the migration was safe while the old version was still running, and about why `DEMO_PASSWORD` uses `sync: false`.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. The summaries after the deployment and the `render.yaml` update are shortened and marked. It stops before the assistant's final message.

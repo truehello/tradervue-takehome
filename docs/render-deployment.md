@@ -23,8 +23,8 @@ Before reviewers use the app, upgrade the web service to avoid the slow first lo
 ## Build, migrate, and start
 
 1. Render's **build** installs the locked gems and precompiles assets. `SECRET_KEY_BASE_DUMMY=1` is scoped to the asset command.
-2. The build then runs `bin/rails db:migrate`. If it fails, the build fails and the current version stays live. A migration can finish even if the later deploy fails, so keep each one compatible with the version already running. On a paid web plan, move this command to `preDeployCommand`.
-3. **Start** binds Puma to `0.0.0.0` and reads Render's `PORT` environment variable, which defaults to `10000`. Render checks `GET /up` for Rails liveness. That endpoint can respond even if PostgreSQL is unavailable. A process restart starts the existing release with its environment and database. Migrations run only during a build. [Deploy steps](https://render.com/docs/deploys#pre-deploy-command) · [Port binding](https://render.com/docs/web-services#port-binding)
+2. The build then runs `bin/rails db:migrate` and `bin/rails db:seed`. If either fails, the build fails and the current version stays live. A migration can finish even if the later deploy fails, so keep each one compatible with the version already running. On a paid web plan, move both commands to `preDeployCommand`.
+3. **Start** binds Puma to `0.0.0.0` and reads Render's `PORT` environment variable, which defaults to `10000`. Render checks `GET /up` for Rails liveness. That endpoint can respond even if PostgreSQL is unavailable. A process restart starts the existing release with its environment and database. Migrations and seeds run only during a build. [Deploy steps](https://render.com/docs/deploys#pre-deploy-command) · [Port binding](https://render.com/docs/web-services#port-binding)
 
 Runtime writes to the web service's filesystem are ephemeral. Keep durable records in managed PostgreSQL, whose storage is independent of web restarts and redeploys. This Blueprint uses no web disk. [Render filesystem and disks](https://render.com/docs/disks)
 
@@ -74,19 +74,22 @@ Then checked the Render dashboard:
 - The deployed commit is `771f7b2`. Its build command ended with `bin/rails db:migrate` and the build succeeded, so Rails connected to the database. There are no application migrations yet.
 - The database role and `btree_gist` query above hasn't been run because the free web service has no shell and external database access is blocked. The first scheduling migration will test both.
 
-## Before the next deploy
+### December 16, 2026 update
 
-Nothing below has been done. The user asked to keep this work local for now.
+- Commit `58f99fe` is live. Its build ran the `active` column migration and the seeds, and the live Settings page showed Avery and Ellis as inactive.
+- The build and start commands, health check path, disabled auto-deploy, and all ten environment variable names match `render.yaml`. `DEMO_DATE` and `DEMO_LOGINS` also match by value. Secret values weren't viewed.
+- The visits migration ran on Render, so its database role can install `btree_gist` and add the booking constraint.
 
-- **Database extension.** The visits migration runs `CREATE EXTENSION btree_gist`. If Render's database role can't do that, the build fails and the current version stays live.
-- **Test logins.** They're off in production unless `DEMO_LOGINS` is `true`. Turning them on lets anyone with the address sign in as any role, so only do it while the data is fictional.
-- **Demo data.** `bin/rails db:seed` adds the staff accounts, and the fictional jobs if there are no customers yet. Dates count from that day, or from `DEMO_DATE` if it’s set. For the December 17, 2026 demo, set `DEMO_DATE=2026-12-17` before the first deploy that loads the data. Changing it later does nothing, because the jobs load only once. The busy demo day is the exception. It’s added to the day already loaded, the next time `db:seed` runs. See [Demo data](decisions.md#demo-data) for what happens as days pass.
+## Demo settings and accounts
+
+- **Test logins.** They're off in production unless `DEMO_LOGINS` is `true`, which it is on the live site. Anyone with the address can sign in as any role, so keep it on only while the data is fictional.
+- **Demo data.** `bin/rails db:seed` adds the staff accounts, and the fictional jobs if there are no customers yet. Dates count from that day, or from `DEMO_DATE` if it’s set. The live site uses `DEMO_DATE=2026-12-17` for the December 17, 2026 demo. Changing it now does nothing, because the jobs load only once. The busy demo day is the exception. It’s added to the day already loaded, the next time `db:seed` runs. See [Demo data](decisions.md#demo-data) for what happens as days pass.
 
 ### Accounts and sign-in
 
-Sign-in makes the whole site private except `/up`, and the live database has no accounts. The current build runs migrations but not seeds, and the free plan has no shell. Before the next deploy, set a private `DEMO_PASSWORD` in Render and add `bin/rails db:seed` after `db:migrate` in the build command. The seed stops if the variable is missing. Running it again doesn't change existing passwords. Mirror both settings in `render.yaml`. Neither has been done yet.
+Sign-in makes the whole site private except `/up`. The free plan has no shell, so the build runs the seeds that create the demo accounts. They take their password from the private `DEMO_PASSWORD` set in Render, and the build fails if it's missing. Running the seeds again doesn't change existing passwords.
 
-After deploying, check that the sign-in limit sees each visitor's own IP address behind Render's proxy. If it sees the proxy's address instead, everyone would share one limit.
+Still to check: confirm that the sign-in limit sees each visitor's own IP address behind Render's proxy. If it sees the proxy's address instead, everyone would share one limit.
 
 ## Deploy and roll back
 
