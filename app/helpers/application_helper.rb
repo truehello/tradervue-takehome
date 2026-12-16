@@ -6,6 +6,16 @@ module ApplicationHelper
     "canceled" => "border-slate-300 bg-slate-100 text-slate-700"
   }.freeze
 
+  # The pages in the menu that this person's role can open.
+  def menu_pages
+    [
+      [ "Schedule", schedule_path, "schedules", "show" ],
+      [ "Customers", customers_path, "customers", "index" ],
+      [ "My visits", my_visits_path, "my_visits", "index" ],
+      [ "Dashboard", dashboard_path, "dashboards", "show" ]
+    ].filter_map { |label, path, controller, action| [ label, path ] if allowed_to?(controller, action) }
+  end
+
   # "10:00 a.m."
   def clock(time)
     time.strftime("%-l:%M %P").sub("am", "a.m.").sub("pm", "p.m.")

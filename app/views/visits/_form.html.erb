@@ -28,7 +28,7 @@
       <div>
         <%= form.label :minutes, "Length", class: "label" %>
         <%= form.select :minutes, Booking::LENGTHS.map { [ pluralize(number_with_precision(it / 60.0, precision: 1, strip_insignificant_zeros: true), "hour"), it ] },
-          {}, required: true, class: "field" %>
+          {}, class: "field" %>
       </div>
     </div>
 

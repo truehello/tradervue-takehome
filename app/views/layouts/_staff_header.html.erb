@@ -1,16 +1,8 @@
 <header class="border-b border-slate-200">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-slate-700 sm:px-6">
     <nav aria-label="Main" class="flex flex-wrap gap-4">
-      <% [
-        [ "Home", root_path, "home", "show" ],
-        [ "Schedule", schedule_path, "schedules", "show" ],
-        [ "Customers", customers_path, "customers", "index" ],
-        [ "My visits", my_visits_path, "my_visits", "index" ],
-        [ "Dashboard", dashboard_path, "dashboards", "show" ]
-      ].each do |label, path, controller, action| %>
-        <% if allowed_to?(controller, action) %>
-          <%= link_to label, path, class: "link", aria: { current: ("page" if current_page?(path)) } %>
-        <% end %>
+      <% [ [ "Home", root_path ], *menu_pages ].each do |label, path| %>
+        <%= link_to label, path, class: "link", aria: { current: ("page" if current_page?(path)) } %>
       <% end %>
     </nav>
 

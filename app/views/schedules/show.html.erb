@@ -32,7 +32,7 @@
             <% if job.needs_return_visit? %>
               <p class="text-slate-900"><strong class="font-semibold">Return visit needed.</strong> <%= job.last_completed_visit.notes %></p>
             <% end %>
-            <%= link_to new_job_visit_path(job, date: [ @date, Date.current ].max), class: "button-primary mt-auto" do %>
+            <%= link_to new_job_visit_path(job, date: [ @date, Booking.next_bookable_date ].max), class: "button-primary mt-auto" do %>
               Book visit<span class="sr-only"> for <%= job.title %></span>
             <% end %>
           </li>

@@ -143,6 +143,19 @@ class BookingTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the form suggests the next day that can still be booked" do
+    { "2027-03-10 17:59" => "2027-03-10", "2027-03-10 18:01" => "2027-03-11" }.each do |now, expected|
+      travel_to Time.zone.parse(now)
+      sign_in "nora"
+      get "/schedule"
+      link = css_select("#queue a[href*='/jobs/#{@job.id}/visits/new']").first["href"]
+      get link
+
+      assert_select "input[name='booking[date]'][value='#{expected}']"
+      assert_select "select[name='booking[minutes]'] option[value='']", 0
+    end
+  end
+
   test "a complete job can't be booked" do
     @job.update!(completed_at: Time.current)
     book @job

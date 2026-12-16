@@ -68,6 +68,7 @@ class AccessTest < ActionDispatch::IntegrationTest
       get "/"
 
       assert_equal [ "/", *paths ], css_select("nav a").map { it["href"] }
+      assert_select "main a[href=?]", paths.first
     end
   end
 

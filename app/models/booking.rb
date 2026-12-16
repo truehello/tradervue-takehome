@@ -26,8 +26,13 @@ class Booking
       new(visit: visit, version: visit.lock_version, technician_id: visit.technician_id, date: visit.starts_at.to_date,
         start_time: visit.starts_at.strftime("%H:%M"), minutes: (visit.ends_at - visit.starts_at).to_i / 60)
     else
-      new(visit: visit, version: visit.job.lock_version, date: date || Date.current)
+      new(visit: visit, version: visit.job.lock_version, date: date || next_bookable_date)
     end
+  end
+
+  # Today, until the last start time has passed.
+  def self.next_bookable_date
+    Time.current <= Time.zone.parse("#{Date.current} #{START_TIMES.last}") ? Date.current : Date.tomorrow
   end
 
   # True when someone else's booking or change got there first.

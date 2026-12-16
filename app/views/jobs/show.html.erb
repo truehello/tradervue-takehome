@@ -17,7 +17,11 @@
   </dl>
 
   <% unless @job.complete? %>
-    <%= link_to @job.needs_return_visit? ? "Book return visit" : "Book visit", new_job_visit_path(@job), class: "button-primary mt-6" %>
+    <% if @visits.any?(&:active?) %>
+      <%= link_to "Book another visit", new_job_visit_path(@job), class: "button mt-6" %>
+    <% else %>
+      <%= link_to @job.needs_return_visit? ? "Book return visit" : "Book visit", new_job_visit_path(@job), class: "button-primary mt-6" %>
+    <% end %>
   <% end %>
 
   <%= render "visits/history", visits: @visits %>

@@ -4,6 +4,9 @@
     Schedule service visits and track jobs through completion.
   </p>
 
+  <% label, path = menu_pages.first %>
+  <%= link_to "Open #{label.downcase}", path, class: "button-primary mt-8" %>
+
   <div class="mt-8" data-controller="disclosure">
     <button type="button"
             class="button"
