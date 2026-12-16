@@ -51,12 +51,29 @@ class SeedsTest < ActionDispatch::IntegrationTest
     assert_equal 3, Job.awaiting_booking.count
   end
 
-  test "each job's completion matches its visits" do
-    Job.includes(:visits).where(closed_at: nil).find_each do |job|
-      finished = job.visits.none?(&:active?) && job.last_completed_visit&.outcome_finished?
-      assert_equal finished.present?, job.complete?, job.title
-      assert job.visits.all? { it.starts_at > job.created_at }, "#{job.title} was visited before it was added" if job.complete?
+  test "each job's dates match its visits, whatever time of day the data is loaded" do
+    # Before and after the demo day's first visits, and the day before the demo.
+    [ [ "2026-12-17 06:00", nil ], [ "2026-12-17 18:00", nil ], [ "2026-12-16 11:00", "2026-12-17" ] ].each do |loaded_at, demo_date|
+      travel_to Time.zone.parse(loaded_at) do
+        [ Visit, Job, Customer ].each(&:delete_all)
+        ENV["DEMO_DATE"] = demo_date
+        Rails.application.load_seed
+
+        Job.includes(:visits).where(closed_at: nil).find_each do |job|
+          last_visit = job.last_completed_visit
+          finished = job.visits.none?(&:active?) && last_visit&.outcome_finished?
+
+          if finished
+            assert_equal last_visit.finished_at, job.completed_at, "#{job.title}, loaded #{loaded_at}"
+          else
+            assert_nil job.completed_at, "#{job.title}, loaded #{loaded_at}"
+          end
+          assert job.visits.all? { it.starts_at > job.created_at }, "#{job.title} was visited before it was added, loaded #{loaded_at}"
+        end
+      end
     end
+  ensure
+    ENV.delete("DEMO_DATE")
   end
 
   test "works whichever day it's loaded, and adds nothing on Christmas or New Year's Day" do

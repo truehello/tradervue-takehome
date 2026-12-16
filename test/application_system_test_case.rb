@@ -10,7 +10,11 @@ end
 Capybara::Selenium::Driver.prepend RetryDuringPageChange
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 800 ]
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 800 ] do |options|
+    # Chrome warns about typed passwords found in known breaches, such as "password". The warning covers the page
+    # and swallows the next click, at a moment that depends on the computer's speed.
+    options.add_preference("profile.password_manager_leak_detection", false)
+  end
 
   private
     def sign_in(user, password: "password")

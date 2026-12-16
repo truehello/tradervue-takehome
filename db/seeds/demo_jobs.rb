@@ -4,9 +4,10 @@
 today = ENV["DEMO_DATE"].present? ? Date.iso8601(ENV["DEMO_DATE"]) : Date.current
 
 # Invented people and street names in real towns around Victoria. Numbers from 555-0100 to 555-0199 are reserved for fiction.
-add_job = ->(first_name, last_name, phone, street, city, title, description, complete: false, address: nil) do
+add_job = ->(first_name, last_name, phone, street, city, title, description, address: nil) do
   customer = Customer.create!(first_name: first_name, last_name: last_name, phone: phone, street: street, city: city, province: "BC")
-  customer.jobs.create!(title: title, address: address || customer.address, description: description, completed_at: (Time.current if complete))
+  # Phoned in before any of the visits below, whatever time of day this runs.
+  customer.jobs.create!(title: title, address: address || customer.address, description: description, created_at: Time.zone.parse("#{today - 5} 9:00"))
 end
 
 add_visit = ->(job, technician, date, from, to, status = "scheduled", **details) do
@@ -26,8 +27,9 @@ add_job.("Margaret", "Ellison", "250-555-0111", "1420 Alderbrook Street", "Victo
 add_job.("Daniel", "Okafor", "250-555-0112", "86 Kestrel Lane", "Oak Bay", "Side gate won't latch", "Gate is on the left of the house.")
 
 # Sam's day: one finished, one under way and one to come.
-light = add_job.("Joanne", "Whitford", "250-555-0113", "2715 Marigold Crescent", "Saanich", "Replace outdoor light", "New fixture is on the porch.", complete: true)
-add_visit.(light, "sam", today, "8:00", "9:30", "completed", outcome: "finished", notes: "Fitted the new fixture and tested it.")
+light = add_job.("Joanne", "Whitford", "250-555-0113", "2715 Marigold Crescent", "Saanich", "Replace outdoor light", "New fixture is on the porch.")
+light_visit = add_visit.(light, "sam", today, "8:00", "9:30", "completed", outcome: "finished", notes: "Fitted the new fixture and tested it.")
+light.update!(completed_at: light_visit.finished_at)
 tap = add_job.("Raj", "Dhaliwal", "250-555-0114", "938 Tidewater Avenue", "Esquimalt", "Leaking kitchen tap", "Drips constantly. Shutoff valve is under the sink.")
 add_visit.(tap, "sam", today, "10:00", "12:00", "in_progress", notes: "Cartridge looks worn.")
 furnace = add_job.("Claire", "Beaumont", "250-555-0115", "511 Juniper Hill Road", "Victoria", "Furnace making a rattling noise", "Worst when it first turns on.")

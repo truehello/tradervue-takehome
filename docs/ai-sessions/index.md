@@ -119,4 +119,6 @@
 
 - Demo data. The user asked for a busy Thursday, December 16. That date is a Wednesday, and the hosted data is dated for Thursday, December 17, so Claude Code used the 17th.
 - Finding. The hosted app already had demo data, which the existing seed skips. The busy day loads separately so it can be added there.
-- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary.
+- Deployment. The user approved committing, pushing to `main`, and deploying. The hosted schedule then showed 21 visits for December 17.
+- Sticking point. CI had two failures where Claude Code had predicted one. The seed failure depended on the time of day. The browser failure came from Chrome's warning about a breached test password, which covered the page. Claude Code first guessed the click came too early, and its own test ruled that out.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. The summary before the deployment is shortened and marked. It stops before the assistant's final summary of the CI fix.
