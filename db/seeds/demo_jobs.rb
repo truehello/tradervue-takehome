@@ -1,6 +1,7 @@
 # Fictional customers, jobs and visits, dated around the day this runs.
 # bin/rails demo:reset clears them and starts again from today.
-today = Date.current
+# DEMO_DATE=2026-12-17 dates everything around that day instead, so it can be loaded before the demo.
+today = ENV["DEMO_DATE"].present? ? Date.iso8601(ENV["DEMO_DATE"]) : Date.current
 
 # Invented people and street names in real towns around Victoria. Numbers from 555-0100 to 555-0199 are reserved for fiction.
 add_job = ->(first_name, last_name, phone, street, city, title, description, complete: false, address: nil) do

@@ -53,7 +53,8 @@ The user asked for a busy past two weeks and lighter bookings over the next two,
 
 - **Past weekdays** have roughly 7 to 10 finished visits, and Saturdays have 3. A few were canceled and rebooked, and some repairs took two visits.
 - **Coming weekdays** start at about 8 visits and thin out to 1. Sam is left free tomorrow for the booking demo. Nothing is added on December 25, December 26, or January 1.
-- **Dates count from the day the data is loaded.** Nobody works through the visits on a hosted demo, so each day that passes leaves more of them listed as late on the owner’s dashboard. The app has no way to refresh the hosted data yet, because `demo:reset` refuses to run in production.
+- **Dates count from the day the data is loaded.** Nobody works through the visits on a hosted demo, so each day that passes leaves more of them listed as late on the owner’s dashboard. The user isn’t worried about data going stale after the demo, so there’s no refresh for the hosted app.
+- **Loading early.** Setting `DEMO_DATE`, such as `2026-12-17`, dates everything around that day. The app can then be deployed the day before the demo.
 - **All or nothing.** The demo data loads in one transaction, so a failed load leaves nothing behind and the next run can try again.
 
 ### How the booking rules are enforced

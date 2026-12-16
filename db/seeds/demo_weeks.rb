@@ -1,6 +1,6 @@
 # Fills in the two weeks before and after today, around the hand-written situations in demo_jobs.rb.
 # Past weekdays are busy and finished. Coming weekdays thin out. Nothing is random, so each run gives the same pattern.
-today = Date.current
+today = ENV["DEMO_DATE"].present? ? Date.iso8601(ENV["DEMO_DATE"]) : Date.current
 technicians = %w[ sam priya diego mei owen fatima lucas hana ].map { User.find_by!(email_address: "#{it}@example.com") }
 start_times = %w[ 8:00 10:30 13:00 15:30 ]
 

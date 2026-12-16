@@ -73,6 +73,25 @@ class SeedsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "DEMO_DATE loads the data early, ready for a demo on that day" do
+    demo_day = Date.new(2026, 12, 17)
+    [ Visit, Job, Customer ].each(&:delete_all)
+
+    travel_to Time.zone.local(2026, 12, 16, 9) do
+      ENV["DEMO_DATE"] = "2026-12-17"
+      Rails.application.load_seed
+    end
+
+    travel_to Time.zone.local(2026, 12, 17, 9) do
+      assert_equal [ "Leaking kitchen tap" ], users(:sam).visits.in_progress.on_day(demo_day).map { it.job.title }
+      assert_equal [ "Patio door sticks" ], Visit.overdue.map { it.job.title }
+      assert_empty users(:sam).visits.on_day(demo_day + 1)
+      assert_equal 3, Job.awaiting_booking.count
+    end
+  ensure
+    ENV.delete("DEMO_DATE")
+  end
+
   test "a failure partway leaves nothing behind, so the next run can try again" do
     [ Visit, Job, Customer ].each(&:delete_all)
     Visit.connection.execute("ALTER TABLE visits ADD CONSTRAINT stop_partway CHECK (notes <> 'Cartridge looks worn.')")

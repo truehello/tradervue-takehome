@@ -80,7 +80,7 @@ Nothing below has been done. The user asked to keep this work local for now.
 
 - **Database extension.** The visits migration runs `CREATE EXTENSION btree_gist`. If Render's database role can't do that, the build fails and the current version stays live.
 - **Test logins.** They're off in production unless `DEMO_LOGINS` is `true`. Turning them on lets anyone with the address sign in as any role, so only do it while the data is fictional.
-- **Demo data.** `bin/rails db:seed` adds the staff accounts, and the fictional jobs if there are no customers yet. Dates count from that day, so load it close to when reviewers will look. See [Demo data](decisions.md#demo-data) for what happens as days pass.
+- **Demo data.** `bin/rails db:seed` adds the staff accounts, and the fictional jobs if there are no customers yet. Dates count from that day, or from `DEMO_DATE` if it’s set. For the December 17, 2026 demo, set `DEMO_DATE=2026-12-17` before the first deploy that loads the data. Changing it later does nothing, because the jobs load only once. See [Demo data](decisions.md#demo-data) for what happens as days pass.
 
 ### Accounts and sign-in
 
