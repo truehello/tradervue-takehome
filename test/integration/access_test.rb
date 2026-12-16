@@ -31,6 +31,11 @@ class AccessTest < ActionDispatch::IntegrationTest
     "PATCH /my-visits/:id/start" => %w[ technician ],
     "PATCH /my-visits/:id/finish" => %w[ technician ],
     "GET /dashboard" => %w[ owner ],
+    "GET /settings" => %w[ owner ],
+    "GET /settings/employees/new" => %w[ owner ],
+    "POST /settings/employees" => %w[ owner ],
+    "GET /settings/employees/:id/edit" => %w[ owner ],
+    "PATCH /settings/employees/:id" => %w[ owner ],
     "GET /job-history/:id" => %w[ owner ]
   }
   PUBLIC_ROUTES = [ "GET /session/new", "POST /session", "POST /demo_session" ]
@@ -65,7 +70,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   end
 
   test "each role only sees links to its own pages" do
-    { nora: %w[ /schedule /customers ], sam: %w[ /my-visits ], grace: %w[ /dashboard ] }.each do |person, paths|
+    { nora: %w[ /schedule /customers ], sam: %w[ /my-visits ], grace: %w[ /dashboard /settings ] }.each do |person, paths|
       sign_in person
       get paths.first
 
@@ -163,7 +168,8 @@ class AccessTest < ActionDispatch::IntegrationTest
 
     def path_for(route)
       route.split.last.sub(%r{/customers/:\w+}, "/customers/#{customers(:ana).id}")
-        .sub(%r{/jobs/:\w+}, "/jobs/#{jobs(:tap).id}").sub(%r{/job-history/:\w+}, "/job-history/#{jobs(:tap).id}").sub(%r{visits/:\w+}) { "visits/#{visit.id}" }
+        .sub(%r{/jobs/:\w+}, "/jobs/#{jobs(:tap).id}").sub(%r{/job-history/:\w+}, "/job-history/#{jobs(:tap).id}")
+        .sub(%r{/employees/:\w+}, "/employees/#{users(:nora).id}").sub(%r{visits/:\w+}) { "visits/#{visit.id}" }
     end
 
     def visit

@@ -53,7 +53,8 @@ class Booking
   rescue ActiveRecord::ExclusionViolation, ActiveRecord::Deadlocked
     @conflict = true
     visit.restore_attributes if visit.persisted?
-    errors.add(:base, "#{technician.name} is already booked during that time. Choose another time or technician.")
+    name = @technician&.name || User.find_by(id: technician_id)&.name || "That technician"
+    errors.add(:base, "#{name} is already booked during that time. Choose another time or technician.")
     false
   end
 
@@ -63,10 +64,6 @@ class Booking
   end
 
   private
-    def technician
-      @technician ||= User.technician.find(technician_id)
-    end
-
     def still_bookable?
       if visit.job.complete?
         errors.add(:base, "This job is already complete.")
@@ -83,8 +80,15 @@ class Booking
     end
 
     def save_visit
+      # Other bookings can read the same employee while a settings edit must wait.
+      @technician = User.lock("FOR SHARE").find_by(id: technician_id)
+      unless @technician&.technician?
+        errors.add(:technician_id, "must be chosen")
+        return false
+      end
+
       starts_at, ends_at = [ start_time, end_time ].map { Time.zone.parse("#{date.iso8601} #{it}") }
-      visit.assign_attributes(technician: technician, starts_at: starts_at, ends_at: ends_at)
+      visit.assign_attributes(technician: @technician, starts_at: starts_at, ends_at: ends_at)
 
       if visit.save(context: :booking)
         # Moves the job to a new version, so a coworker's older form for this job is refused.

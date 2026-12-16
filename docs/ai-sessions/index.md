@@ -9,6 +9,7 @@
 | 2026-12-15 | 05 | Claude Code | [Check the Render deployment](2026-12-15-05-claude-code.md) |
 | 2026-12-15 | 06 | Claude Code | [Build sign-in, roles, and the job tracker](2026-12-15-06-claude-code.md) |
 | 2026-12-16 | 01 | Codex | [Review the hosted Fieldwork demo and Rails code](2026-12-16-01-codex.md) |
+| 2026-12-16 | 02 | Codex | [Build owner settings for employee management](2026-12-16-02-codex.md) |
 
 ## Adding sessions
 
@@ -91,3 +92,12 @@
 - Calendar refinement. The user chose to hide the time on cards and match title colours to the icon status pills in both Timeline and List. The focused Rails and Chrome checks passed. Both previews use fictional appointments, and their local paths are marked `[redacted]`.
 - Change of mind. The user restored neutral List titles and gave owners access to service addresses. The owner’s schedule and job history now show the service address. Focused Rails and Chrome checks passed, and owner previews use fictional appointments.
 - Status consistency. The user asked for the same pills throughout the app. The shared renderer now covers the schedule, counts, technician views, and histories. The new checks failed before the change and passed afterward. The technician preview uses fictional appointments, and its path is marked `[redacted]`.
+
+### 2026-12-16 · 02 · Codex
+
+- Scope. The user asked for owner-only employee settings and asked Codex to work locally while they attended a meeting. The work stayed local for review.
+- Scheduling decisions. Each employee has one recurring shift per day. New employees start with weekdays. Schedule edits affect new bookings and reschedules. A technician with an active visit must resolve it before moving to Office.
+- Sticking point. The local sandbox blocked PostgreSQL shared memory and socket access. An isolated PostgreSQL 18 database let the Rails and Chrome suites run. The full Rails suite still reports the previously recorded seed chronology failure.
+- Follow-up. The user asked to apply the migration to development. Rails marked it applied, and the owner Settings page and employee form both loaded in the running local app.
+- Sticking point. Add employee still returned an unknown attribute error because the running Rails process had cached the old user columns. A restart fixed it, and the add form and validation worked on localhost.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. Local file links in the recorded messages are marked `[redacted]`.

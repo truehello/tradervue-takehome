@@ -1,0 +1,63 @@
+<%= form_with model: employee, scope: :employee, url: employee.persisted? ? employee_path(employee) : employees_path,
+  class: "mt-6 space-y-5", autocomplete: "off" do |form| %>
+  <%= render "shared/errors", record: employee %>
+
+  <div class="card grid gap-5 sm:grid-cols-2">
+    <div>
+      <%= form.label :name, "Full name", class: "label" %>
+      <%= form.text_field :name, required: true, class: "field" %>
+    </div>
+    <div>
+      <%= form.label :email_address, "Work email", class: "label" %>
+      <%= form.email_field :email_address, required: true, class: "field" %>
+    </div>
+    <div>
+      <%= form.label :role, class: "label" %>
+      <%= form.select :role, User::EMPLOYEE_ROLES.invert.to_a, { prompt: "Choose a role" }, required: true, class: "field" %>
+    </div>
+    <% if employee.new_record? %>
+      <div>
+        <%= form.label :password, "Initial password", class: "label" %>
+        <%= form.password_field :password, required: true, minlength: 12, autocomplete: "new-password", class: "field",
+          aria: { describedby: "initial-password-hint" } %>
+        <p id="initial-password-hint" class="hint mt-2">Use at least 12 characters and share the password privately with the employee.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <fieldset class="card" aria-describedby="weekly-hours-hint">
+    <legend class="section-title px-2">Weekly hours</legend>
+    <p id="weekly-hours-hint" class="hint">Pacific time. Leave both times Off for a day off. Changes apply to new bookings and reschedules.</p>
+
+    <% schedule = employee.work_schedule %>
+    <% time_options = WeeklySchedule::TIMES.map { |time| [ WeeklySchedule.time_label(time), time ] } %>
+    <div aria-hidden="true" class="mt-4 grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] gap-2 text-sm font-semibold text-slate-700 sm:gap-4">
+      <span>Day</span>
+      <span>Starts</span>
+      <span>Ends</span>
+    </div>
+    <div class="mt-1 divide-y divide-line">
+      <% WeeklySchedule::DAYS.each do |day| %>
+        <% starts, ends = schedule.on(day) %>
+        <div class="grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 py-2 sm:gap-4">
+          <span class="text-sm font-medium"><%= day.humanize %></span>
+          <div>
+            <%= label_tag "weekly-#{day}-start", "#{day.humanize} start", class: "sr-only" %>
+            <%= select_tag "employee[weekly_hours][#{day}][start]", options_for_select(time_options, starts),
+              include_blank: "Off", id: "weekly-#{day}-start", class: "field mt-0 min-w-0 text-sm" %>
+          </div>
+          <div>
+            <%= label_tag "weekly-#{day}-end", "#{day.humanize} end", class: "sr-only" %>
+            <%= select_tag "employee[weekly_hours][#{day}][end]", options_for_select(time_options, ends),
+              include_blank: "Off", id: "weekly-#{day}-end", class: "field mt-0 min-w-0 text-sm" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <%= link_to "Cancel", settings_path, class: "button" %>
+    <%= form.submit "Save employee", class: "button-primary" %>
+  </div>
+<% end %>

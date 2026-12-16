@@ -1,5 +1,5 @@
 # Fictional staff, one account each. Safe to run again: it resets roles but leaves existing passwords alone.
-# The app has no sign-up page, so this is how accounts are created.
+# The owner can add employees in Settings. Seeds provide the fictional demo accounts.
 #
 # This file is public, so production has no default password and stops if DEMO_PASSWORD is missing.
 demo_password = Rails.env.production? ? ENV.fetch("DEMO_PASSWORD") : ENV.fetch("DEMO_PASSWORD", "local-demo-only")
@@ -13,7 +13,10 @@ staff = {
 staff.each do |role, names|
   names.each do |name|
     user = User.find_or_initialize_by(email_address: "#{name}@example.com")
-    user.password = demo_password if user.new_record?
+    if user.new_record?
+      user.password = demo_password
+      user.weekly_hours = WeeklySchedule::NEW_EMPLOYEE_WEEK if name == "theo"
+    end
     user.update!(name: name.capitalize, role: role)
   end
 end

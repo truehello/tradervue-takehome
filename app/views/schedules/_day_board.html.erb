@@ -24,6 +24,16 @@
             <div>
               <%= tag.public_send(office_view ? :h2 : :h3, technician.name, id: "technician-#{technician.id}", class: "text-sm font-semibold") %>
               <p class="text-xs text-slate-600"><%= pluralize(visits.size, "visit") %></p>
+              <% if technician.technician? && technician.weekly_hours %>
+                <% starts, ends = technician.work_schedule.on(WeeklySchedule.day_for(@date)) %>
+                <p class="text-xs text-slate-600">
+                  <% if starts %>
+                    Works <%= WeeklySchedule.time_label(starts) %> to <%= WeeklySchedule.time_label(ends) %>
+                  <% else %>
+                    Day off
+                  <% end %>
+                </p>
+              <% end %>
             </div>
           </div>
 

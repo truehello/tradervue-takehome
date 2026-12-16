@@ -1,0 +1,30 @@
+<main class="page-wide">
+  <h1 class="page-title">Settings</h1>
+
+  <section aria-labelledby="employees-heading" class="mt-6 max-w-4xl">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="employees-heading" class="section-title">Employees</h2>
+      <%= link_to new_employee_path, class: "button-primary" do %><%= icon "plus", "size-4" %>Add employee<% end %>
+    </div>
+
+    <% if @employees.any? %>
+      <ul class="rows mt-4">
+        <% @employees.each do |employee| %>
+          <li class="row">
+            <%= avatar employee %>
+            <div class="min-w-0 grow sm:flex sm:items-center sm:justify-between sm:gap-4">
+              <div class="min-w-0">
+                <%= link_to employee.name, edit_employee_path(employee), class: "row-link wrap-break-word" %>
+                <p class="text-sm wrap-break-word text-slate-600"><%= employee.email_address %></p>
+              </div>
+              <p class="mt-1 shrink-0 text-sm text-slate-700 sm:mt-0"><%= User::EMPLOYEE_ROLES.fetch(employee.role) %></p>
+            </div>
+            <%= icon "right", "size-4 text-slate-600" %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="empty mt-4">No employees yet.</p>
+    <% end %>
+  </section>
+</main>

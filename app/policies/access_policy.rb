@@ -21,6 +21,7 @@ module AccessPolicy
     },
     "owner" => {
       "dashboards"    => %w[ show ],
+      "employees"     => %w[ index new create edit update ],
       "job_histories" => %w[ show ]
     }
   }.freeze

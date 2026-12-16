@@ -4,7 +4,7 @@ class RolesTest < ApplicationSystemTestCase
   test "test logins switch between the three roles" do
     visit "/session/new"
 
-    { "technician" => [ "My visits" ], "office" => [ "Schedule", "Customers" ], "owner" => [ "Dashboard" ] }.each do |role, page_names|
+    { "technician" => [ "My visits" ], "office" => [ "Schedule", "Customers" ], "owner" => [ "Dashboard", "Settings" ] }.each do |role, page_names|
       click_button role.humanize
       assert_signed_in_as DemoLogin.find_user(role)
       assert_selector "h1", text: page_names.first

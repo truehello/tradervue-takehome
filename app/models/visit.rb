@@ -19,6 +19,7 @@ class Visit < ApplicationRecord
   validate :window_fits_booking_hours, if: -> { starts_at && ends_at && (starts_at_changed? || ends_at_changed?) }
   # Runs for office bookings only. Finishing yesterday's visit today is allowed.
   validate :starts_in_the_future, on: :booking, if: :starts_at
+  validate :within_technician_hours, on: :booking, if: -> { technician && starts_at && ends_at }
 
   scope :in_time_order, -> { order(:starts_at, :id) }
   scope :on_day, ->(date) { where(starts_at: date.in_time_zone.all_day) }
@@ -104,5 +105,17 @@ class Visit < ApplicationRecord
 
     def starts_in_the_future
       errors.add(:base, "Choose a start time that hasn't passed") if starts_at < Time.current
+    end
+
+    def within_technician_hours
+      day = WeeklySchedule.day_for(starts_at.to_date)
+      starts, ends = technician.work_schedule.on(day)
+
+      if starts.nil?
+        errors.add(:base, "#{technician.name} is off on #{day.humanize}. Choose another day or technician.")
+      elsif starts_at.strftime("%H:%M") < starts || ends_at.strftime("%H:%M") > ends
+        hours = "#{WeeklySchedule.time_label(starts)} to #{WeeklySchedule.time_label(ends)}"
+        errors.add(:base, "#{technician.name} works #{hours} on #{day.humanize}. Choose a time within those hours or another technician.")
+      end
     end
 end

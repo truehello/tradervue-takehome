@@ -87,18 +87,25 @@ Claude Code chose these while working unattended. Change any that don't fit.
 | --- | --- |
 | Office | View schedules and the unassigned queue, manage customer details, and book, assign, reschedule, or cancel visits. Close a job that won’t be finished, with a reason. Confirm changes with customers by phone. |
 | Technician | Sign in to see jobs through their own assigned visits. View the information needed to do the work and update the status and notes on their own visits. |
-| Owner | Access the company-wide read-only dashboard and its job history views. See today’s visit counts, the daily technician schedule, overdue visits, jobs awaiting another booking, and a history list for completed and closed jobs. |
+| Owner | Access the company-wide read-only dashboard and its job history views. Use Settings to add employees and edit their details, roles, and weekly hours. |
+
+### Employee settings
+
+- Only the owner can open Settings or submit employee changes. The directory includes Office and Service technician accounts. Changing the role changes access on the employee’s next request. Resolve a technician’s scheduled and in-progress visits before moving them to Office. Past visits keep their original assignee.
+- Enter one recurring shift per day in Pacific time, from 7 a.m. to 7 p.m. in half-hour steps. Leave both times Off for a day off. New employees start with Monday through Friday. Existing staff use the full booking day each day until the owner saves their hours. Theo’s seeded office account demonstrates a saved weekday schedule.
+- On the technician timeline, saved hours appear beside the technician’s name. New bookings and reschedules must fit within those hours. For example, if Sam works 9 a.m. to noon on Monday, a 10 a.m. to noon booking fits. Existing visits remain assigned when hours change, and the office can move them if needed. Office hours are recorded for reference.
+- The owner sets an initial password of at least 12 characters and shares it privately. Forgotten passwords still follow the server-side process below.
 
 ## Staff sign-in
 
-- **One account per person.** Staff don't share logins, and there is no public sign-up. Accounts come from `db/seeds.rb`.
+- **One account per person.** Staff don’t share logins, and there is no public sign-up. The owner adds staff in Settings. `db/seeds.rb` provides fictional demo accounts.
 - **No password recovery, because the app sends no email.** We chose not to implement email in this project, and a reset link depends on it. That is the only reason it's left out. Until email exists, someone with access to the server has to reset a forgotten password. Revisit it if we add customer email updates.
 - **Passwords are stored as bcrypt hashes.** A wrong password and an unknown email get the same message.
 - **Sessions last 12 hours from sign-in,** matching the 7 a.m. to 7 p.m. booking day. The server checks the age on every request. Activity doesn't extend it, so someone can be signed out mid-task. Signing out deletes that browser's session, so a copied cookie stops working.
 - **Cookies** are signed, hidden from JavaScript, `SameSite=Lax`, and HTTPS-only in production. Pages are marked `no-store` so Back can't show one after sign-out.
 - **Forged requests** are refused by Rails' authenticity token on every form that changes something.
 - **Ten sign-in attempts per IP address in three minutes.** Successful sign-ins count too. People in one office may share an address, so they share the limit. An attacker using many addresses isn't stopped by this.
-- **Test logins.** The sign-in page has one button each, under "Explore the demo," for a fictional office worker, technician, and owner, so a demo can switch roles without typing. They need no password, so they're on in development and tests only. Production needs `DEMO_LOGINS=true`, and anyone who can open the site could then sign in as any of the three.
+- **Test logins.** The sign-in page has one button each, under "Explore the demo," for a fictional office worker, technician, and owner, so a demo can switch roles without typing. They need no password, so they're on in development and tests only. Production needs `DEMO_LOGINS=true`, and anyone who can open the site could then sign in as any of the three and use that role’s features, including owner Settings.
 
 - **Straight to work after signing in.** The office lands on the schedule, a technician on their visits, and the owner on the dashboard. There is no separate homepage, so `/` sends each person to that same screen. Someone who opened a particular page first still goes to that page. The user asked to hide the health check button for now. `/up` still answers, because Render uses it to check the app.
 

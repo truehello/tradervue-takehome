@@ -23,7 +23,8 @@ module ApplicationHelper
     [ "Schedule", :schedule_path, "show", %w[ schedules bookings jobs visits closures ], "calendar" ],
     [ "Customers", :customers_path, "index", %w[ customers ], "users" ],
     [ "My visits", :my_visits_path, "index", %w[ my_visits ], "route" ],
-    [ "Dashboard", :dashboard_path, "show", %w[ dashboards job_histories ], "chart" ]
+    [ "Dashboard", :dashboard_path, "show", %w[ dashboards job_histories ], "chart" ],
+    [ "Settings", :settings_path, "index", %w[ employees ], "settings" ]
   ].freeze
 
   # Outline icons drawn on a 24 by 24 grid.
@@ -32,6 +33,7 @@ module ApplicationHelper
     "users" => "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
     "route" => "M3 11l19-9-9 19-2-8-8-2z",
     "chart" => "M4 21V10h4v11zM10 21V3h4v18zM16 21v-7h4v7z",
+    "settings" => "M4 6h4m4 0h8M4 12h9m4 0h3M4 18h2m4 0h10M8 3v6m9 0v6M6 15v6",
     "clock" => "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
     "check-circle" => "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 12l2.5 2.5 5-5",
     "x-circle" => "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9 9l6 6m0-6-6 6",
