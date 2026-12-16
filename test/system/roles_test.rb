@@ -58,7 +58,7 @@ class RolesTest < ApplicationSystemTestCase
       assert_text jobs(:tap).address
     end
 
-    find("a[aria-label='Next day']").send_keys :enter
+    find("#technician-schedule a[aria-label='Next day']").send_keys :enter
     assert_selector "#day-list li", text: /No hot water.*Priya/m
     assert_selector "#day-list li", text: jobs(:heater).address
     assert_selector "#day-total", exact_text: "2 visits"
@@ -67,6 +67,7 @@ class RolesTest < ApplicationSystemTestCase
     page.current_window.resize_to(390, 844)
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, page.evaluate_script("window.innerWidth")
 
+    visit "/dashboard"
     within("#job-history") { click_link archived_job.title }
     assert_selector "h1", exact_text: archived_job.title
     assert_selector "#visits li", text: "Replaced the fixture."
@@ -74,6 +75,29 @@ class RolesTest < ApplicationSystemTestCase
     assert_text archived_job.address
   ensure
     page.current_window.resize_to(1200, 800)
+  end
+
+  test "either date picker changes the schedule and the completed jobs together" do
+    create_visit on: Date.tomorrow
+    customers(:ana).jobs.create!(title: "Outdoor light repaired", address: "25 Fictional Street, Victoria", completed_at: 1.day.ago)
+
+    sign_in_as "owner"
+    assert_text "No jobs were completed on this day."
+
+    within("#job-history") { find("a[aria-label='Previous day']").send_keys :enter }
+    assert_selector "#job-history li", text: "Outdoor light repaired"
+    assert_dates Date.yesterday
+    assert_completed_jobs_in_view
+
+    within("#technician-schedule") { pick_date Date.tomorrow }
+    assert_dates Date.tomorrow
+    assert_selector "#day-board", text: "Leaking kitchen tap"
+    assert_no_selector "#job-history li"
+
+    within("#job-history") { pick_date Date.yesterday }
+    assert_selector "#job-history li", text: "Outdoor light repaired"
+    assert_dates Date.yesterday
+    assert_completed_jobs_in_view
   end
 
   test "adding a role to the form before submitting it doesn't change the role" do
@@ -93,4 +117,24 @@ class RolesTest < ApplicationSystemTestCase
     assert_selector "h1", exact_text: "You don't have access to this page"
     assert_equal "technician", users(:sam).reload.role
   end
+
+  private
+    def pick_date(date)
+      find("details summary").send_keys :enter
+      fill_in "Go to date", with: date
+      click_button "Go"
+    end
+
+    def assert_dates(date)
+      label = date.strftime("%A, %B %-d, %Y")
+      assert_selector "#schedule-date", exact_text: label
+      assert_selector "#completed-date", exact_text: label
+    end
+
+    def assert_completed_jobs_in_view
+      assert_equal "#job-history", URI(page.current_url).fragment.then { "##{it}" }
+      top = page.evaluate_script("document.querySelector('#job-history').getBoundingClientRect().top")
+      assert_operator top, :>=, 0
+      assert_operator top, :<, page.evaluate_script("window.innerHeight")
+    end
 end

@@ -112,22 +112,43 @@ class DashboardTest < ActionDispatch::IntegrationTest
     assert_select "#visits li", 1
   end
 
-  test "completed and closed jobs remain discoverable after their visits have ended" do
-    completed_visit = create_visit on: Date.yesterday
-    completed_visit.start
-    completed_visit.finish outcome: "finished", notes: "Replaced the washer."
-    jobs(:heater).close "Customer hired someone else."
-    customers(:ana).jobs.create!(title: "Open repair", address: "50 Fictional Street, Victoria")
+  test "the completed jobs table shows only jobs completed on the chosen day" do
+    complete_job jobs(:tap), at: "2027-03-09 00:00"
+    complete_job jobs(:heater), at: "2027-03-09 23:59"
+    day_before = customers(:ana).jobs.create!(title: "Day before", address: "1 Example Street", completed_at: Time.zone.parse("2027-03-08 23:59"))
+    day_after = customers(:ana).jobs.create!(title: "Day after", address: "2 Example Street", completed_at: Time.zone.parse("2027-03-10 00:00"))
+    customers(:ana).jobs.create!(title: "Open repair", address: "3 Example Street")
+    customers(:ana).jobs.create!(title: "Abandoned", address: "4 Example Street", closed_at: Time.zone.parse("2027-03-09 12:00"), closed_reason: "Hired someone else")
+
+    get "/dashboard", params: { date: "2027-03-09" }
+
+    assert_equal [ "No hot water", "Leaking kitchen tap" ], css_select("#job-history li a").map(&:text)
+    assert_select "#job-history a[href=?]", "/job-history/#{jobs(:tap).id}"
+    assert_select "#job-history li", /No hot water.*Complete.*11:59 p.m./m
 
     get "/dashboard"
 
-    assert_select "#job-history li", 2
-    assert_select "#job-history a[href=?]", "/job-history/#{jobs(:tap).id}", text: "Leaking kitchen tap"
-    assert_select "#job-history a[href=?]", "/job-history/#{jobs(:heater).id}", text: "No hot water"
-    assert_select "#job-history li", /Leaking kitchen tap.*Complete/m
-    assert_select "#job-history li", /No hot water.*Closed without finishing/m
-    assert_select "#job-history li .rounded-full svg[aria-hidden=true]", 2
-    assert_select "#job-history li", text: /Open repair/, count: 0
+    assert_equal [ day_after.title ], css_select("#job-history li a").map(&:text)
+    assert_not_includes css_select("#job-history").text, day_before.title
+  end
+
+  test "a day without completed jobs says so" do
+    get "/dashboard", params: { date: "2027-03-09" }
+
+    assert_select "#job-history li", 0
+    assert_select "#job-history", /No jobs were completed on this day/
+  end
+
+  test "both date pickers show the chosen day and keep the list view, and the lower one returns to its table" do
+    get "/dashboard", params: { date: "2027-03-09", view: "list" }
+
+    assert_select "#schedule-date", "Tuesday, March 9, 2027"
+    assert_select "#completed-date", "Tuesday, March 9, 2027"
+    assert_select "#technician-schedule a[aria-label='Next day'][href=?]", "/dashboard?date=2027-03-10&view=list"
+    assert_select "#job-history a[aria-label='Next day'][href=?]", "/dashboard?date=2027-03-10&view=list#job-history"
+    assert_select "#job-history form[action=?] input[type=hidden][name=view][value=list]", "/dashboard#job-history"
+    ids = css_select("[id]").map { it["id"] }
+    assert_equal ids.uniq, ids
   end
 
   test "the dashboard has no phone numbers" do
@@ -136,4 +157,9 @@ class DashboardTest < ActionDispatch::IntegrationTest
 
     assert_not_includes response.body, customers(:ana).phone
   end
+
+  private
+    def complete_job(job, at:)
+      job.update!(completed_at: Time.zone.parse(at))
+    end
 end

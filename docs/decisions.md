@@ -36,6 +36,8 @@ Visit status pills use the same colours and icons across the schedule, technicia
 
 The owner dashboard puts the technician schedule directly below today’s counts. It opens on today’s timeline and shares the office date picker and Timeline / List switch. Changing the displayed day keeps the dashboard’s top counts on today. Both views show service addresses and link to read-only job histories.
 
+Below the fold, **Completed jobs** lists only the jobs completed on the displayed day in Victoria time, latest first. A full history would keep growing. It has its own copy of the date picker, and either picker changes both the schedule and this table. Using the lower one returns to the table. Late visits and jobs waiting for a return visit always show the current backlog, whichever day is displayed. Jobs closed without finishing aren’t in the table.
+
 The technician’s **Jobs** page opens on today in Victoria and shows one day of assigned visits at a time. It uses the same date picker as the office schedule, with previous day, **Today**, and next day buttons and a date menu. The next scheduled visit that hasn’t started is highlighted at the top, and other unfinished visits follow in time order. Completed visits go at the bottom, also in time order, on a muted card that keeps its status pill. Returning from a visit opens the day it was scheduled for.
 
 ### Adding a job and booking it on one page

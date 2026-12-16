@@ -12,6 +12,7 @@
 | 2026-12-16 | 02 | Codex | [Build owner settings for employee management](2026-12-16-02-codex.md) |
 | 2026-12-16 | 03 | Claude Code | [Restyle the technician date picker and move completed jobs down](2026-12-16-03-claude-code.md) |
 | 2026-12-16 | 04 | Claude Code | [Make the demo day busy](2026-12-16-04-claude-code.md) |
+| 2026-12-16 | 05 | Claude Code | [Show completed jobs by day on the owner dashboard](2026-12-16-05-claude-code.md) |
 
 ## Adding sessions
 
@@ -122,3 +123,10 @@
 - Deployment. The user approved committing, pushing to `main`, and deploying. The hosted schedule then showed 21 visits for December 17.
 - Sticking point. CI had two failures where Claude Code had predicted one. The seed failure depended on the time of day. The browser failure came from Chrome's warning about a breached test password, which covered the page. Claude Code first guessed the click came too early, and its own test ruled that out.
 - Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. The summary before the deployment is shortened and marked. It stops before the assistant's final summary of the CI fix.
+
+### 2026-12-16 · 05 · Claude Code
+
+- Dashboard history. The user asked for completed jobs on the chosen day only, with a second date picker above that table, on a separate branch.
+- Sticking point. Another session was editing the same folder, so this work moved to its own Git worktree.
+- Sticking point. Turbo dropped the `#job-history` anchor when the lower date form was submitted, which sent the owner back to the top. That form now submits without Turbo.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary.

@@ -65,23 +65,26 @@
   </div>
 
   <section id="job-history" aria-labelledby="job-history-heading" class="mt-9">
-    <h2 id="job-history-heading" class="section-title">Job history</h2>
-    <% if @job_history.any? %>
-      <ul class="rows mt-4">
-        <% @job_history.each do |job| %>
+    <h2 id="job-history-heading" class="section-title">Completed jobs</h2>
+    <div role="group" aria-label="Completed jobs date" class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <%= render "shared/day_picker", path_for_day: method(:dashboard_path), id_prefix: "completed", anchor: "job-history" %>
+    </div>
+    <% if @completed_jobs.any? %>
+      <ul class="rows mt-5">
+        <% @completed_jobs.each do |job| %>
           <li class="row flex-wrap sm:flex-nowrap">
             <div class="min-w-0 grow basis-full sm:basis-auto">
               <%= link_to job.title, job_history_path(job), class: "row-link" %>
               <p class="mt-0.5 text-sm text-slate-600"><%= job.customer.name %></p>
             </div>
             <%= render "jobs/status", job: job %>
-            <span class="text-sm text-slate-600"><%= (job.completed_at || job.closed_at).strftime("%B %-d, %Y") %></span>
+            <span class="text-sm text-slate-600"><%= clock(job.completed_at) %></span>
             <%= icon "right", "hidden size-4 text-slate-600 sm:block" %>
           </li>
         <% end %>
       </ul>
     <% else %>
-      <p class="empty mt-4">No jobs have been completed or closed.</p>
+      <p class="empty mt-5">No jobs were completed on this day.</p>
     <% end %>
   </section>
 </main>
