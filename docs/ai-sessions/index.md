@@ -8,6 +8,7 @@
 | 2026-12-15 | 04 | Codex | [Set up the Render deployment](2026-12-15-04-codex.md) |
 | 2026-12-15 | 05 | Claude Code | [Check the Render deployment](2026-12-15-05-claude-code.md) |
 | 2026-12-15 | 06 | Claude Code | [Build sign-in, roles, and the job tracker](2026-12-15-06-claude-code.md) |
+| 2026-12-16 | 01 | Codex | [Review the hosted Fieldwork demo and Rails code](2026-12-16-01-codex.md) |
 
 ## Adding sessions
 
@@ -76,3 +77,11 @@
 - Getting ready to deploy. The user wants the app on Render soon, and first asked for two weeks of past visits and two weeks of lighter future bookings. Nothing was deployed.
 - Open question. The user hasn't answered the interview question about why checking for overlaps first in Rails isn't enough.
 - Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary of the extra demo data. The four screenshots the user attached aren't included. A few of Claude Code's short progress notes between steps are missing, because the saved chat file doesn't contain them. "Tool loaded." appears as a user message but looks like it came from the tool. A local folder path is marked `[redacted]`.
+
+### 2026-12-16 · 01 · Codex
+
+- Review finding. The public Fieldwork sign-in page was live with all three demo roles, superseding the previous homepage check. The deployed revision and signed-in production workflows were outside that public check.
+- Verification. The initial test attempt lacked a running database. A temporary PostgreSQL 18 instance let the Rails and Chrome suites run. One seed test failed on visit chronology, and all Chrome system tests passed.
+- Scope and gaps. The request started in voice mode and the review finished in text. The transcript includes the available voice handoff and excludes tool calls, tool output, and system-provided context. Local source links are relative.
+- Follow-up direction. The user deferred both demo-data findings and chose three separate changes in review order. The owner change also needs the technician schedule directly below the dashboard stats.
+- First change. The visit start now checks assignment under the existing lock. The new regression went from failing to passing. The full suite still reports the known seed chronology failure. The conversation pauses for review before stale cancellations.

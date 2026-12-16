@@ -35,8 +35,10 @@ class Visit < ApplicationRecord
 
   # The steps below return true when the change is saved. Otherwise they leave the visit alone and explain why in errors.
 
-  def start
+  def start(acting_technician_id: technician_id)
     change_status do
+      raise ActiveRecord::RecordNotFound unless technician_id == acting_technician_id
+
       next refuse("This visit can't be started because it's #{status.humanize.downcase}.") unless scheduled?
       next refuse("This visit can't be started before its scheduled day.") if starts_at.to_date > Date.current
 

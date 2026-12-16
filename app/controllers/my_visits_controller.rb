@@ -20,7 +20,7 @@ class MyVisitsController < ApplicationController
   end
 
   def start
-    if @visit.start
+    if @visit.start(acting_technician_id: Current.user.id)
       redirect_to my_visit_path(@visit), notice: "Visit started."
     else
       show_errors

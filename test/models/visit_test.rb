@@ -87,6 +87,17 @@ class VisitTest < ActiveSupport::TestCase
     assert visit.reload.canceled?
   end
 
+  test "a reassigned visit can't be started under its previous assignment" do
+    visit = create_visit on: Date.current
+    from_previous_assignment = Visit.find(visit.id)
+    visit.update!(technician: users(:priya))
+
+    assert_raises(ActiveRecord::RecordNotFound) { from_previous_assignment.start }
+    assert visit.reload.scheduled?
+    assert_equal users(:priya), visit.technician
+    assert_nil visit.started_at
+  end
+
   test "a visit can't start before its day" do
     visit = create_visit on: Date.tomorrow
 

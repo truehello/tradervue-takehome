@@ -110,6 +110,8 @@ The timeline starts at 7 a.m. and ends at 7 p.m. to match booking hours, where t
 
 [`app/policies/access_policy.rb`](../app/policies/access_policy.rb) lists every page each role can open. Rails checks it before each action, and anything not listed is refused. The role comes from the user's database row on every request, so a role sent in a form, address, or cookie is ignored, and a role change applies on the next click. Links are hidden when a role can't use them, but the server check is what protects the page.
 
+Starting a visit checks the signed-in technician against the assignment again while the visit is locked. If the office has reassigned it, the former technician gets the same not-found page as for any visit assigned to a coworker.
+
 ## When a visit is canceled
 
 The office cancels a scheduled visit. Keep the original appointment and its canceled status in the job history, free the technician’s reserved window, and remove the visit from the active schedule. Keeping the record shows what was originally booked. When work remains and there’s no other visit scheduled or in progress, the job returns to the office queue. If another visit is already arranged, keep it on the schedule. The office calls the customer to confirm the change when needed.
