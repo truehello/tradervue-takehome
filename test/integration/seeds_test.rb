@@ -29,6 +29,58 @@ class SeedsTest < ActionDispatch::IntegrationTest
     assert_operator Customer.distinct.count(:city), :>=, 5
   end
 
+  test "the past two weeks are busy and finished, and the next two weeks thin out" do
+    past = Visit.where(starts_at: 14.days.ago.beginning_of_day...Date.current.beginning_of_day)
+    next_week = Visit.scheduled.where(starts_at: Date.tomorrow.beginning_of_day..7.days.from_now.end_of_day)
+    week_after = Visit.scheduled.where(starts_at: 8.days.from_now.beginning_of_day..14.days.from_now.end_of_day)
+
+    assert_operator past.completed.count, :>=, 60
+    assert_operator next_week.count, :>=, 12
+    assert_operator week_after.count, :>=, 3
+    assert_operator past.completed.count, :>, 2 * (next_week.count + week_after.count)
+    assert_operator next_week.count, :>, week_after.count
+
+    assert_equal User.technician.count, past.completed.distinct.count(:technician_id)
+    assert past.canceled.exists?
+    assert Job.where(id: past.outcome_return_needed.select(:job_id)).where.not(completed_at: nil).exists?, "some repairs took a second visit"
+  end
+
+  test "the extra weeks don't crowd the situations the demo points at" do
+    assert_equal [ "Patio door sticks" ], Visit.overdue.where(starts_at: ...Date.current.beginning_of_day).map { it.job.title }
+    assert_equal [ "Toilet keeps running" ], Job.awaiting_return.map(&:title)
+    assert_equal 3, Job.awaiting_booking.count
+  end
+
+  test "each job's completion matches its visits" do
+    Job.includes(:visits).where(closed_at: nil).find_each do |job|
+      finished = job.visits.none?(&:active?) && job.last_completed_visit&.outcome_finished?
+      assert_equal finished.present?, job.complete?, job.title
+      assert job.visits.all? { it.starts_at > job.created_at }, "#{job.title} was visited before it was added" if job.complete?
+    end
+  end
+
+  test "works whichever day it's loaded, and adds nothing on Christmas or New Year's Day" do
+    [ *Date.new(2026, 12, 14)..Date.new(2026, 12, 20), Date.new(2027, 3, 10) ].each do |day|
+      travel_to day.in_time_zone.change(hour: 9) do
+        [ Visit, Job, Customer ].each(&:delete_all)
+        Rails.application.load_seed
+
+        assert_operator Visit.count, :>, 90, day
+        assert_equal 1, Job.awaiting_return.count, day
+        assert_empty users(:sam).visits.on_day(Date.tomorrow), day
+        [ Date.new(2026, 12, 25), Date.new(2027, 1, 1) ].each { |holiday| assert_empty Visit.on_day(holiday), day }
+      end
+    end
+  end
+
+  test "a failure partway leaves nothing behind, so the next run can try again" do
+    [ Visit, Job, Customer ].each(&:delete_all)
+    Visit.connection.execute("ALTER TABLE visits ADD CONSTRAINT stop_partway CHECK (notes <> 'Cartridge looks worn.')")
+
+    assert_raises(ActiveRecord::StatementInvalid) { Rails.application.load_seed }
+    assert_equal 0, Customer.count
+  end
+
   test "loading the seeds twice adds nothing" do
     assert_no_difference -> { [ User.count, Customer.count, Job.count, Visit.count ].sum } do
       Rails.application.load_seed

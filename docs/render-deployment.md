@@ -58,6 +58,7 @@ Ran the asset build, migration and seed commands, and Puma in production mode wi
 - Trusted requests to `/` and `/up` returned HTTP 200. The homepage sent HSTS and a secure session cookie. The untrusted host returned HTTP 403 on both routes.
 - A non-superuser database owner installed `btree_gist` and added the exclusion constraint. Two concurrent overlapping writes for one technician left the first booking intact and rejected the second. Adjacent windows and overlap for different technicians were accepted.
 - After restarting both Puma and PostgreSQL, Rails read the same row, `1 | Demo tap repair | technician 1`, and verified a message signed before the restart. Render provisioning and its actual database role remain to be checked.
+- On December 16, 2026, all migrations and the full demo seed ran in production mode against a new local PostgreSQL 18.7 database, as a non-superuser database owner. The seed took under 3 seconds, stopped without `DEMO_PASSWORD`, and added nothing on a second run.
 
 ## Live deployment check
 
@@ -79,7 +80,7 @@ Nothing below has been done. The user asked to keep this work local for now.
 
 - **Database extension.** The visits migration runs `CREATE EXTENSION btree_gist`. If Render's database role can't do that, the build fails and the current version stays live.
 - **Test logins.** They're off in production unless `DEMO_LOGINS` is `true`. Turning them on lets anyone with the address sign in as any role, so only do it while the data is fictional.
-- **Demo data.** `bin/rails db:seed` adds the staff accounts, and the fictional jobs if there are no customers yet.
+- **Demo data.** `bin/rails db:seed` adds the staff accounts, and the fictional jobs if there are no customers yet. Dates count from that day, so load it close to when reviewers will look. See [Demo data](decisions.md#demo-data) for what happens as days pass.
 
 ### Accounts and sign-in
 

@@ -18,4 +18,10 @@ staff.each do |role, names|
   end
 end
 
-load Rails.root.join("db/seeds/demo_jobs.rb") if Customer.none?
+# All or nothing. Half-loaded jobs would otherwise stay that way, because the next run would find customers and stop.
+if Customer.none?
+  Customer.transaction(requires_new: true) do
+    load Rails.root.join("db/seeds/demo_jobs.rb")
+    load Rails.root.join("db/seeds/demo_weeks.rb")
+  end
+end

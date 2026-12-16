@@ -45,7 +45,16 @@ The user asked for more detailed customer records: first name, last name, street
 
 - **A job keeps its own service address.** Book job fills it in from the customer, and the office can change it, for example when a landlord calls about a rental. If a customer moves, their earlier jobs keep the address where the work was done.
 - **Search** looks in the full name, phone number, the customer’s address, and the addresses of their jobs.
-- **Demo customers** are 24 invented people with made-up street names in towns around Victoria. The street names weren’t checked against a map. Phone numbers come from the 555-0100 to 555-0199 range reserved for fiction.
+- **Demo customers** are 84 invented people with made-up street names in towns around Victoria. The street names weren’t checked against a map. Phone numbers come from the 555-0100 to 555-0199 range reserved for fiction.
+
+### Demo data
+
+The user asked for a busy past two weeks and lighter bookings over the next two, ready for the hosted demo. [`demo_weeks.rb`](../db/seeds/demo_weeks.rb) adds these around the hand-written situations in [`demo_jobs.rb`](../db/seeds/demo_jobs.rb).
+
+- **Past weekdays** have roughly 7 to 10 finished visits, and Saturdays have 3. A few were canceled and rebooked, and some repairs took two visits.
+- **Coming weekdays** start at about 8 visits and thin out to 1. Sam is left free tomorrow for the booking demo. Nothing is added on December 25, December 26, or January 1.
+- **Dates count from the day the data is loaded.** Nobody works through the visits on a hosted demo, so each day that passes leaves more of them listed as late on the owner’s dashboard. The app has no way to refresh the hosted data yet, because `demo:reset` refuses to run in production.
+- **All or nothing.** The demo data loads in one transaction, so a failed load leaves nothing behind and the next run can try again.
 
 ### How the booking rules are enforced
 

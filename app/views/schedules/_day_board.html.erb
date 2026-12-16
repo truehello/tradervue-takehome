@@ -34,8 +34,8 @@
                 <% visits.each do |visit| %>
                   <% start_column = (visit.starts_at.hour - Visit::OPENS_AT) * 2 + visit.starts_at.min / 30 + 1 %>
                   <li style="--start: <%= start_column %>; --span: <%= (visit.ends_at - visit.starts_at).to_i / 1800 %>"
-                      class="min-w-0 lg:row-start-1 lg:px-1 lg:[grid-column:var(--start)/span_var(--span)]">
-                    <%= link_to visit.job, class: "block h-full rounded-lg border px-2.5 py-2 text-xs leading-5 wrap-break-word hover:shadow-md #{ApplicationHelper::STATUS_STYLES[visit.status]}" do %>
+                      class="min-w-0 lg:row-start-1 lg:px-0.5 lg:[grid-column:var(--start)/span_var(--span)]">
+                    <%= link_to visit.job, class: "block h-full rounded-lg border px-2.5 py-2 text-xs leading-5 hyphens-auto wrap-break-word lg:px-1.5 hover:shadow-md #{ApplicationHelper::STATUS_STYLES[visit.status]}" do %>
                       <span class="block"><%= window(visit) %></span>
                       <span class="block text-sm font-semibold"><%= visit.job.title %></span>
                       <span class="block font-semibold"><%= visit_status(visit) %></span>
