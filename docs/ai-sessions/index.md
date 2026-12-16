@@ -23,6 +23,7 @@
 - Review checkpoint. The user asked for a decision file with alternatives, cancellation, customer data protection, and a five-minute demo, then paused to review the plan.
 - First implementation. The user asked for a Rails homepage, a request test for a data-free health check, PostgreSQL parity across environments, and proof of startup from a fresh checkout.
 - CI decision. The user asked for a clean test database and a read-only GitHub job that checks Rails eager loading, the test suites, Ruby style, Rails security, and gem advisories. Production secrets will be set manually at deployment.
+- Hosting rehearsal. The user asked for a Render Blueprint, costs and rollback notes, and local proof of production mode, database permissions, and persistence across a restart.
 - Scope and gaps. The transcript starts with the requested opening message. It excludes the earlier attempt, tool calls and output, and system-provided context. Local attachment paths are marked `[redacted]`. Links to files in the project use relative paths.
 
 ### 2026-12-15 · 02 · Claude Code

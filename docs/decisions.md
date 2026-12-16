@@ -12,6 +12,8 @@ The first runnable slice is a homepage and a Rails liveness endpoint. It uses Ru
 
 CI builds a fresh PostgreSQL test database and runs Rails eager loading, unit and request tests, Chrome system tests, RuboCop, Brakeman, and Bundler Audit. The workflow’s only repository-token permission is `contents: read`. The user will set production environment variables manually when deploying.
 
+The [Render deployment plan](render-deployment.md) proposes a paid Ruby web service and PostgreSQL 18 database, with migrations in the pre-deploy step and automatic web deploys turned off. The Blueprint links the database internally and leaves the signing key for the user to enter. The app passed a local production rehearsal. Hosting is still a user decision.
+
 ## Jobs, visits, and booking
 
 - **A job can have multiple visits.** Each visit has one technician, one reserved time window, and its own progress and notes. We considered one visit per job. If Sam needs a part and comes back tomorrow, keeping both visits on the same job preserves the history of one repair.
