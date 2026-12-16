@@ -1,11 +1,11 @@
 <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-5 py-4 text-sm">
-  <p id="day-total" class="text-base font-semibold sm:border-r sm:border-line sm:pr-6"><%= pluralize(@counts.values.sum, "visit") %></p>
+  <p id="day-total" class="text-base font-semibold sm:border-r sm:border-line sm:pr-6"><%= pluralize(@day_counts.values.sum, "visit") %></p>
   <dl id="day-counts" class="flex flex-wrap gap-x-6 gap-y-2">
     <% %w[ scheduled in_progress completed ].each do |status| %>
       <div class="flex items-center gap-2">
         <span class="size-2 rounded-full <%= ApplicationHelper::STATUS_DOTS[status] %>"></span>
         <dt class="text-slate-600"><%= status.humanize %></dt>
-        <dd class="font-semibold"><%= @counts.fetch(status, 0) %></dd>
+        <dd class="font-semibold"><%= @day_counts.fetch(status, 0) %></dd>
       </div>
     <% end %>
   </dl>

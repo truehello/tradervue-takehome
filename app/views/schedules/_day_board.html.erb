@@ -2,7 +2,7 @@
   <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
     <p class="sr-only">Visits for <%= long_date(@date) %></p>
 
-    <%= render "schedules/day_counts" %>
+    <%= render "schedules/day_counts" if show_day_counts %>
 
     <div aria-hidden="true" class="hidden border-b border-line bg-canvas text-xs font-semibold text-slate-600 lg:flex">
       <p class="flex w-52 shrink-0 items-center gap-2.5 px-5 py-2.5">
@@ -22,7 +22,7 @@
           <div class="flex shrink-0 items-center gap-3 px-5 py-3 lg:min-h-18 lg:w-52">
             <%= avatar technician %>
             <div>
-              <h2 id="technician-<%= technician.id %>" class="text-sm font-semibold"><%= technician.name %></h2>
+              <%= tag.public_send(office_view ? :h2 : :h3, technician.name, id: "technician-#{technician.id}", class: "text-sm font-semibold") %>
               <p class="text-xs text-slate-600"><%= pluralize(visits.size, "visit") %></p>
             </div>
           </div>
@@ -35,7 +35,7 @@
                   <% start_column = (visit.starts_at.hour - Visit::OPENS_AT) * 2 + visit.starts_at.min / 30 + 1 %>
                   <li style="--start: <%= start_column %>; --span: <%= (visit.ends_at - visit.starts_at).to_i / 1800 %>"
                       class="min-w-0 lg:row-start-1 lg:px-0.5 lg:[grid-column:var(--start)/span_var(--span)]">
-                    <%= link_to visit.job, class: "block h-full rounded-lg border px-2.5 py-2 text-xs leading-5 hyphens-auto wrap-break-word lg:px-1.5 hover:shadow-md #{ApplicationHelper::STATUS_STYLES[visit.status]}" do %>
+                    <%= link_to (office_view ? job_path(visit.job) : job_history_path(visit.job)), class: "block h-full rounded-lg border px-2.5 py-2 text-xs leading-5 hyphens-auto wrap-break-word lg:px-1.5 hover:shadow-md #{ApplicationHelper::STATUS_STYLES[visit.status]}" do %>
                       <span class="block"><%= window(visit) %></span>
                       <span class="block text-sm font-semibold"><%= visit.job.title %></span>
                       <span class="block font-semibold"><%= visit_status(visit) %></span>

@@ -31,7 +31,7 @@ Technicians can still record progress and outcomes after a visit’s scheduled e
 | --- | --- |
 | Office | A day schedule across the eight technicians, a queue of unassigned work (including jobs needing a return visit), and a booking form that shows a conflict if the chosen slot is taken. |
 | Technician | Today’s assigned visits in time order on a phone. The visit detail shows the customer address and problem, earlier visit notes, and actions to start or finish the visit. |
-| Owner | Today’s scheduled, in-progress, and completed visit counts. Link to visits past their scheduled end that are still open and to jobs awaiting a return booking. Opening a job shows its visit history and whether the repair is complete. |
+| Owner | Today’s scheduled, in-progress, and completed visit counts, followed by the read-only technician schedule. Links to overdue visits, jobs awaiting a return, and completed and closed jobs. Opening a job shows its visit history and how the job ended. |
 
 ## Database and hosting under consideration
 

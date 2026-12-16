@@ -30,6 +30,8 @@ The schedule opens on the timeline, which has a row for each technician and show
 
 The chosen view is part of the page address (`view=list`), so it stays while moving between days and can be bookmarked. It isn’t remembered after leaving the schedule.
 
+The owner dashboard puts the technician schedule directly below today’s counts. It opens on today’s timeline and shares the office date picker and Timeline / List switch. Changing the displayed day keeps the dashboard’s top counts on today. Schedule links open read-only job histories, and the owner’s list shows customer names without service addresses or phone numbers.
+
 ### Adding a job and booking it on one page
 
 The user agreed to a single **Book job** page, so the office can do everything during one phone call. It replaces the separate "Add job" page. The schedule and each customer’s page link to it.
@@ -81,7 +83,7 @@ Claude Code chose these while working unattended. Change any that don't fit.
 | --- | --- |
 | Office | View schedules and the unassigned queue, manage customer details, and book, assign, reschedule, or cancel visits. Close a job that won’t be finished, with a reason. Confirm changes with customers by phone. |
 | Technician | Sign in to see jobs through their own assigned visits. View the information needed to do the work and update the status and notes on their own visits. |
-| Owner | Access the company-wide read-only dashboard and its job history views. See today’s scheduled, in-progress, and completed visit counts, overdue visits, and jobs awaiting another booking. |
+| Owner | Access the company-wide read-only dashboard and its job history views. See today’s visit counts, the daily technician schedule, overdue visits, jobs awaiting another booking, and a history list for completed and closed jobs. |
 
 ## Staff sign-in
 

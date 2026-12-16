@@ -1,6 +1,6 @@
 <%# Every technician's visits for the day in one list, earliest first. %>
 <div id="day-list" class="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
-  <%= render "schedules/day_counts" %>
+  <%= render "schedules/day_counts" if show_day_counts %>
 
   <% if @visits.any? %>
     <ol class="divide-y divide-line">
@@ -8,8 +8,10 @@
         <li class="row flex-wrap sm:flex-nowrap">
           <p class="w-full shrink-0 text-sm font-semibold sm:w-44"><%= window(visit) %></p>
           <div class="min-w-0 grow basis-full sm:basis-auto">
-            <%= link_to visit.job.title, visit.job, class: "row-link" %>
-            <p class="mt-0.5 text-sm text-slate-600"><%= visit.job.customer.name %> · <%= visit.job.address %></p>
+            <%= link_to visit.job.title, (office_view ? job_path(visit.job) : job_history_path(visit.job)), class: "row-link" %>
+            <p class="mt-0.5 text-sm text-slate-600">
+              <%= visit.job.customer.name %><% if office_view %> · <%= visit.job.address %><% end %>
+            </p>
           </div>
           <div class="flex shrink-0 items-center gap-3 sm:w-32">
             <%= avatar visit.technician %>

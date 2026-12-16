@@ -39,6 +39,39 @@ class RolesTest < ApplicationSystemTestCase
     assert_selector "h1", exact_text: "My visits"
   end
 
+  test "the owner browses the daily schedule and opens a finished job's history" do
+    create_visit on: Date.current, from: "14:00", to: "16:00"
+    create_visit job: jobs(:heater), technician: users(:priya), on: Date.tomorrow
+    create_visit on: Date.tomorrow
+    archived_job = customers(:ana).jobs.create!(title: "Outdoor light repaired", address: "25 Fictional Street, Victoria")
+    past_visit = create_visit job: archived_job, on: Date.yesterday
+    past_visit.start
+    past_visit.finish outcome: "finished", notes: "Replaced the fixture."
+
+    sign_in_as "owner"
+    assert_selector "#technician-schedule #day-board", text: "Leaking kitchen tap"
+    find_link("List").send_keys :enter
+    assert_selector "#technician-schedule #day-list", text: "Ana Demo"
+    assert_no_text jobs(:tap).address
+
+    find("a[aria-label='Next day']").send_keys :enter
+    assert_selector "#day-list li", text: /No hot water.*Priya/m
+    assert_no_text jobs(:heater).address
+    assert_selector "#day-total", exact_text: "2 visits"
+    assert_selector "#scheduled-count", exact_text: "1"
+    assert_no_link "Book job"
+    page.current_window.resize_to(390, 844)
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, page.evaluate_script("window.innerWidth")
+
+    within("#job-history") { click_link archived_job.title }
+    assert_selector "h1", exact_text: archived_job.title
+    assert_selector "#visits li", text: "Replaced the fixture."
+    assert_no_selector "main form"
+    assert_no_text archived_job.address
+  ensure
+    page.current_window.resize_to(1200, 800)
+  end
+
   test "adding a role to the form before submitting it doesn't change the role" do
     visit "/session/new"
     page.execute_script(<<~JS)

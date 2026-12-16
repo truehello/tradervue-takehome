@@ -26,6 +26,23 @@ class DashboardTest < ActionDispatch::IntegrationTest
     assert_select "#completed-count", "1"
   end
 
+  test "shows today's read-only team timeline directly below the stats" do
+    visit = create_visit on: Date.current, from: "14:00", to: "16:00"
+    create_visit(on: Date.current, from: "16:00", to: "18:00").cancel
+    create_visit job: jobs(:heater), technician: users(:priya), on: Date.tomorrow
+
+    get "/dashboard"
+
+    assert_select "main > section[aria-labelledby='today-heading'] + section#technician-schedule" do
+      assert_select "#day-board li", 1
+      assert_select "#day-board section", text: /Priya.*0 visits/m
+      assert_select "#day-board a[href=?]", "/job-history/#{visit.job_id}", text: /2:00 p\.m\. to 4:00 p\.m\..*Leaking kitchen tap/m
+    end
+    assert_select "#queue, main a[href^='/jobs/'], main a[href='/bookings/new']", 0
+    assert_not_includes response.body, visit.job.address
+    assert_not_includes response.body, visit.job.customer.phone
+  end
+
   test "lists open visits past their scheduled end, and nothing else" do
     late = create_visit on: Date.current, from: "9:00", to: "11:00"
     create_visit job: jobs(:heater), on: Date.current, from: "13:00", to: "14:00"
@@ -62,7 +79,7 @@ class DashboardTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, customers(:ana).phone
   end
 
-  test "a closed job leaves the dashboard, and its history shows the owner why" do
+  test "a closed job leaves the return queue, and its history shows the owner why" do
     visit = create_visit on: Date.current, from: "9:00", to: "11:00"
     visit.start
     visit.finish outcome: "return_needed", notes: "Needs a part"
@@ -74,6 +91,23 @@ class DashboardTest < ActionDispatch::IntegrationTest
     get "/job-history/#{jobs(:tap).id}"
     assert_select "main", /Closed without finishing.*Customer hired someone else/m
     assert_select "#visits li", 1
+  end
+
+  test "completed and closed jobs remain discoverable after their visits have ended" do
+    completed_visit = create_visit on: Date.yesterday
+    completed_visit.start
+    completed_visit.finish outcome: "finished", notes: "Replaced the washer."
+    jobs(:heater).close "Customer hired someone else."
+    customers(:ana).jobs.create!(title: "Open repair", address: "50 Fictional Street, Victoria")
+
+    get "/dashboard"
+
+    assert_select "#job-history li", 2
+    assert_select "#job-history a[href=?]", "/job-history/#{jobs(:tap).id}", text: "Leaking kitchen tap"
+    assert_select "#job-history a[href=?]", "/job-history/#{jobs(:heater).id}", text: "No hot water"
+    assert_select "#job-history li", /Leaking kitchen tap.*Complete/m
+    assert_select "#job-history li", /No hot water.*Closed without finishing/m
+    assert_select "#job-history li", text: /Open repair/, count: 0
   end
 
   test "the dashboard has no phone numbers" do
