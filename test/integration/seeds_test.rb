@@ -9,7 +9,7 @@ class SeedsTest < ActionDispatch::IntegrationTest
   end
 
   test "has the staff and the situations the demo needs" do
-    assert_equal({ "technician" => 8, "office" => 2, "owner" => 1 }, User.group(:role).count)
+    assert_equal({ "technician" => 8, "office" => 2, "owner" => 1 }, User.active.group(:role).count)
 
     never_visited = Job.awaiting_booking.where.missing(:visits)
     assert_equal 2, never_visited.count
@@ -20,6 +20,21 @@ class SeedsTest < ActionDispatch::IntegrationTest
     assert Visit.canceled.exists?
     assert Job.where.not(closed_at: nil).exists?
     assert_empty users(:sam).visits.on_day(Date.tomorrow), "Sam's next day is free for the booking demo"
+  end
+
+  test "adds two former employees and preserves their status on later seed runs" do
+    former_employees = User.employees.where(active: false)
+    assert_equal({ "technician" => 1, "office" => 1 }, former_employees.group(:role).count)
+    assert_not Visit.where(technician_id: former_employees.select(:id)).exists?
+
+    employee = former_employees.technician.sole
+    employee.update!(active: true)
+
+    assert_no_difference "User.count" do
+      Rails.application.load_seed
+    end
+    assert employee.reload.active?
+    assert_equal 1, former_employees.count
   end
 
   test "has enough realistic customers to search through, each with a unique phone number from the fictional range" do
@@ -40,7 +55,7 @@ class SeedsTest < ActionDispatch::IntegrationTest
     assert_operator past.completed.count, :>, 2 * (next_week.count + week_after.count)
     assert_operator next_week.count, :>, week_after.count
 
-    assert_equal User.technician.count, past.completed.distinct.count(:technician_id)
+    assert_equal User.active.technician.count, past.completed.distinct.count(:technician_id)
     assert past.canceled.exists?
     assert Job.where(id: past.outcome_return_needed.select(:job_id)).where.not(completed_at: nil).exists?, "some repairs took a second visit"
   end
@@ -178,7 +193,7 @@ class SeedsTest < ActionDispatch::IntegrationTest
 
   private
     def assert_busy_day(date)
-      User.technician.each do |technician|
+      User.active.technician.each do |technician|
         visits = technician.visits.where.not(status: "canceled").on_day(date)
         booked = visits.sum { it.ends_at - it.starts_at }
 

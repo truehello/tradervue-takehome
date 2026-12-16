@@ -13,6 +13,87 @@ class EmployeesTest < ActionDispatch::IntegrationTest
     assert_select "main li", text: /Grace/, count: 0
   end
 
+  test "deactivation keeps visit history and removes the technician from new bookings" do
+    employee = users(:sam)
+    completed = create_visit(on: Date.yesterday)
+    completed.start
+    completed.finish(outcome: "finished", notes: "Repair finished.")
+
+    assert_no_difference "User.count" do
+      patch "/settings/employees/#{employee.id}", params: { employee: { active: "0" } }
+    end
+    assert_redirected_to "/settings"
+    assert_not employee.reload.active?
+    assert_equal employee.id, completed.reload.technician_id
+
+    get "/dashboard", params: { date: Date.yesterday.iso8601 }
+    assert_select "#day-board section", text: /Sam.*Leaking kitchen tap/m
+
+    sign_in users(:nora)
+    get "/schedule", params: { date: Date.tomorrow.iso8601 }
+    assert_select "#day-board section", text: /Sam/, count: 0
+    get "/bookings/new"
+    assert_select "select[name='booking[technician_id]'] option", text: "Sam", count: 0
+    get "/technicians/#{employee.id}/availability", as: :json
+    assert_response :not_found
+
+    job = jobs(:heater)
+    assert_no_difference "Visit.count" do
+      post "/jobs/#{job.id}/visits", params: { booking: { technician_id: employee.id, date: Date.tomorrow.iso8601,
+        version: job.lock_version, start_time: "10:00", end_time: "12:00" } }
+    end
+    assert_response :unprocessable_entity
+    assert_select "#form-errors", text: /Technician must be chosen/
+  end
+
+  test "deactivation revokes current sessions and blocks password and demo sign-ins until reactivation" do
+    employee = users(:nora)
+    credentials = { email_address: employee.email_address, password: "password" }
+    path = "/settings/employees/#{employee.id}"
+
+    open_session do |browser|
+      browser.post "/session", params: credentials
+      browser.get "/schedule"
+      browser.assert_response :ok
+
+      patch path, params: { employee: { active: "0" } }
+      assert_redirected_to "/settings"
+      browser.get "/schedule"
+      browser.assert_redirected_to "/session/new"
+
+      open_session do |login|
+        login.post "/session", params: credentials
+        login.assert_response :unprocessable_entity
+        login.assert_select "[role='alert']", "Email or password is incorrect."
+
+        login.post "/demo_session", params: { account: "office" }
+        login.assert_redirected_to "/session/new"
+      end
+      assert_empty employee.sessions
+
+      patch path, params: { employee: { active: "1" } }
+      assert_redirected_to "/settings"
+      browser.get "/schedule"
+      browser.assert_redirected_to "/session/new"
+
+      browser.post "/session", params: credentials
+      browser.get "/schedule"
+      browser.assert_response :ok
+    end
+  end
+
+  test "a technician with a visit in progress cannot be deactivated" do
+    employee = users(:sam)
+    visit = create_visit(on: Date.yesterday)
+    assert visit.start
+
+    patch "/settings/employees/#{employee.id}", params: { employee: { active: "0" } }
+
+    assert_response :unprocessable_entity
+    assert employee.reload.active?
+    assert visit.reload.in_progress?
+  end
+
   test "the owner creates an office employee who can sign in and later becomes a technician" do
     post "/settings/employees", params: { employee: new_employee }
     assert_redirected_to "/settings"
@@ -44,7 +125,7 @@ class EmployeesTest < ActionDispatch::IntegrationTest
     owner = users(:grace)
     get "/settings/employees/#{owner.id}/edit"
     assert_response :not_found
-    patch "/settings/employees/#{owner.id}", params: { employee: { role: "office" } }
+    patch "/settings/employees/#{owner.id}", params: { employee: { role: "office", active: "0" } }
     assert_response :not_found
     assert owner.reload.owner?
 

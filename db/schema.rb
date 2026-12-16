@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_205400) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_110000) do
     t.string "role", null: false
     t.string "name", null: false
     t.jsonb "weekly_hours"
+    t.boolean "active", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.check_constraint "role::text = ANY (ARRAY['office'::character varying, 'technician'::character varying, 'owner'::character varying]::text[])", name: "users_role_known"
   end

@@ -1,5 +1,14 @@
 <main class="page">
   <%= render "shared/back", path: settings_path, label: "Settings" %>
   <h1 class="page-title mt-4">Edit employee</h1>
-  <%= render "form", employee: @employee %>
+
+  <% active = @employee.active_in_database %>
+  <% status_form_id = dom_id(@employee, :status) %>
+  <% confirmation = "Deactivate #{@employee.name}? They will be signed out and unable to sign in until reactivated." if active %>
+  <%= form_with url: employee_path(@employee), method: :patch, scope: :employee, id: status_form_id,
+    data: { turbo_confirm: confirmation } do |form| %>
+    <%= form.hidden_field :active, value: active ? "0" : "1", id: nil %>
+  <% end %>
+
+  <%= render "form", employee: @employee, status_form_id: status_form_id %>
 </main>

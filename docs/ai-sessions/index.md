@@ -15,6 +15,7 @@
 | 2026-12-16 | 05 | Claude Code | [Show completed jobs by day on the owner dashboard](2026-12-16-05-claude-code.md) |
 | 2026-12-16 | 06 | Codex | [Manually test the hosted demo on desktop and mobile](2026-12-16-06-codex.md) |
 | 2026-12-16 | 07 | Codex | [Limit bookings to one year ahead](2026-12-16-07-codex.md) |
+| 2026-12-16 | 08 | Codex | [Deactivate employees and show former staff](2026-12-16-08-codex.md) |
 
 ## Adding sessions
 
@@ -145,3 +146,13 @@
 - Booking decision. The user capped bookings at one year. The booking form and server use the calendar anniversary in Victoria, including that day, for new visits and reschedules.
 - Sticking point. The sandbox blocked PostgreSQL shared memory. The tests ran against an isolated local PostgreSQL instance. The request and Chrome tests exposed the missing limit, then passed after the change.
 - Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. Links to test files use relative paths.
+
+### 2026-12-16 · 08 · Codex
+
+- Employee settings. The user asked to keep former employees' records, hide them by default, and show them with a clear inactive label when the switch is on. The owner can restore access from the employee's edit screen.
+- Follow-up. The user asked for confirmation before deactivation and two inactive demo accounts. The seed creates one former technician and one former office employee and preserves their status on later runs.
+- Local migration. The user asked to apply the migration. Rails marked it applied in development, all 11 existing accounts were active, and the running app loaded the owner Settings and employee edit pages.
+- Layout refinement. The user asked for a quiet, link-style action at the bottom left of Edit employee and a status pill in the employee details card.
+- Final alignment. The user asked to center the employee table on owner Settings. The heading and table controls share the centered column.
+- Sticking point. PostgreSQL needed permission to use shared memory on a disposable local instance. The first full Chrome run also timed out in the dashboard date picker. The same test order passed on retry.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context.

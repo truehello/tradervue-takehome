@@ -11,11 +11,9 @@ class SessionsController < ApplicationController
     # to_s turns missing or nested values into a failed sign-in instead of a server error.
     user = User.authenticate_by(email_address: params[:email_address].to_s, password: params[:password].to_s)
 
-    if user
-      sign_in_and_redirect user
-    else
-      reject_sign_in "Email or password is incorrect.", status: :unprocessable_entity
-    end
+    return if user && sign_in_and_redirect(user)
+
+    reject_sign_in "Email or password is incorrect.", status: :unprocessable_entity
   end
 
   def destroy

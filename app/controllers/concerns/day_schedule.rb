@@ -4,7 +4,7 @@ module DaySchedule
       @date = requested_date
       @view = "list" if params[:view] == "list"
       @visits = Visit.where.not(status: "canceled").on_day(@date).in_time_order.includes(:technician, job: :customer).to_a
-      @technicians = User.technician.or(User.where(id: @visits.map(&:technician_id))).order(:name)
+      @technicians = User.active.technician.or(User.where(id: @visits.map(&:technician_id))).order(:name)
       @day_counts = @visits.map(&:status).tally
     end
 

@@ -1,14 +1,15 @@
-# Fictional staff, one account each. Safe to run again: it resets roles but leaves existing passwords alone.
+# Fictional staff, one account each. Rerunning seeds resets roles and preserves existing passwords and active status.
 # The owner can add employees in Settings. Seeds provide the fictional demo accounts.
 #
 # This file is public, so production has no default password and stops if DEMO_PASSWORD is missing.
 demo_password = Rails.env.production? ? ENV.fetch("DEMO_PASSWORD") : ENV.fetch("DEMO_PASSWORD", "local-demo-only")
 
 staff = {
-  "technician" => %w[ sam priya diego mei owen fatima lucas hana ],
-  "office" => %w[ nora theo ],
+  "technician" => %w[ sam priya diego mei owen fatima lucas hana avery ],
+  "office" => %w[ nora theo ellis ],
   "owner" => %w[ grace ]
 }
+former_staff = %w[ avery ellis ]
 
 staff.each do |role, names|
   names.each do |name|
@@ -16,6 +17,7 @@ staff.each do |role, names|
     if user.new_record?
       user.password = demo_password
       user.weekly_hours = WeeklySchedule::NEW_EMPLOYEE_WEEK if name == "theo"
+      user.active = !former_staff.include?(name)
     end
     user.update!(name: name.capitalize, role: role)
   end

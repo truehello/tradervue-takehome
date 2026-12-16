@@ -3,7 +3,9 @@ class EmployeesController < ApplicationController
   rescue_from ActiveRecord::RecordNotUnique, with: :duplicate_email
 
   def index
+    @show_inactive = params[:show_inactive] == "1"
     @employees = User.employees.order(:name, :id)
+    @employees = @employees.active unless @show_inactive
   end
 
   def new
@@ -19,12 +21,17 @@ class EmployeesController < ApplicationController
   end
 
   def update
-    # Booking holds a shared lock on the same employee while checking their role and hours.
+    # Booking holds a shared lock on the same employee while checking their eligibility and hours.
     saved = @employee.with_lock do
       @employee.assign_attributes(employee_params)
       @employee.save(context: :employee_management)
     end
-    respond_to_save(saved, :edit, "Employee updated.")
+    notice = if @employee.saved_change_to_active?
+      @employee.active? ? "Employee reactivated." : "Employee deactivated."
+    else
+      "Employee updated."
+    end
+    respond_to_save(saved, :edit, notice)
   end
 
   private
@@ -36,6 +43,7 @@ class EmployeesController < ApplicationController
       day_fields = WeeklySchedule::DAYS.map { |day| { day => %i[ start end ] } }
       fields = [ :name, :email_address, :role, { weekly_hours: day_fields } ]
       fields << :password if action_name == "create"
+      fields << :active if action_name == "update"
       params.expect(employee: fields).to_h
     end
 

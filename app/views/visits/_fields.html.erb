@@ -6,7 +6,7 @@
   data-visit-times-url-value="<%= technician_availability_path(":technician", moving: form.object.visit&.id) %>">
   <div>
     <%= form.label :technician_id, "Technician", class: "label" %>
-    <%= form.collection_select :technician_id, User.technician.order(:name), :id, :name,
+    <%= form.collection_select :technician_id, User.active.technician.order(:name), :id, :name,
       { prompt: "Choose a technician" }, required: true, class: "field",
       data: { visit_times_target: "technician", action: "change->visit-times#refresh" } %>
   </div>

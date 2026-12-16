@@ -29,7 +29,7 @@ module Authentication
     end
 
     def find_session_by_cookie
-      Session.active.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      Session.active.joins(:user).merge(User.active).find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
     end
 
     def request_authentication
@@ -40,23 +40,27 @@ module Authentication
 
     def sign_in_and_redirect(user)
       destination = session[:return_to_after_authenticating] || root_url
-      start_new_session_for user
-      redirect_to destination
-    end
+      # Deactivation takes the same lock and removes existing sessions.
+      new_session = user.with_lock do
+        if user.active?
+          user.sessions.expired.delete_all
+          user.sessions.create!
+        end
+      end
+      return false unless new_session
 
-    def start_new_session_for(user)
       # Switching accounts ends the session this browser already had.
       resume_session&.destroy
-      user.sessions.expired.delete_all
       reset_session
 
-      Current.session = user.sessions.create!
+      Current.session = new_session
       cookies.signed[:session_id] = {
-        value: Current.session.id,
+        value: new_session.id,
         expires: Session::LIFETIME,
         httponly: true,
         same_site: :lax
       }
+      redirect_to destination
     end
 
     def terminate_session

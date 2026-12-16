@@ -20,7 +20,7 @@ class Booking
   validates :date, presence: true
   validates :date, comparison: { less_than_or_equal_to: -> { Booking.last_bookable_date },
     message: "must be no more than one year ahead" }, allow_nil: true
-  validates :technician_id, inclusion: { in: -> { User.technician.ids }, message: "must be chosen" }
+  validates :technician_id, inclusion: { in: -> { User.active.technician.ids }, message: "must be chosen" }
   validates :start_time, inclusion: { in: START_TIMES, message: "must be chosen from the list" }
   validates :end_time, inclusion: { in: END_TIMES, message: "must be chosen from the list" }
 
@@ -87,8 +87,8 @@ class Booking
 
     def save_visit
       # Other bookings can read the same employee while a settings edit must wait.
-      @technician = User.lock("FOR SHARE").find_by(id: technician_id)
-      unless @technician&.technician?
+      @technician = User.active.technician.lock("FOR SHARE").find_by(id: technician_id)
+      unless @technician
         errors.add(:technician_id, "must be chosen")
         return false
       end

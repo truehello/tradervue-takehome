@@ -13,11 +13,14 @@ class User < ApplicationRecord
   validates :role, inclusion: { in: EMPLOYEE_ROLES.keys, message: "is invalid. Choose Office or Service technician." }, on: :employee_management
   validates :password, length: { minimum: 12 }, on: :employee_management, if: :new_record?
   validate :valid_working_hours, on: :employee_management
-  validate :resolve_visits_before_moving_to_office, on: :employee_management
+  validate :resolve_visits_before_leaving_schedule, on: :employee_management
+
+  after_update :revoke_sessions, if: -> { saved_change_to_active?(to: false) }
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   scope :employees, -> { where(role: EMPLOYEE_ROLES.keys) }
+  scope :active, -> { where(active: true) }
 
   def work_schedule
     WeeklySchedule.new(weekly_hours)
@@ -44,9 +47,15 @@ class User < ApplicationRecord
       work_schedule.errors.each { errors.add(:base, it) }
     end
 
-    def resolve_visits_before_moving_to_office
-      if office? && role_in_database == "technician" && visits.active.exists?
-        errors.add(:base, "Reassign, cancel, or finish this technician's active visits before changing their role to Office.")
-      end
+    def resolve_visits_before_leaving_schedule
+      return unless role_in_database == "technician" && (office? || will_save_change_to_active?(to: false))
+      return unless visits.active.exists?
+
+      action = active? ? "changing their role to Office" : "deactivating them"
+      errors.add(:base, "Reassign, cancel, or finish this technician's active visits before #{action}.")
+    end
+
+    def revoke_sessions
+      sessions.delete_all
     end
 end

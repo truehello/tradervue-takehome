@@ -4,7 +4,7 @@ Use this plan alongside the [service workflow](service-workflow.md) for the book
 
 ## Scope and stack
 
-Build for one home-service company in Victoria, BC, with fictional data for eight technicians, two office staff, and one owner. Use Victoria local time for the schedule and for the owner’s “today” counts. The brief requires a current Rails version with Hotwire (Turbo and Stimulus). We chose Tailwind for styling.
+Build for one home-service company in Victoria, BC, with fictional data for eight active technicians, two active office staff, and one owner. Use Victoria local time for the schedule and for the owner’s “today” counts. The brief requires a current Rails version with Hotwire (Turbo and Stimulus). We chose Tailwind for styling.
 
 The first version covers office scheduling, a technician’s phone view, and an owner-only dashboard. Confirm bookings and changes by phone. Automated customer emails or texts when a job changes status are a stretch goal.
 
@@ -99,7 +99,9 @@ Claude Code chose these while working unattended. Change any that don't fit.
 
 ### Employee settings
 
-- Only the owner can open Settings or submit employee changes. The directory includes Office and Service technician accounts. Changing the role changes access on the employee’s next request. Resolve a technician’s scheduled and in-progress visits before moving them to Office. Past visits keep their original assignee.
+- Only the owner can open Settings or submit employee changes. The heading, controls, and employee table share a centered column. The directory includes Office and Service technician accounts. Changing the role changes access on the employee’s next request. Resolve a technician’s scheduled and in-progress visits before moving them to Office. Past visits keep their original assignee.
+- **Edit employee** shows the employee’s status beside **Role** and places the deactivate or reactivate action at the bottom left. Deactivation asks for confirmation and explains the effect on sign-in. Settings opens with active employees only. **Show inactive employees** adds the other rows with an **Inactive** badge. Deactivation keeps the employee record and visit history, ends current sessions, and prevents sign-in. For example, if Sam leaves, the office must reassign, cancel, or finish Sam’s open visits first. Sam remains on past visits and is taken out of the booking choices. Reactivating the account lets Sam sign in again.
+- The demo seeds include Avery, a former service technician, and Ellis, a former office employee. Both start inactive. Rerunning the seeds preserves their current status.
 - Enter one recurring shift per day in Pacific time, from 7 a.m. to 7 p.m. in half-hour steps. Leave both times Off for a day off. New employees start with Monday through Friday. Existing staff use the full booking day each day until the owner saves their hours. Theo’s seeded office account demonstrates a saved weekday schedule.
 - On the technician timeline, saved hours appear beside the technician’s name. New bookings and reschedules must fit within those hours. For example, if Sam works 9 a.m. to noon on Monday, a 10 a.m. to noon booking fits. Existing visits remain assigned when hours change, and the office can move them if needed. Office hours are recorded for reference.
 - The owner sets an initial password of at least 12 characters and shares it privately. Forgotten passwords still follow the server-side process below.

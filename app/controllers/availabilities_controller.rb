@@ -3,7 +3,7 @@ class AvailabilitiesController < ApplicationController
   include DaySchedule
 
   def show
-    technician = User.technician.find(params[:technician_id])
+    technician = User.active.technician.find(params[:technician_id])
     render json: technician.free_windows(requested_date, moving: params[:moving])
   end
 end

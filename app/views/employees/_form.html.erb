@@ -1,3 +1,4 @@
+<% active = employee.active_in_database %>
 <%= form_with model: employee, scope: :employee, url: employee.persisted? ? employee_path(employee) : employees_path,
   class: "mt-6 space-y-5", autocomplete: "off" do |form| %>
   <%= render "shared/errors", record: employee %>
@@ -12,7 +13,14 @@
       <%= form.email_field :email_address, required: true, class: "field" %>
     </div>
     <div>
-      <%= form.label :role, class: "label" %>
+      <div class="flex items-center gap-2">
+        <%= form.label :role, class: "label" %>
+        <% if employee.persisted? %>
+          <span class="rounded-full border px-2 py-0.5 text-xs font-semibold <%= active ? "border-emerald-200 bg-emerald-100 text-emerald-800" : "border-slate-300 bg-slate-200 text-slate-800" %>">
+            <%= active ? "Active" : "Inactive" %>
+          </span>
+        <% end %>
+      </div>
       <%= form.select :role, User::EMPLOYEE_ROLES.invert.to_a, { prompt: "Choose a role" }, required: true, class: "field" %>
     </div>
     <% if employee.new_record? %>
@@ -57,6 +65,11 @@
   </fieldset>
 
   <div class="form-actions">
+    <% if status_form_id = local_assigns[:status_form_id] %>
+      <%= button_tag(active ? "Deactivate employee" : "Reactivate employee",
+        type: :submit, form: status_form_id,
+        class: "mr-auto min-h-11 cursor-pointer rounded-sm text-sm text-slate-600 underline underline-offset-4 hover:text-ink") %>
+    <% end %>
     <%= link_to "Cancel", settings_path, class: "button" %>
     <%= form.submit "Save employee", class: "button-primary" %>
   </div>
