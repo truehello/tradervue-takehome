@@ -1,0 +1,25 @@
+<main class="page">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="page-title"><%= @customer.name %></h1>
+    <%= link_to "Edit details", edit_customer_path(@customer), class: "button" %>
+  </div>
+  <p class="mt-2 text-slate-700">Phone: <%= @customer.phone %></p>
+
+  <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="section-title">Jobs</h2>
+    <%= link_to "Add job", new_customer_job_path(@customer), class: "button-primary" %>
+  </div>
+
+  <% if @jobs.any? %>
+    <ul class="mt-4 space-y-3">
+      <% @jobs.each do |job| %>
+        <li class="card">
+          <%= link_to job.title, job, class: "link" %>
+          <span class="block text-slate-700"><%= job.address %> · <%= job.complete? ? "Complete" : "Open" %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-4 text-slate-700">No jobs yet.</p>
+  <% end %>
+</main>

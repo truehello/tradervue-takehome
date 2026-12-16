@@ -4,12 +4,12 @@ class RolesTest < ApplicationSystemTestCase
   test "test logins switch between the three roles" do
     visit "/session/new"
 
-    { "technician" => "My visits", "office" => "Schedule", "owner" => "Dashboard" }.each do |role, page_name|
+    { "technician" => [ "My visits" ], "office" => [ "Schedule", "Customers" ], "owner" => [ "Dashboard" ] }.each do |role, page_names|
       click_button "Sign in as #{role}"
       assert_text "(#{role})"
-      within("nav") { assert_equal [ "Home", page_name ], all("a").map(&:text) }
-      click_link page_name
-      assert_selector "h1", exact_text: page_name
+      within("nav") { assert_equal [ "Home", *page_names ], all("a").map(&:text) }
+      click_link page_names.first
+      assert_selector "h1", exact_text: page_names.first
 
       click_button "Sign out"
       assert_current_path "/session/new"

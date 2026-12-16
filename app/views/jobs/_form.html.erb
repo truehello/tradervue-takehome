@@ -1,0 +1,25 @@
+<%= form_with model: (job.persisted? ? job : [ job.customer, job ]), class: "mt-6 space-y-5" do |form| %>
+  <%= render "shared/errors", record: job %>
+  <%= form.hidden_field :lock_version if job.persisted? %>
+
+  <div>
+    <%= form.label :title, "What needs doing", class: "label" %>
+    <%= form.text_field :title, required: true, maxlength: 100, class: "field" %>
+  </div>
+
+  <div>
+    <%= form.label :address, "Service address", class: "label" %>
+    <%= form.text_field :address, required: true, maxlength: 200, class: "field" %>
+  </div>
+
+  <div>
+    <%= form.label :description, "Work instructions", class: "label" %>
+    <p id="description-hint" class="text-sm text-slate-600">The assigned technician sees this.</p>
+    <%= form.text_area :description, rows: 4, maxlength: 2000, aria: { describedby: "description-hint" }, class: "field" %>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <%= form.submit "Save job", class: "button-primary" %>
+    <%= link_to "Cancel", job.persisted? ? job : job.customer, class: "link" %>
+  </div>
+<% end %>

@@ -1,0 +1,27 @@
+<main class="page">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="page-title">Customers</h1>
+    <%= link_to "Add customer", new_customer_path, class: "button-primary" %>
+  </div>
+
+  <%= form_with url: customers_path, method: :get, class: "mt-6 flex items-end gap-3" do |form| %>
+    <div class="grow">
+      <%= form.label :query, "Find by name or phone", class: "label" %>
+      <%= form.search_field :query, value: @query, class: "field" %>
+    </div>
+    <%= form.submit "Search", name: nil, class: "button" %>
+  <% end %>
+
+  <% if @customers.any? %>
+    <ul class="mt-6 space-y-3">
+      <% @customers.each do |customer| %>
+        <li class="card">
+          <%= link_to customer.name, customer, class: "link" %>
+          <span class="block text-slate-700"><%= customer.phone %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-6 text-slate-700">No customers found.</p>
+  <% end %>
+</main>

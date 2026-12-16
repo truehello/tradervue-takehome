@@ -1,6 +1,6 @@
-<main class="mx-auto max-w-2xl px-6 py-16">
-  <h1 class="text-3xl font-semibold tracking-tight text-slate-950">You don't have access to this page</h1>
+<main class="page">
+  <h1 class="page-title">You don't have access to this page</h1>
   <p class="mt-4 text-lg leading-7 text-slate-700">Your account is set up as <%= Current.user.role %>. Sign out to use a different account.</p>
   <%= link_to "Go to the homepage", root_path,
-    class: "mt-6 inline-block font-medium text-slate-900 underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" %>
+    class: "link mt-6 inline-block" %>
 </main>

@@ -1,0 +1,11 @@
+tap:
+  customer: ana
+  title: Leaking kitchen tap
+  address: 12 Example Street, Victoria
+  description: Drips all night. Side door is open.
+
+heater:
+  customer: ben
+  title: No hot water
+  address: 34 Sample Avenue, Victoria
+  description: Pilot light keeps going out.

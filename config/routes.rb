@@ -5,6 +5,9 @@ Rails.application.routes.draw do
 
   root "home#show"
   resource :schedule, only: :show
+  resources :customers, except: :destroy, shallow: true do
+    resources :jobs, except: %i[ index destroy ]
+  end
   get "my-visits" => "my_visits#index", as: :my_visits
   resource :dashboard, only: :show
 end

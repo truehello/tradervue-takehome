@@ -1,0 +1,18 @@
+<main class="page">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="page-title"><%= @job.title %></h1>
+    <%= link_to "Edit job", edit_job_path(@job), class: "button" %>
+  </div>
+  <p class="mt-2 font-medium text-slate-900"><%= @job.complete? ? "Complete" : "Open" %></p>
+
+  <dl class="card mt-6 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
+    <dt class="font-medium text-slate-900">Customer</dt>
+    <dd><%= link_to @job.customer.name, @job.customer, class: "link" %></dd>
+    <dt class="font-medium text-slate-900">Phone</dt>
+    <dd><%= @job.customer.phone %></dd>
+    <dt class="font-medium text-slate-900">Address</dt>
+    <dd><%= @job.address %></dd>
+    <dt class="font-medium text-slate-900">Instructions</dt>
+    <dd class="whitespace-pre-line"><%= @job.description.presence || "None" %></dd>
+  </dl>
+</main>

@@ -7,7 +7,11 @@
 # Rules about individual records, such as a technician's own visits, will join this file with those records.
 module AccessPolicy
   ROLES = {
-    "office"     => { "schedules"  => %w[ show ] },
+    "office"     => {
+      "schedules" => %w[ show ],
+      "customers" => %w[ index show new create edit update ],
+      "jobs"      => %w[ show new create edit update ]
+    },
     "technician" => { "my_visits"  => %w[ index ] },
     "owner"      => { "dashboards" => %w[ show ] }
   }.freeze

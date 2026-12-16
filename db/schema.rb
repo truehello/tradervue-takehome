@@ -10,9 +10,28 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_070000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "customers", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "phone", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "jobs", force: :cascade do |t|
+    t.bigint "customer_id", null: false
+    t.string "title", null: false
+    t.string "address", null: false
+    t.text "description", default: "", null: false
+    t.datetime "completed_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_jobs_on_customer_id"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -31,5 +50,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_060000) do
     t.check_constraint "role::text = ANY (ARRAY['office'::character varying, 'technician'::character varying, 'owner'::character varying]::text[])", name: "users_role_known"
   end
 
+  add_foreign_key "jobs", "customers"
   add_foreign_key "sessions", "users"
 end

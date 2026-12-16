@@ -1,43 +1,63 @@
 require "test_helper"
 
 class AccessTest < ActionDispatch::IntegrationTest
-  # Written out separately from AccessPolicy on purpose, so a mistake there fails here.
-  PAGES = {
-    "/" => %w[ office technician owner ],
-    "/schedule" => %w[ office ],
-    "/my-visits" => %w[ technician ],
-    "/dashboard" => %w[ owner ]
+  # Every route, written out separately from AccessPolicy on purpose, so a mistake there fails here.
+  EVERYONE = %w[ office technician owner ]
+  ROUTES = {
+    "GET /" => EVERYONE,
+    "DELETE /session" => EVERYONE,
+    "GET /schedule" => %w[ office ],
+    "GET /customers" => %w[ office ],
+    "POST /customers" => %w[ office ],
+    "GET /customers/new" => %w[ office ],
+    "GET /customers/:id" => %w[ office ],
+    "GET /customers/:id/edit" => %w[ office ],
+    "PATCH /customers/:id" => %w[ office ],
+    "POST /customers/:customer_id/jobs" => %w[ office ],
+    "GET /customers/:customer_id/jobs/new" => %w[ office ],
+    "GET /jobs/:id" => %w[ office ],
+    "GET /jobs/:id/edit" => %w[ office ],
+    "PATCH /jobs/:id" => %w[ office ],
+    "GET /my-visits" => %w[ technician ],
+    "GET /dashboard" => %w[ owner ]
   }
+  PUBLIC_ROUTES = [ "GET /session/new", "POST /session", "POST /demo_session" ]
   PEOPLE = { "office" => :nora, "technician" => :sam, "owner" => :grace }
 
-  PAGES.each do |path, allowed_roles|
-    test "#{path} sends a signed-out visitor to sign in, then back" do
-      get path
+  ROUTES.each do |route, allowed_roles|
+    test "#{route} needs a sign-in" do
+      request_route route
       assert_redirected_to "/session/new"
 
-      sign_in PEOPLE[allowed_roles.first]
-      assert_redirected_to path
+      if route.start_with?("GET")
+        sign_in PEOPLE[allowed_roles.first]
+        assert_redirected_to path_for(route)
+      end
     end
 
     PEOPLE.each do |role, person|
       allowed = allowed_roles.include?(role)
 
-      test "#{role} #{allowed ? "can" : "can't"} open #{path} directly" do
+      test "#{role} #{allowed ? "can" : "can't"} use #{route}" do
         sign_in person
-        get path
+        request_route route
 
-        assert_response allowed ? :ok : :forbidden
-        assert_select "h1", text: "You don't have access to this page", count: allowed ? 0 : 1
+        if allowed
+          assert_not_includes [ 403, 404, 500 ], response.status
+        else
+          assert_response :forbidden
+          assert_select "h1", text: "You don't have access to this page"
+        end
       end
     end
   end
 
   test "each role only sees links to its own pages" do
-    { nora: "/schedule", sam: "/my-visits", grace: "/dashboard" }.each do |person, path|
+    { nora: %w[ /schedule /customers ], sam: %w[ /my-visits ], grace: %w[ /dashboard ] }.each do |person, paths|
       sign_in person
       get "/"
 
-      assert_equal [ "/", path ], css_select("nav a").map { it["href"] }
+      assert_equal [ "/", *paths ], css_select("nav a").map { it["href"] }
     end
   end
 
@@ -97,19 +117,28 @@ class AccessTest < ActionDispatch::IntegrationTest
     assert_not AccessPolicy.allows?(nil, "home", "show")
   end
 
-  test "every page in the app is covered by these tests" do
-    public_pages = %w[ /session/new /session /demo_session ]
+  test "every route in the app is covered by these tests" do
     routes = Rails.application.routes.routes.reject do |route|
       # Rails' health check and Turbo's blank native-app pages come from those gems and show no app data.
       route.internal || route.defaults[:controller].to_s.start_with?("rails/", "turbo/") || !route.defaults[:controller]
     end
-    paths = routes.map { it.path.spec.to_s.delete_suffix("(.:format)") }.uniq
+    # PUT runs the same action as PATCH.
+    names = routes.map { "#{it.verb} #{it.path.spec.to_s.delete_suffix("(.:format)")}" }.reject { it.start_with?("PUT ") }
 
-    assert_equal PAGES.keys.sort, (paths - public_pages).sort
+    assert_equal (ROUTES.keys + PUBLIC_ROUTES).sort, names.sort
   end
 
   private
     def sign_in(person)
       post "/session", params: { email_address: users(person).email_address, password: "password" }
+    end
+
+    def request_route(route)
+      public_send route.split.first.downcase, path_for(route)
+    end
+
+    def path_for(route)
+      route.split.last.sub("/customers/:customer_id", "/customers/#{customers(:ana).id}")
+        .sub("/customers/:id", "/customers/#{customers(:ana).id}").sub("/jobs/:id", "/jobs/#{jobs(:tap).id}")
     end
 end
