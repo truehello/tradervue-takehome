@@ -4,6 +4,7 @@
     <%= link_to "Edit job", edit_job_path(@job), class: "button" %>
   </div>
   <p class="mt-2 font-medium text-slate-900"><%= job_status(@job) %></p>
+  <%= render "closed_reason", job: @job %>
 
   <dl class="card mt-6 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
     <dt class="font-medium text-slate-900">Customer</dt>
@@ -16,11 +17,14 @@
     <dd class="whitespace-pre-line"><%= @job.description.presence || "None" %></dd>
   </dl>
 
-  <% unless @job.complete? %>
+  <% if @job.open? %>
     <% if @visits.any?(&:active?) %>
       <%= link_to "Book another visit", new_job_visit_path(@job), class: "button mt-6" %>
     <% else %>
-      <%= link_to @job.needs_return_visit? ? "Book return visit" : "Book visit", new_job_visit_path(@job), class: "button-primary mt-6" %>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <%= link_to @job.needs_return_visit? ? "Book return visit" : "Book visit", new_job_visit_path(@job), class: "button-primary" %>
+        <%= link_to "Close job", new_job_closure_path(@job), class: "button" %>
+      </div>
     <% end %>
   <% end %>
 

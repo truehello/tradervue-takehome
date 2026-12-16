@@ -42,6 +42,11 @@ add_visit.(fan, "owen", today, "15:00", "17:00")
 toilet = add_job.("Harper Demo", "250-555-0118", "Toilet keeps running", "88 Sample Avenue", "Main floor bathroom.")
 add_visit.(toilet, "diego", today - 1, "13:00", "14:30", "completed", outcome: "return_needed", notes: "Needs a fill valve. Not in the van.")
 
+# Closed, because the customer abandoned the repair after a first visit.
+fence = add_job.("Kerry Demo", "250-555-0121", "Back fence leaning", "34 Placeholder Road", "Two posts near the shed.")
+add_visit.(fence, "owen", today - 3, "10:00", "12:00", "completed", outcome: "return_needed", notes: "Both posts need replacing.")
+fence.close("Customer decided to replace the whole fence with another company.") || raise(fence.errors.full_messages.to_sentence)
+
 # Past its scheduled end and never started.
 door = add_job.("Indigo Test", "250-555-0119", "Patio door sticks", "99 Placeholder Road", "Track may be bent.")
 add_visit.(door, "mei", today - 1, "15:00", "17:00")

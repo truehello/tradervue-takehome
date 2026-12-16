@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   resource :schedule, only: :show
   resources :customers, except: :destroy, shallow: true do
     resources :jobs, except: %i[ index destroy ] do
+      resource :closure, only: %i[ new create ]
       resources :visits, only: %i[ new create edit update ] do
         resource :cancellation, only: :create
       end

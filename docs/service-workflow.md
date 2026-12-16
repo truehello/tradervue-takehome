@@ -21,7 +21,7 @@ I’m treating 7 p.m. as the latest scheduled end, with both starts and duration
 | The office books a return after the part arrives. | A second visit is scheduled on the same job. | Open with a return visit booked |
 | Sam installs the part and fixes the leak. | The second visit is completed with a repair note. | Complete |
 
-For the first version, let the technician indicate whether they finished the repair or the job needs another visit. The office schedules the return. If the customer cancels the return visit, free the time slot and put the open job back in the follow-up queue.
+For the first version, let the technician indicate whether they finished the repair or the job needs another visit. The office schedules the return. If the customer cancels the return visit, free the time slot and put the open job back in the follow-up queue. If the customer abandons the repair, the office closes the job with a reason.
 
 Technicians can still record progress and outcomes after a visit’s scheduled end. If the technician leaves with work remaining for another day, keep the original visit and book a new visit on the same job.
 

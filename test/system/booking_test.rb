@@ -52,6 +52,28 @@ class OfficeBookingTest < ApplicationSystemTestCase
     assert_link "Book visit"
   end
 
+  test "closes a job the customer no longer wants, once a reason is given" do
+    sign_in_as "office"
+    visit "/jobs/#{jobs(:tap).id}"
+    click_link "Close job"
+    assert_selector "h1", exact_text: "Close job"
+
+    # Spaces get past the browser's required check, so this is the server's answer.
+    fill_in "Reason", with: "   "
+    click_button "Close job"
+    assert_selector "[role=alert]", text: "Reason can't be blank"
+
+    fill_in "Reason", with: "Customer hired someone else"
+    click_button "Close job"
+
+    assert_text "Job closed."
+    assert_text "Closed without finishing"
+    assert_text "Customer hired someone else"
+    assert_no_link "Book visit"
+    click_link "Schedule"
+    within("#queue") { assert_no_text "Leaking kitchen tap" }
+  end
+
   test "adds a customer and a job with the keyboard" do
     sign_in_as "office"
     click_link "Customers"

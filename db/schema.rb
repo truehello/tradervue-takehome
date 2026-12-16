@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_080100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -31,7 +31,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_080100) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "closed_at"
+    t.text "closed_reason"
     t.index ["customer_id"], name: "index_jobs_on_customer_id"
+    t.check_constraint "(closed_at IS NULL) = (closed_reason IS NULL)", name: "jobs_closed_with_reason"
+    t.check_constraint "closed_at IS NULL OR completed_at IS NULL", name: "jobs_closed_or_complete"
   end
 
   create_table "sessions", force: :cascade do |t|

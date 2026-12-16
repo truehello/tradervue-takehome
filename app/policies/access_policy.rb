@@ -11,6 +11,7 @@ module AccessPolicy
       "schedules"     => %w[ show ],
       "customers"     => %w[ index show new create edit update ],
       "jobs"          => %w[ show new create edit update ],
+      "closures"      => %w[ new create ],
       "visits"        => %w[ new create edit update ],
       "cancellations" => %w[ create ]
     },

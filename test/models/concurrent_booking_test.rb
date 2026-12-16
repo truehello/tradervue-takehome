@@ -4,7 +4,10 @@ require "test_helper"
 class ConcurrentBookingTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
-  teardown { Visit.delete_all }
+  teardown do
+    Visit.delete_all
+    Job.update_all(closed_at: nil, closed_reason: nil)
+  end
 
   test "when two office staff book overlapping times at once, exactly one booking is saved" do
     10.times do
@@ -35,13 +38,33 @@ class ConcurrentBookingTest < ActiveSupport::TestCase
     assert_match(/changed this job/, bookings[results.index(false)].errors.full_messages.to_sentence)
   end
 
+  test "when one person books a job as another closes it, only one change is saved" do
+    # Closing does less work first, so it gets a later start each time. That way each side wins some of the races.
+    20.times do |milliseconds|
+      Visit.delete_all
+      Job.update_all(closed_at: nil, closed_reason: nil)
+      closing = Job.find(jobs(:tap).id)
+
+      results = at_the_same_time([ booking(Job.find(closing.id)), closing ]) do |change|
+        next change.save unless change.is_a?(Job)
+
+        sleep milliseconds / 1000.0
+        change.close("Customer moved away")
+      end
+
+      assert_equal [ false, true ], results.sort_by(&:to_s)
+      assert_equal results, [ Visit.exists?, closing.reload.closed? ]
+    end
+  end
+
   private
     def booking(job, technician: users(:sam), start_time: "10:00")
       Booking.new(visit: job.visits.new, version: job.lock_version, technician_id: technician.id,
         date: Date.tomorrow.iso8601, start_time: start_time, minutes: 120)
     end
 
-    def at_the_same_time(bookings)
+    def at_the_same_time(bookings, &change)
+      change ||= :save.to_proc
       gate = Concurrent::CyclicBarrier.new(bookings.size)
       connections = Concurrent::Set.new
 
@@ -50,7 +73,7 @@ class ConcurrentBookingTest < ActiveSupport::TestCase
           ActiveRecord::Base.connection_pool.with_connection do |connection|
             connections << connection.select_value("SELECT pg_backend_pid()")
             gate.wait
-            booking.save
+            change.call(booking)
           end
         end
       end.map(&:value)

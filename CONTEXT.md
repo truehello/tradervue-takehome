@@ -8,6 +8,14 @@ The service company tracks customer work and schedules the technician visits nee
 
 The customer's service request at a particular address. A job can have multiple visits.
 
+**Complete job**
+
+A job whose repair was finished.
+
+**Closed job**
+
+A job the office ended without finishing the repair, with a reason. For example, the customer hired someone else.
+
 **Visit**
 
 A scheduled appointment on a job with one technician and a reserved time window. Each visit has its own progress and notes.

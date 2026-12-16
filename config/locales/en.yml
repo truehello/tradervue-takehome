@@ -1,4 +1,8 @@
 en:
+  activerecord:
+    attributes:
+      job:
+        closed_reason: Reason
   activemodel:
     attributes:
       booking:

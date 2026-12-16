@@ -37,6 +37,7 @@ module ApplicationHelper
 
   def job_status(job)
     return "Complete" if job.complete?
+    return "Closed without finishing" if job.closed?
     return "Open, visit booked" if job.visits.any?(&:active?)
 
     job.needs_return_visit? ? "Open, return visit needed" : "Open, not booked"

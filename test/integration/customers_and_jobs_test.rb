@@ -74,7 +74,7 @@ class CustomersAndJobsTest < ActionDispatch::IntegrationTest
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
     private_details = { "customer" => { "name" => "Ana", "phone" => "250" },
       "job" => { "address" => "12 Example", "description" => "Side door", "title" => "Tap" },
-      "visit" => { "notes" => "Gate code" }, "query" => "Ana" }
+      "visit" => { "notes" => "Gate code" }, "closure" => { "reason" => "Moved away" }, "query" => "Ana" }
 
     filtered = filter.filter(private_details)
 

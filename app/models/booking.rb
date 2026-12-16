@@ -69,6 +69,8 @@ class Booking
     def still_bookable?
       if visit.job.complete?
         errors.add(:base, "This job is already complete.")
+      elsif visit.job.closed?
+        errors.add(:base, "This job is closed.")
       elsif visit.persisted? && !visit.scheduled?
         errors.add(:base, "This visit can't be changed because it's #{visit.status.humanize.downcase}.")
       elsif version != (visit.persisted? ? visit : visit.job).lock_version

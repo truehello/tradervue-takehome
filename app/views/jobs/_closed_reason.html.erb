@@ -1,0 +1,3 @@
+<% if job.closed? %>
+  <p class="mt-2 whitespace-pre-line text-slate-700">Closed <%= long_date(job.closed_at) %>: <%= job.closed_reason %></p>
+<% end %>

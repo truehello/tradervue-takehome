@@ -62,6 +62,20 @@ class DashboardTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, customers(:ana).phone
   end
 
+  test "a closed job leaves the dashboard, and its history shows the owner why" do
+    visit = create_visit on: Date.current, from: "9:00", to: "11:00"
+    visit.start
+    visit.finish outcome: "return_needed", notes: "Needs a part"
+    jobs(:tap).close "Customer hired someone else"
+
+    get "/dashboard"
+    assert_select "#awaiting-return li", 0
+
+    get "/job-history/#{jobs(:tap).id}"
+    assert_select "main", /Closed without finishing.*Customer hired someone else/m
+    assert_select "#visits li", 1
+  end
+
   test "the dashboard has no phone numbers" do
     create_visit on: Date.current, from: "9:00", to: "11:00"
     get "/dashboard"

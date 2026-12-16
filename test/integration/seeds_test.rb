@@ -18,6 +18,7 @@ class SeedsTest < ActionDispatch::IntegrationTest
     assert Visit.overdue.exists?
     assert Job.awaiting_return.exists?
     assert Visit.canceled.exists?
+    assert Job.where.not(closed_at: nil).exists?
     assert_empty users(:sam).visits.on_day(Date.tomorrow), "Sam's next day is free for the booking demo"
   end
 

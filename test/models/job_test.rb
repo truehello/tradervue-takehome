@@ -46,6 +46,53 @@ class JobTest < ActiveSupport::TestCase
     assert_not_includes Job.awaiting_booking, @job
   end
 
+  test "closing a job records the reason, and takes it out of the queue without completing it" do
+    work_on_visit "return_needed"
+
+    assert @job.close(" Customer hired someone else. ")
+
+    @job.reload
+    assert @job.closed?
+    assert_equal "Customer hired someone else.", @job.closed_reason
+    assert_not @job.complete?
+    assert_not @job.needs_return_visit?
+    assert_not_includes Job.awaiting_booking, @job
+    assert_not_includes Job.awaiting_return, @job
+  end
+
+  test "a job can't be closed without a reason" do
+    [ nil, "", "  \n" ].each do |reason|
+      assert_not @job.close(reason)
+      assert_equal [ "Reason can't be blank" ], @job.errors.full_messages
+    end
+
+    assert_not @job.reload.closed?
+  end
+
+  test "a job with a visit scheduled or in progress can't be closed" do
+    visit = create_visit(on: Date.current)
+    assert_not @job.close("Moved away")
+    assert_match(/visit/, @job.errors.full_messages.to_sentence)
+
+    visit.start
+    assert_not @job.close("Moved away")
+    assert_not @job.reload.closed?
+  end
+
+  test "a complete or closed job can't be closed again" do
+    jobs(:heater).close("Moved away")
+    assert_not jobs(:heater).close("Another reason")
+    assert_equal "Moved away", jobs(:heater).reload.closed_reason
+
+    work_on_visit "finished"
+    assert_not @job.close("Moved away")
+    assert_not @job.reload.closed?
+  end
+
+  test "the database refuses a closed job with no reason" do
+    assert_raises(ActiveRecord::CheckViolation) { @job.update_columns(closed_at: Time.current) }
+  end
+
   private
     def work_on_visit(outcome)
       visit = create_visit(on: Date.current)

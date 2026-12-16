@@ -19,7 +19,7 @@ The sign-in page has a test login for each role, so you can switch between them 
 
 | Test login | What you can do |
 | --- | --- |
-| Office | See the day's schedule and unassigned work, manage customers and jobs, and book, reschedule, or cancel visits |
+| Office | See the day's schedule and unassigned work, manage customers and jobs, book, reschedule, or cancel visits, and close abandoned jobs with a reason |
 | Technician | See Sam's own visits, start them, write notes, and finish them |
 | Owner | See today's counts, late visits, jobs waiting for a return visit, and each job's history |
 
@@ -32,7 +32,7 @@ The fictional jobs are dated from the day they were added. To start again from t
 | Who can open what? | `app/policies/access_policy.rb` |
 | What stops double booking? | `db/migrate/20261216080100_create_visits.rb` and `app/models/booking.rb` |
 | How does a visit move through its steps? | `app/models/visit.rb` |
-| When is a job in the queue or complete? | `app/models/job.rb` |
+| When is a job in the queue, complete, or closed? | `app/models/job.rb` |
 | Are the permissions tested? | `test/integration/access_test.rb` checks every route against every role |
 
 ## Tests and CI

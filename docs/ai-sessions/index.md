@@ -65,4 +65,7 @@
 - Roles. The user asked for one obvious place for the permission rules, and for test logins beside the sign-in form so demos don't need typed emails.
 - Change of pace. The user went to bed and asked Claude Code to keep building and commit locally without pushing or deploying. This replaced the usual pause after each change, and the user's rule of making all commits, for this stretch. The choices Claude Code made alone are listed in the decision file.
 - Sticking point. One check that was meant to prove the permission tests work hadn't actually disabled the rule. Claude Code noticed and redid it.
-- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary. "Tool loaded." appears as a user message but looks like it came from the tool. No conversational text needed redaction.
+- Abandoned jobs. Asked whether the office should be able to close an abandoned job with a reason, the user said yes.
+- Sticking point. The first race test between booking and closing a job still passed with the safety check removed, because closing always won. Varying the head start fixed the test.
+- Open question. The user hasn't answered the interview question about why checking for overlaps first in Rails isn't enough.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary of the job-closing change. "Tool loaded." appears as a user message but looks like it came from the tool. A local folder path is marked `[redacted]`.

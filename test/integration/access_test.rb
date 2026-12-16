@@ -18,6 +18,8 @@ class AccessTest < ActionDispatch::IntegrationTest
     "GET /jobs/:id" => %w[ office ],
     "GET /jobs/:id/edit" => %w[ office ],
     "PATCH /jobs/:id" => %w[ office ],
+    "GET /jobs/:job_id/closure/new" => %w[ office ],
+    "POST /jobs/:job_id/closure" => %w[ office ],
     "GET /jobs/:job_id/visits/new" => %w[ office ],
     "POST /jobs/:job_id/visits" => %w[ office ],
     "GET /visits/:id/edit" => %w[ office ],

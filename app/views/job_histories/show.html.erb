@@ -2,6 +2,7 @@
   <%= link_to "Back to dashboard", dashboard_path, class: "link" %>
   <h1 class="page-title mt-4"><%= @job.title %></h1>
   <p class="mt-2 font-medium text-slate-900"><%= job_status(@job) %></p>
+  <%= render "jobs/closed_reason", job: @job %>
   <p class="mt-2 text-slate-700"><%= @job.customer.name %></p>
 
   <%= render "visits/history", visits: @visits %>

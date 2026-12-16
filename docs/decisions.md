@@ -46,7 +46,7 @@ Claude Code chose these while working unattended. Change any that don't fit.
 
 | Role | Access and actions |
 | --- | --- |
-| Office | View schedules and the unassigned queue, manage customer details, and book, assign, reschedule, or cancel visits. Confirm changes with customers by phone. |
+| Office | View schedules and the unassigned queue, manage customer details, and book, assign, reschedule, or cancel visits. Close a job that won’t be finished, with a reason. Confirm changes with customers by phone. |
 | Technician | Sign in to see jobs through their own assigned visits. View the information needed to do the work and update the status and notes on their own visits. |
 | Owner | Access the company-wide read-only dashboard and its job history views. See today’s scheduled, in-progress, and completed visit counts, overdue visits, and jobs awaiting another booking. |
 
@@ -69,6 +69,14 @@ Claude Code chose these while working unattended. Change any that don't fit.
 
 The office cancels a scheduled visit. Keep the original appointment and its canceled status in the job history, free the technician’s reserved window, and remove the visit from the active schedule. Keeping the record shows what was originally booked. When work remains and there’s no other visit scheduled or in progress, the job returns to the office queue. If another visit is already arranged, keep it on the schedule. The office calls the customer to confirm the change when needed.
 
+## When a customer abandons a repair
+
+The office closes the job and must give a reason, such as "Customer hired someone else." The user chose this so an abandoned job doesn’t stay in the office queue forever. The job leaves the queue and the owner’s list of jobs waiting for a return. Its visits, notes, and reason are kept, and the office and owner can both read the reason.
+
+Closed is separate from complete, so the history doesn’t suggest the repair was finished. A job with a visit scheduled or in progress can’t be closed until that visit is canceled or finished. The database refuses a closed job with no reason, or one that is both closed and complete. Booking and closing lock the same job row, so if they happen at the same moment only one is saved.
+
+Claude Code made two smaller choices to review. The reason is free text of up to 500 characters, not a fixed list. A closed job can’t be reopened, so if the customer calls back or it was closed by mistake, the office adds a new job.
+
 ## How we’ll protect customer details
 
 - **Collect and display what each role needs.** The proposed first version keeps name, phone number, service address, and work notes as needed. Office staff get the contact details they need for calls. Technicians get the address and work instructions for assigned visits. The owner dashboard shows progress and exceptions, with customer phone numbers kept in the office view.
@@ -81,7 +89,8 @@ The office cancels a scheduled visit. Keep the original appointment and its canc
 | --- | --- |
 | Closing time | Built with 7 p.m. as the latest scheduled end, so a one-hour visit can start at 6 p.m. A 6:30–7:30 p.m. visit is refused. Revisit if 7 p.m. should be the cutoff for starts instead. |
 | Database and hosting | Use PostgreSQL 18 during development and testing. Its exclusion constraint expresses the overlap rule directly for each technician’s time ranges. We considered SQLite, where unique half-hour slots reserved in a transaction can enforce the same rule. On a Render disk, that setup is limited to a single service instance. Render Postgres remains the hosting preference. [PostgreSQL range constraints](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-CONSTRAINT) · [SQLite uniqueness](https://www.sqlite.org/lang_createtable.html#unique_constraints) · [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [Render disk limits](https://render.com/docs/disks#disk-limitations-and-considerations) |
-| Cancellation and contact details | A visit cancellation preserves the job. There is no way yet to close a job when a customer abandons the repair entirely, so it stays in the office queue. Decide how that should work. Revisit technician access to customer phone numbers if field staff need to call directly. |
+| Reopening a closed job | Not built. The office adds a new job instead, so the earlier visits stay on the old one. Revisit if customers often come back. |
+| Contact details | Revisit technician access to customer phone numbers if field staff need to call directly. |
 | Customer updates | Keep phone confirmation in the first version. Revisit automated email or text status updates after the core workflow is working. |
 
 ## Five-minute demo
