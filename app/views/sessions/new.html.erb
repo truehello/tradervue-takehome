@@ -1,25 +1,30 @@
-<main class="mx-auto max-w-md px-6 py-16">
+<main class="mx-auto px-6 py-16 <%= DemoLogin.enabled? ? "max-w-3xl" : "max-w-md" %>">
   <h1 class="text-3xl font-semibold tracking-tight text-slate-950">Sign in</h1>
 
   <% if alert %>
     <p id="sign-in-error" role="alert" class="mt-6 rounded-md border border-red-300 bg-red-50 px-3 py-2 font-medium text-red-800"><%= alert %></p>
   <% end %>
 
-  <%= form_with url: session_path, class: "mt-6 space-y-5" do |form| %>
-    <% field_class = "mt-1 block w-full rounded-md border border-slate-400 px-3 py-2 text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900" %>
+  <div class="mt-6 grid gap-10 <%= "md:grid-cols-2" if DemoLogin.enabled? %>">
+    <%# Full page loads keep the address right when sign-in leads to a page this person can't open. %>
+    <%= form_with url: session_path, data: { turbo: false }, class: "space-y-5" do |form| %>
+      <% field_class = "mt-1 block w-full rounded-md border border-slate-400 px-3 py-2 text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900" %>
 
-    <div>
-      <%= form.label :email_address, "Email", class: "font-medium text-slate-900" %>
-      <%= form.email_field :email_address, value: params[:email_address].to_s, required: true, autofocus: true,
-        autocomplete: "username", aria: { describedby: ("sign-in-error" if alert) }, class: field_class %>
-    </div>
+      <div>
+        <%= form.label :email_address, "Email", class: "font-medium text-slate-900" %>
+        <%= form.email_field :email_address, value: params[:email_address].to_s, required: true, autofocus: true,
+          autocomplete: "username", aria: { describedby: ("sign-in-error" if alert) }, class: field_class %>
+      </div>
 
-    <div>
-      <%= form.label :password, class: "font-medium text-slate-900" %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72,
-        aria: { describedby: ("sign-in-error" if alert) }, class: field_class %>
-    </div>
+      <div>
+        <%= form.label :password, class: "font-medium text-slate-900" %>
+        <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72,
+          aria: { describedby: ("sign-in-error" if alert) }, class: field_class %>
+      </div>
 
-    <%= form.submit "Sign in", class: "w-full cursor-pointer rounded-md bg-slate-900 px-4 py-2.5 font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" %>
-  <% end %>
+      <%= form.submit "Sign in", class: "w-full cursor-pointer rounded-md bg-slate-900 px-4 py-2.5 font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" %>
+    <% end %>
+
+    <%= render "demo_logins" if DemoLogin.enabled? %>
+  </div>
 </main>

@@ -1,0 +1,14 @@
+<section aria-labelledby="demo-logins-heading" class="rounded-md border border-slate-300 bg-slate-50 p-5">
+  <h2 id="demo-logins-heading" class="text-lg font-semibold text-slate-950">Test logins</h2>
+  <p class="mt-1 text-slate-700">Fictional accounts. No password needed.</p>
+
+  <div class="mt-4 space-y-3">
+    <% DemoLogin::ACCOUNTS.each do |role, email_address| %>
+      <%= button_to demo_session_path, params: { account: role }, form: { data: { turbo: false } },
+        class: "w-full cursor-pointer rounded-md border border-slate-400 bg-white px-4 py-2.5 text-left hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" do %>
+        <span class="block font-medium text-slate-900">Sign in as <%= role %></span>
+        <span class="block text-sm text-slate-600"><%= email_address %></span>
+      <% end %>
+    <% end %>
+  </div>
+</section>

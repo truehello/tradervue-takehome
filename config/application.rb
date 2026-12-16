@@ -34,6 +34,9 @@ module ServiceJobTracker
     # in config/environments, which are processed later.
     #
     config.time_zone = "America/Vancouver"
+
+    # Passwordless test logins on the sign-in page. See app/models/demo_login.rb.
+    config.x.demo_logins = Rails.env.local? || ENV["DEMO_LOGINS"] == "true"
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

@@ -1,5 +1,14 @@
 require "test_helper"
 
+# Chrome sometimes answers "unknown error" instead of "stale element" when a test reads a page that is being
+# replaced. Treat it like a stale element, so Capybara looks again until its usual time limit.
+module RetryDuringPageChange
+  def invalid_element_errors
+    super + [ Selenium::WebDriver::Error::UnknownError ]
+  end
+end
+Capybara::Selenium::Driver.prepend RetryDuringPageChange
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1200, 800 ]
 

@@ -11,7 +11,7 @@ module Authentication
 
   class_methods do
     def allow_unauthenticated_access(**options)
-      skip_before_action :require_authentication, **options
+      skip_before_action :require_authentication, :require_permission, **options
     end
   end
 
@@ -37,7 +37,15 @@ module Authentication
       redirect_to new_session_path
     end
 
+    def sign_in_and_redirect(user)
+      destination = session[:return_to_after_authenticating] || root_url
+      start_new_session_for user
+      redirect_to destination
+    end
+
     def start_new_session_for(user)
+      # Switching accounts ends the session this browser already had.
+      resume_session&.destroy
       user.sessions.expired.delete_all
       reset_session
 

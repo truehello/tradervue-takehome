@@ -12,9 +12,7 @@ class SessionsController < ApplicationController
     user = User.authenticate_by(email_address: params[:email_address].to_s, password: params[:password].to_s)
 
     if user
-      destination = session[:return_to_after_authenticating] || root_url
-      start_new_session_for user
-      redirect_to destination
+      sign_in_and_redirect user
     else
       reject_sign_in "Email or password is incorrect.", status: :unprocessable_entity
     end

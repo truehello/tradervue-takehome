@@ -2,8 +2,15 @@
 
 sam:
   email_address: sam@example.com
+  role: technician
   password_digest: <%= password_digest %>
 
-priya:
-  email_address: priya@example.com
+nora:
+  email_address: nora@example.com
+  role: office
+  password_digest: <%= password_digest %>
+
+grace:
+  email_address: grace@example.com
+  role: owner
   password_digest: <%= password_digest %>

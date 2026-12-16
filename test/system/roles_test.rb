@@ -1,0 +1,47 @@
+require "application_system_test_case"
+
+class RolesTest < ApplicationSystemTestCase
+  test "test logins switch between the three roles" do
+    visit "/session/new"
+
+    { "technician" => "My visits", "office" => "Schedule", "owner" => "Dashboard" }.each do |role, page_name|
+      click_button "Sign in as #{role}"
+      assert_text "(#{role})"
+      within("nav") { assert_equal [ "Home", page_name ], all("a").map(&:text) }
+      click_link page_name
+      assert_selector "h1", exact_text: page_name
+
+      click_button "Sign out"
+      assert_current_path "/session/new"
+    end
+  end
+
+  test "a technician opening the dashboard's address is refused" do
+    visit "/dashboard"
+    assert_current_path "/session/new"
+    click_button "Sign in as technician"
+
+    assert_current_path "/dashboard"
+    assert_selector "h1", exact_text: "You don't have access to this page"
+    click_link "Go to the homepage"
+    assert_selector "h1", exact_text: "Service Job Tracker"
+  end
+
+  test "adding a role to the form before submitting it doesn't change the role" do
+    visit "/session/new"
+    page.execute_script(<<~JS)
+      const form = document.querySelector("form[action='/session']")
+      for (const name of ["role", "user[role]"]) {
+        const input = document.createElement("input")
+        Object.assign(input, { type: "hidden", name, value: "owner" })
+        form.append(input)
+      }
+    JS
+    sign_in users(:sam)
+
+    assert_text "Signed in as sam@example.com (technician)"
+    visit "/dashboard"
+    assert_selector "h1", exact_text: "You don't have access to this page"
+    assert_equal "technician", users(:sam).reload.role
+  end
+end

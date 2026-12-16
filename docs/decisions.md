@@ -41,7 +41,11 @@ The app is live at <https://service-job-tracker.onrender.com/> on Render’s fre
 - **Cookies** are signed, hidden from JavaScript, `SameSite=Lax`, and HTTPS-only in production. Pages are marked `no-store` so Back can't show one after sign-out.
 - **Forged requests** are refused by Rails' authenticity token on every form that changes something.
 - **Ten sign-in attempts per IP address in three minutes.** Successful sign-ins count too. People in one office may share an address, so they share the limit. An attacker using many addresses isn't stopped by this.
-- **Sign-in proves who someone is.** Office, technician, and owner permissions are the next step and aren't enforced yet.
+- **Test logins.** The sign-in page has one button each for a fictional office worker, technician, and owner, so a demo can switch roles without typing. They need no password, so they're on in development and tests only. Production needs `DEMO_LOGINS=true`, and anyone who can open the site could then sign in as any of the three.
+
+## Where permissions live
+
+[`app/policies/access_policy.rb`](../app/policies/access_policy.rb) lists every page each role can open. Rails checks it before each action, and anything not listed is refused. The role comes from the user's database row on every request, so a role sent in a form, address, or cookie is ignored, and a role change applies on the next click. Links are hidden when a role can't use them, but the server check is what protects the page.
 
 ## When a visit is canceled
 

@@ -1,8 +1,24 @@
 <header class="border-b border-slate-200">
   <div class="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-6 py-3 text-slate-700">
-    <p>Signed in as <%= Current.user.email_address %></p>
-    <%# A full page load on sign-out drops the page copies Turbo keeps for the Back button. %>
-    <%= button_to "Sign out", session_path, method: :delete, form: { data: { turbo: false } },
-      class: "cursor-pointer rounded-md border border-slate-400 px-3 py-1.5 font-medium text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" %>
+    <nav aria-label="Main" class="flex gap-4">
+      <% link_class = "font-medium text-slate-900 underline-offset-4 hover:underline aria-[current=page]:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" %>
+      <% [
+        [ "Home", root_path, "home", "show" ],
+        [ "Schedule", schedule_path, "schedules", "show" ],
+        [ "My visits", my_visits_path, "my_visits", "index" ],
+        [ "Dashboard", dashboard_path, "dashboards", "show" ]
+      ].each do |label, path, controller, action| %>
+        <% if allowed_to?(controller, action) %>
+          <%= link_to label, path, class: link_class, aria: { current: ("page" if current_page?(path)) } %>
+        <% end %>
+      <% end %>
+    </nav>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <p>Signed in as <%= Current.user.email_address %> (<%= Current.user.role %>)</p>
+      <%# A full page load on sign-out drops the page copies Turbo keeps for the Back button. %>
+      <%= button_to "Sign out", session_path, method: :delete, form: { data: { turbo: false } },
+        class: "cursor-pointer rounded-md border border-slate-400 px-3 py-1.5 font-medium text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" %>
+    </div>
   </div>
 </header>
