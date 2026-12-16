@@ -1,4 +1,4 @@
-# Service Job Tracker
+# Fieldwork Service Tracker
 
 A Rails app for a home-service company in Victoria, BC. The office books visits, technicians update them from their phones, and the owner sees what needs attention. Built with Rails 8.1, Hotwire, Tailwind, and PostgreSQL.
 
@@ -42,7 +42,7 @@ This installs the gems, loads the demo data, and starts the app at <http://127.0
 - Fix the sign-in limit on the live site, where visitors can share one limit because of the hosting proxy.
 - Let technicians call customers from the app.
 - Let the office reopen a closed job.
-- Move to paid hosting with backups. The free database expires January 14, 2027.
+- More historical data and tables to provide the owner with a better overview of how the business is going.
 
 ## How I used AI
 
