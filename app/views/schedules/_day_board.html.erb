@@ -2,18 +2,7 @@
   <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
     <p class="sr-only">Visits for <%= long_date(@date) %></p>
 
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-5 py-4 text-sm">
-      <p id="day-total" class="text-base font-semibold sm:border-r sm:border-line sm:pr-6"><%= pluralize(@counts.values.sum, "visit") %></p>
-      <dl id="day-counts" class="flex flex-wrap gap-x-6 gap-y-2">
-        <% %w[ scheduled in_progress completed ].each do |status| %>
-          <div class="flex items-center gap-2">
-            <span class="size-2 rounded-full <%= ApplicationHelper::STATUS_DOTS[status] %>"></span>
-            <dt class="text-slate-600"><%= status.humanize %></dt>
-            <dd class="font-semibold"><%= @counts.fetch(status, 0) %></dd>
-          </div>
-        <% end %>
-      </dl>
-    </div>
+    <%= render "schedules/day_counts" %>
 
     <div aria-hidden="true" class="hidden border-b border-line bg-canvas text-xs font-semibold text-slate-600 lg:flex">
       <p class="flex w-52 shrink-0 items-center gap-2.5 px-5 py-2.5">
@@ -28,7 +17,7 @@
 
     <div class="divide-y divide-line">
       <% @technicians.each do |technician| %>
-        <% visits = @visits.fetch(technician.id, []) %>
+        <% visits = @visits.select { it.technician_id == technician.id } %>
         <section aria-labelledby="technician-<%= technician.id %>" class="lg:flex">
           <div class="flex shrink-0 items-center gap-3 px-5 py-3 lg:min-h-18 lg:w-52">
             <%= avatar technician %>

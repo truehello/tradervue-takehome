@@ -1,9 +1,11 @@
 class SchedulesController < ApplicationController
   def show
     @date = requested_date
+    # "list", or nil for the timeline. Links leave nil out of the address.
+    @view = "list" if params[:view] == "list"
     @technicians = User.technician.order(:name)
-    @visits = Visit.where.not(status: "canceled").on_day(@date).in_time_order.includes(job: :customer).group_by(&:technician_id)
-    @counts = @visits.values.flatten.map(&:status).tally
+    @visits = Visit.where.not(status: "canceled").on_day(@date).in_time_order.includes(:technician, job: :customer).to_a
+    @counts = @visits.map(&:status).tally
     @queue = Job.awaiting_booking.order(:created_at, :id).includes(:customer, :visits)
   end
 

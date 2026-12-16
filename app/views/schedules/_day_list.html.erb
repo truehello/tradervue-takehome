@@ -1,0 +1,26 @@
+<%# Every technician's visits for the day in one list, earliest first. %>
+<div id="day-list" class="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
+  <%= render "schedules/day_counts" %>
+
+  <% if @visits.any? %>
+    <ol class="divide-y divide-line">
+      <% @visits.each do |visit| %>
+        <li class="row flex-wrap sm:flex-nowrap">
+          <p class="w-full shrink-0 text-sm font-semibold sm:w-44"><%= window(visit) %></p>
+          <div class="min-w-0 grow basis-full sm:basis-auto">
+            <%= link_to visit.job.title, visit.job, class: "row-link" %>
+            <p class="mt-0.5 text-sm text-slate-600"><%= visit.job.customer.name %> · <%= visit.job.address %></p>
+          </div>
+          <div class="flex shrink-0 items-center gap-3 sm:w-32">
+            <%= avatar visit.technician %>
+            <p class="text-sm font-semibold"><%= visit.technician.name %></p>
+          </div>
+          <div class="shrink-0 lg:w-60"><%= status_pill visit_status(visit), visit.status %></div>
+          <%= icon "right", "hidden size-4 text-slate-600 sm:block" %>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="px-5 py-6 text-slate-600">No visits booked for this day.</p>
+  <% end %>
+</div>

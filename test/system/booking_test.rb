@@ -33,6 +33,23 @@ class OfficeBookingTest < ApplicationSystemTestCase
     within("#day-board") { assert_text "No hot water" }
   end
 
+  test "switches the schedule to a list, keeps it when the day changes, and fits a phone" do
+    create_visit
+    sign_in_as "office"
+    click_link "List"
+    assert_text "No visits booked for this day"
+
+    find("a[aria-label='Next day']").click
+    within("#day-list") { assert_text "Leaking kitchen tap" }
+    page.current_window.resize_to(390, 844)
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, page.evaluate_script("window.innerWidth")
+
+    click_link "Timeline"
+    within("#day-board") { assert_text "Leaking kitchen tap" }
+  ensure
+    page.current_window.resize_to(1200, 800)
+  end
+
   test "reschedules and then cancels a visit, keeping it in the history" do
     create_visit
     sign_in_as "office"

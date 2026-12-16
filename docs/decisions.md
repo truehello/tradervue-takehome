@@ -24,6 +24,12 @@ The app is live at <https://service-job-tracker.onrender.com/> on Render’s fre
 - **Protect the schedule on save.** Two office staff can see the same opening. Enforce the overlap rule in the database so only one conflicting booking can succeed. Adjacent windows are allowed. Sam can take a noon visit after one that ends at noon.
 - **Keep the repair open when work remains.** The technician records the outcome of each visit. If the work carries over to another day, the office books a new visit on the same job. The proposed default lets the technician mark the job complete when the repair is finished.
 
+### Schedule views
+
+The schedule opens on the timeline, which has a row for each technician and shows who is free. A **Timeline / List** switch changes it to one list of the day’s visits from every technician, earliest first, with the customer and address. Both leave out canceled visits and show the Unscheduled list underneath.
+
+The chosen view is part of the page address (`view=list`), so it stays while moving between days and can be bookmarked. It isn’t remembered after leaving the schedule.
+
 ### Adding a job and booking it on one page
 
 The user agreed to a single **Book job** page, so the office can do everything during one phone call. It replaces the separate "Add job" page. The schedule and each customer’s page link to it.
@@ -87,7 +93,6 @@ The user supplied four screenshots of a design called Fieldwork (sign-in, schedu
 The screenshots also show these features, which aren’t built because they change how the app works:
 
 - An "En route" status for visits.
-- A list view of the schedule beside the timeline.
 
 The timeline starts at 7 a.m. and ends at 7 p.m. to match booking hours, where the screenshot shows 8 a.m. to 6 p.m.
 
