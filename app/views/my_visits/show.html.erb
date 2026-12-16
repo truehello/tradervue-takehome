@@ -1,0 +1,73 @@
+<main class="page">
+  <%= link_to "Back to my visits", my_visits_path, class: "link" %>
+  <h1 class="page-title mt-4"><%= @visit.job.title %></h1>
+  <p class="mt-2 font-medium text-slate-900"><%= visit_status(@visit) %></p>
+
+  <div class="mt-6 empty:hidden"><%= render "shared/errors", record: @visit %></div>
+
+  <dl class="card mt-6 space-y-3">
+    <div>
+      <dt class="font-medium text-slate-900">When</dt>
+      <dd><%= long_date(@visit.starts_at) %>, <%= window(@visit) %></dd>
+    </div>
+    <div>
+      <dt class="font-medium text-slate-900">Where</dt>
+      <dd><%= @visit.job.address %></dd>
+    </div>
+    <div>
+      <dt class="font-medium text-slate-900">Customer</dt>
+      <dd><%= @visit.job.customer.name %></dd>
+    </div>
+    <div>
+      <dt class="font-medium text-slate-900">Instructions</dt>
+      <dd class="whitespace-pre-line"><%= @visit.job.description.presence || "None" %></dd>
+    </div>
+  </dl>
+
+  <% if @earlier_visits.any? %>
+    <section aria-labelledby="earlier-heading" class="mt-8">
+      <h2 id="earlier-heading" class="section-title">Earlier visits to this job</h2>
+      <ol class="mt-4 space-y-3">
+        <% @earlier_visits.each do |visit| %>
+          <li class="card">
+            <p class="font-medium text-slate-900"><%= long_date(visit.starts_at) %>, <%= visit.technician.name %></p>
+            <p class="whitespace-pre-line"><%= visit.notes.presence || "No notes" %></p>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <section aria-labelledby="work-heading" class="mt-8">
+    <h2 id="work-heading" class="section-title">Your work</h2>
+
+    <% if @visit.scheduled? && @visit.starts_at.to_date > Date.current %>
+      <p class="mt-4 text-slate-700">You can start this visit on <%= long_date(@visit.starts_at) %>.</p>
+    <% elsif @visit.scheduled? %>
+      <%= button_to "Start visit", start_my_visit_path(@visit), method: :patch, class: "button-primary mt-4 w-full py-3 text-lg" %>
+    <% else %>
+      <% typed = @typed || {} %>
+      <%= form_with url: my_visit_path(@visit), method: :patch, scope: :visit, class: "mt-4 space-y-5" do |form| %>
+        <div>
+          <%= form.label :notes, class: "label" %>
+          <%= form.text_area :notes, value: typed[:notes] || @visit.notes, rows: 5, maxlength: 2000, class: "field" %>
+        </div>
+        <%= form.submit "Save notes", name: nil, class: "button w-full py-3" %>
+
+        <% if @visit.in_progress? %>
+          <fieldset class="card space-y-3">
+            <legend class="px-1 font-medium text-slate-900">When you're done, how did it go?</legend>
+            <% { "finished" => "The repair is finished", "return_needed" => "The job needs another visit" }.each do |outcome, text| %>
+              <label class="flex min-h-11 items-center gap-3">
+                <%= form.radio_button :outcome, outcome, checked: typed[:outcome] == outcome, class: "size-5 accent-slate-900" %>
+                <%= text %>
+              </label>
+            <% end %>
+            <p class="text-slate-700">If it needs another visit, say what's needed in the notes.</p>
+            <%= form.button "Finish visit", formaction: finish_my_visit_path(@visit), name: nil, class: "button-primary w-full py-3 text-lg" %>
+          </fieldset>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+</main>

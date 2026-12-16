@@ -12,6 +12,11 @@ Rails.application.routes.draw do
       end
     end
   end
-  get "my-visits" => "my_visits#index", as: :my_visits
+  resources :my_visits, path: "my-visits", only: %i[ index show update ] do
+    member do
+      patch :start
+      patch :finish
+    end
+  end
   resource :dashboard, only: :show
 end

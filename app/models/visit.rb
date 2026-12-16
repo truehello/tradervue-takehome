@@ -13,6 +13,8 @@ class Visit < ApplicationRecord
 
   validates :starts_at, :ends_at, presence: true
   validates :notes, length: { maximum: 2000 }
+  validates :outcome, presence: { message: "must be chosen" }, if: :completed?
+  validates :notes, presence: { message: "must say what the return visit needs" }, if: :outcome_return_needed?
   validate :technician_is_a_technician
   validate :window_fits_booking_hours, if: -> { starts_at && ends_at && (starts_at_changed? || ends_at_changed?) }
   # Runs for office bookings only. Finishing yesterday's visit today is allowed.
@@ -46,12 +48,15 @@ class Visit < ApplicationRecord
     change_status do
       next refuse("Only a visit in progress can be finished.") unless in_progress?
 
-      assign_attributes(status: "completed", finished_at: Time.current, outcome: outcome.presence, notes: notes.to_s)
-      valid?
-      errors.add(:outcome, "must be chosen") if self.outcome.nil?
-      errors.add(:notes, "must say what the return visit needs") if outcome_return_needed? && self.notes.blank?
+      update(status: "completed", finished_at: Time.current, outcome: outcome.presence, notes: notes.to_s) && job.update_completion
+    end
+  end
 
-      errors.none? && save && job.update_completion
+  def save_notes(notes)
+    change_status do
+      next refuse("Notes can be added once the visit has started.") unless in_progress? || completed?
+
+      update(notes: notes.to_s)
     end
   end
 

@@ -7,4 +7,9 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
+
+  # The same answer whether a record doesn't exist or belongs to someone else.
+  rescue_from ActiveRecord::RecordNotFound do
+    render "shared/not_found", formats: :html, status: :not_found
+  end
 end

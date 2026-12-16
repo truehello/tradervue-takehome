@@ -1,4 +1,13 @@
 <main class="page">
   <h1 class="page-title">My visits</h1>
-  <p class="mt-4 text-lg leading-7 text-slate-700">Your assigned visits for today will appear here.</p>
+
+  <% if @unfinished.any? %>
+    <%= render "list", id: "unfinished", title: "Unfinished from earlier days", visits: @unfinished, show_date: true %>
+  <% end %>
+
+  <%= render "list", id: "today", title: "Today, #{long_date(Date.current)}", visits: @today, show_date: false %>
+
+  <% if @upcoming.any? %>
+    <%= render "list", id: "upcoming", title: "Next seven days", visits: @upcoming, show_date: true %>
+  <% end %>
 </main>

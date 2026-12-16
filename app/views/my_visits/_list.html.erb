@@ -1,0 +1,20 @@
+<section id="<%= id %>" aria-labelledby="<%= id %>-heading" class="mt-8">
+  <h2 id="<%= id %>-heading" class="section-title"><%= title %></h2>
+
+  <% if visits.any? %>
+    <ul class="mt-4 space-y-3">
+      <% visits.each do |visit| %>
+        <li>
+          <%= link_to my_visit_path(visit), class: "block rounded-md border p-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 #{ApplicationHelper::STATUS_STYLES[visit.status]}" do %>
+            <span class="block"><%= "#{long_date(visit.starts_at)}, " if show_date %><%= window(visit) %></span>
+            <span class="block text-lg font-semibold"><%= visit.job.title %></span>
+            <span class="block"><%= visit.job.address %></span>
+            <span class="block font-medium"><%= visit_status(visit) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-4 text-slate-700">No visits.</p>
+  <% end %>
+</section>
