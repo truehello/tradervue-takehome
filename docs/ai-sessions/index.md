@@ -3,6 +3,7 @@
 | Date | Session | Tool | Transcript |
 | --- | --- | --- | --- |
 | 2026-12-15 | 01 | Codex | [Set up the AI conversation log](2026-12-15-01-codex.md) |
+| 2026-12-15 | 02 | Claude Code | [Confirm the shared rules, tests, and commit ownership](2026-12-15-02-claude-code.md) |
 
 ## Adding sessions
 
@@ -21,3 +22,9 @@
 - Booking decision. The user confirmed that the office assigns a technician before confirming a visit window with the customer.
 - Review checkpoint. The user asked for a decision file with alternatives, cancellation, customer data protection, and a five-minute demo, then paused to review the plan.
 - Scope and gaps. The transcript starts with the requested opening message. It excludes the earlier attempt, tool calls and output, and system-provided context. Local attachment paths are marked `[redacted]`. Links to files in the project use relative paths.
+
+### 2026-12-15 · 02 · Claude Code
+
+- Tool switch. The user moved from Codex to Claude Code and asked it to confirm the shared rules, planned tests, and who commits before starting work.
+- Open question. Session 01 ends with an interview question about testing simultaneous bookings. No answer is recorded there, so Claude Code repeated it.
+- Scope and gaps. The transcript excludes tool calls and output, the local `/model` command, and system-provided context. No conversational text needed redaction.
