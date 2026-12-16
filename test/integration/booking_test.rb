@@ -1,0 +1,171 @@
+require "test_helper"
+
+class BookingTest < ActionDispatch::IntegrationTest
+  setup do
+    sign_in "nora"
+    @job = jobs(:tap)
+  end
+
+  test "booking a queued job puts it on the schedule and says who to call" do
+    get "/schedule", params: { date: Date.tomorrow }
+    assert_select "#queue li", /Leaking kitchen tap/
+
+    assert_difference -> { @job.visits.count }, 1 do
+      book @job
+    end
+    assert_redirected_to "/jobs/#{@job.id}"
+    follow_redirect!
+    assert_select "[role=status]", /Call Ana Demo at 250-555-0101 to confirm/
+
+    get "/schedule", params: { date: Date.tomorrow }
+    assert_select "#queue li", text: /Leaking kitchen tap/, count: 0
+    assert_select "#day-board section", /Sam.*10:00 a\.m\. to 12:00 p\.m\..*Leaking kitchen tap/m
+  end
+
+  test "an overlap is refused, keeps the first booking, and leaves the second job in the queue" do
+    book @job
+    book jobs(:heater), start_time: "11:30", minutes: 60
+
+    assert_response :conflict
+    assert_select "[role=alert]", /Sam is already booked during that time/
+    assert_select "select[name='booking[start_time]'] option[selected][value='11:30']"
+    assert_equal @job, Visit.sole.job
+    assert_includes Job.awaiting_booking, jobs(:heater)
+  end
+
+  test "an adjacent visit is accepted" do
+    book @job
+    book jobs(:heater), start_time: "12:00"
+
+    assert_equal 2, Visit.count
+  end
+
+  test "invalid choices are refused with a reason" do
+    {
+      { date: Date.yesterday } => /hasn't passed/,
+      { date: "" } => /Date can't be blank/,
+      { date: "not-a-date" } => /Date can't be blank/,
+      { start_time: "6:30" } => /Start time must be chosen/,
+      { start_time: "18:00", minutes: 120 } => /between 7 a.m. and 7 p.m./,
+      { minutes: 30 } => /Minutes must be chosen|Length must be chosen/,
+      { technician_id: "" } => /Technician must be chosen/,
+      { technician_id: users(:nora).id } => /Technician must be chosen/
+    }.each do |changes, message|
+      assert_no_difference -> { Visit.count }, changes.to_s do
+        book @job, **changes
+      end
+      assert_response :unprocessable_entity
+      assert_select "[role=alert]", message
+    end
+  end
+
+  test "an old form can't book the same job twice" do
+    old_version = @job.lock_version
+    book @job
+    book @job, technician_id: users(:priya).id, version: old_version
+
+    assert_response :conflict
+    assert_select "[role=alert]", /Someone else changed this job/
+    assert_equal 1, @job.visits.count
+  end
+
+  test "rescheduling moves the visit and frees the old time" do
+    visit = create_visit
+    reschedule visit, start_time: "14:00", technician_id: users(:priya).id
+
+    assert_redirected_to "/jobs/#{@job.id}"
+    visit.reload
+    assert_equal [ users(:priya), tomorrow_at("14:00") ], [ visit.technician, visit.starts_at ]
+    assert create_visit(job: jobs(:heater)).persisted?
+  end
+
+  test "rescheduling into another visit is refused and changes nothing" do
+    create_visit job: jobs(:heater), from: "14:00", to: "16:00"
+    visit = create_visit
+
+    reschedule visit, start_time: "15:00"
+
+    assert_response :conflict
+    assert_equal tomorrow_at("10:00"), visit.reload.starts_at
+  end
+
+  test "an old reschedule form can't undo a coworker's change" do
+    visit = create_visit
+    old_version = visit.lock_version
+    reschedule visit, start_time: "14:00"
+    reschedule visit, start_time: "08:00", version: old_version
+
+    assert_response :conflict
+    assert_equal tomorrow_at("14:00"), visit.reload.starts_at
+  end
+
+  test "work already under way can't be rescheduled or canceled" do
+    visit = create_visit on: Date.current
+    visit.start
+
+    reschedule visit, start_time: "14:00"
+    assert_response :conflict
+    post "/visits/#{visit.id}/cancellation"
+    follow_redirect!
+    assert_select "[role=alert]", /can't be canceled because it's in progress/
+    assert visit.reload.in_progress?
+  end
+
+  test "canceling keeps the visit in the job's history and returns the job to the queue" do
+    visit = create_visit
+
+    post "/visits/#{visit.id}/cancellation"
+
+    assert_redirected_to "/jobs/#{@job.id}"
+    follow_redirect!
+    assert_select "[role=status]", /Call Ana Demo at 250-555-0101/
+    assert_select "#visits li", /Canceled/
+    get "/schedule", params: { date: Date.tomorrow }
+    assert_select "#queue li", /Leaking kitchen tap/
+    assert_select "#day-board li", 0
+  end
+
+  test "the queue shows why a return visit is needed" do
+    visit = create_visit on: Date.current
+    visit.start
+    visit.finish(outcome: "return_needed", notes: "Needs a new valve")
+
+    get "/schedule"
+
+    assert_select "#queue li", /Return visit needed.*Needs a new valve/m
+  end
+
+  test "an unreadable schedule date falls back to today" do
+    [ "nope", "2026-99-99", [ "x" ] ].each do |date|
+      get "/schedule", params: { date: date }
+      assert_response :ok
+      assert_select "h1", /#{Date.current.strftime("%A, %B %-d")}/
+    end
+  end
+
+  test "a complete job can't be booked" do
+    @job.update!(completed_at: Time.current)
+    book @job
+
+    assert_response :conflict
+    assert_equal 0, Visit.count
+  end
+
+  private
+    def sign_in(name)
+      post "/session", params: { email_address: "#{name}@example.com", password: "password" }
+    end
+
+    def choices(record, **changes)
+      { technician_id: users(:sam).id, date: Date.tomorrow, start_time: "10:00", minutes: 120,
+        version: record.reload.lock_version }.merge(changes)
+    end
+
+    def book(job, **changes)
+      post "/jobs/#{job.id}/visits", params: { booking: choices(job, **changes) }
+    end
+
+    def reschedule(visit, **changes)
+      patch "/visits/#{visit.id}", params: { booking: choices(visit, **changes) }
+    end
+end

@@ -8,7 +8,7 @@ class CustomersController < ApplicationController
   end
 
   def show
-    @jobs = @customer.jobs.order(created_at: :desc)
+    @jobs = @customer.jobs.includes(:visits).order(created_at: :desc)
   end
 
   def new

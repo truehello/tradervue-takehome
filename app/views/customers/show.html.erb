@@ -15,7 +15,7 @@
       <% @jobs.each do |job| %>
         <li class="card">
           <%= link_to job.title, job, class: "link" %>
-          <span class="block text-slate-700"><%= job.address %> · <%= job.complete? ? "Complete" : "Open" %></span>
+          <span class="block text-slate-700"><%= job.address %> · <%= job_status(job) %></span>
         </li>
       <% end %>
     </ul>

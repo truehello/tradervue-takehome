@@ -3,7 +3,7 @@
     <h1 class="page-title"><%= @job.title %></h1>
     <%= link_to "Edit job", edit_job_path(@job), class: "button" %>
   </div>
-  <p class="mt-2 font-medium text-slate-900"><%= @job.complete? ? "Complete" : "Open" %></p>
+  <p class="mt-2 font-medium text-slate-900"><%= job_status(@job) %></p>
 
   <dl class="card mt-6 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
     <dt class="font-medium text-slate-900">Customer</dt>
@@ -15,4 +15,10 @@
     <dt class="font-medium text-slate-900">Instructions</dt>
     <dd class="whitespace-pre-line"><%= @job.description.presence || "None" %></dd>
   </dl>
+
+  <% unless @job.complete? %>
+    <%= link_to @job.needs_return_visit? ? "Book return visit" : "Book visit", new_job_visit_path(@job), class: "button-primary mt-6" %>
+  <% end %>
+
+  <%= render "visits/history", visits: @visits %>
 </main>

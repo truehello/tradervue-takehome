@@ -1,0 +1,37 @@
+<%= turbo_frame_tag "day-board", target: "_top" do %>
+  <p class="sr-only">Visits for <%= long_date(@date) %></p>
+
+  <div aria-hidden="true" class="hidden pl-28 text-sm text-slate-600 lg:grid lg:grid-cols-12">
+    <% (Visit::OPENS_AT...Visit::CLOSES_AT).each do |hour| %>
+      <span><%= Time.zone.local(2000, 1, 1, hour).strftime("%-l %P") %></span>
+    <% end %>
+  </div>
+
+  <div class="divide-y divide-slate-200 border-y border-slate-200">
+    <% @technicians.each do |technician| %>
+      <% visits = @visits.fetch(technician.id, []) %>
+      <section aria-labelledby="technician-<%= technician.id %>" class="py-3 lg:flex lg:items-start">
+        <h2 id="technician-<%= technician.id %>" class="w-28 shrink-0 py-1 font-semibold text-slate-950"><%= technician.name %></h2>
+
+        <% if visits.any? %>
+          <%# On wide screens there are 24 columns, one for each half hour from 7 a.m. to 7 p.m. %>
+          <ol class="grid grow gap-2 lg:grid-cols-[repeat(24,minmax(0,1fr))] lg:gap-x-0">
+            <% visits.each do |visit| %>
+              <% start_column = (visit.starts_at.hour - Visit::OPENS_AT) * 2 + visit.starts_at.min / 30 + 1 %>
+              <li style="--start: <%= start_column %>; --span: <%= (visit.ends_at - visit.starts_at).to_i / 1800 %>"
+                  class="min-w-0 lg:row-start-1 lg:pr-1 lg:[grid-column:var(--start)/span_var(--span)]">
+                <%= link_to visit.job, class: "block h-full rounded-md border p-2 text-sm wrap-break-word hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 #{ApplicationHelper::STATUS_STYLES[visit.status]}" do %>
+                  <span class="block"><%= window(visit) %></span>
+                  <span class="block font-medium"><%= visit.job.title %></span>
+                  <span class="block"><%= visit_status(visit) %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ol>
+        <% else %>
+          <p class="py-1 text-slate-600">No visits</p>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+<% end %>

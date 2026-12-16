@@ -19,4 +19,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       fill_in "Password", with: password
       click_button "Sign in"
     end
+
+    def sign_in_as(role)
+      visit "/session/new"
+      click_button "Sign in as #{role}"
+      assert_text "(#{role})"
+    end
 end

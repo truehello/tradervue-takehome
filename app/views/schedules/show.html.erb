@@ -1,4 +1,45 @@
-<main class="page">
-  <h1 class="page-title">Schedule</h1>
-  <p class="mt-4 text-lg leading-7 text-slate-700">The day schedule and the queue of unassigned work will appear here.</p>
+<main class="page-wide">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <h1 class="page-title">Schedule for <%= long_date(@date) %></h1>
+
+    <div class="flex flex-wrap items-end gap-3">
+      <%= link_to "Previous day", schedule_path(date: @date - 1), class: "button" %>
+      <%= link_to "Today", schedule_path, class: "button" %>
+      <%= link_to "Next day", schedule_path(date: @date + 1), class: "button" %>
+      <%= form_with url: schedule_path, method: :get, class: "flex items-end gap-2" do |form| %>
+        <div>
+          <%= form.label :date, "Go to date", class: "label" %>
+          <%= form.date_field :date, value: @date, required: true, class: "field" %>
+        </div>
+        <%= form.submit "Go", name: nil, class: "button" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="mt-8">
+    <%= render "day_board" %>
+  </div>
+
+  <section id="queue" aria-labelledby="queue-heading" class="mt-12">
+    <h2 id="queue-heading" class="section-title">Unassigned work (<%= @queue.size %>)</h2>
+
+    <% if @queue.any? %>
+      <ul class="mt-4 grid gap-4 md:grid-cols-2">
+        <% @queue.each do |job| %>
+          <li class="card flex flex-col items-start gap-2">
+            <%= link_to job.title, job, class: "link" %>
+            <p class="text-slate-700"><%= job.customer.name %> · <%= job.address %></p>
+            <% if job.needs_return_visit? %>
+              <p class="text-slate-900"><strong class="font-semibold">Return visit needed.</strong> <%= job.last_completed_visit.notes %></p>
+            <% end %>
+            <%= link_to new_job_visit_path(job, date: [ @date, Date.current ].max), class: "button-primary mt-auto" do %>
+              Book visit<span class="sr-only"> for <%= job.title %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-4 text-slate-700">Every open job has a visit booked.</p>
+    <% end %>
+  </section>
 </main>

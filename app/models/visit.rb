@@ -1,0 +1,100 @@
+class Visit < ApplicationRecord
+  OPENS_AT = 7
+  CLOSES_AT = 19
+  STEP = 30.minutes
+  MINIMUM_LENGTH = 1.hour
+  DEFAULT_LENGTH = 2.hours
+
+  belongs_to :job
+  belongs_to :technician, class_name: "User"
+
+  enum :status, %w[ scheduled in_progress completed canceled ].index_by(&:itself)
+  enum :outcome, %w[ finished return_needed ].index_by(&:itself), prefix: true, validate: { allow_nil: true }
+
+  validates :starts_at, :ends_at, presence: true
+  validates :notes, length: { maximum: 2000 }
+  validate :technician_is_a_technician
+  validate :window_fits_booking_hours, if: -> { starts_at && ends_at && (starts_at_changed? || ends_at_changed?) }
+  # Runs for office bookings only. Finishing yesterday's visit today is allowed.
+  validate :starts_in_the_future, on: :booking, if: :starts_at
+
+  scope :in_time_order, -> { order(:starts_at, :id) }
+  scope :on_day, ->(date) { where(starts_at: date.in_time_zone.all_day) }
+  scope :active, -> { where(status: %w[ scheduled in_progress ]) }
+  scope :overdue, -> { active.where(ends_at: ..Time.current) }
+
+  def active?
+    scheduled? || in_progress?
+  end
+
+  def overdue?
+    active? && ends_at <= Time.current
+  end
+
+  # The steps below return true when the change is saved. Otherwise they leave the visit alone and explain why in errors.
+
+  def start
+    change_status do
+      next refuse("This visit can't be started because it's #{status.humanize.downcase}.") unless scheduled?
+      next refuse("This visit can't be started before its scheduled day.") if starts_at.to_date > Date.current
+
+      update(status: "in_progress", started_at: Time.current)
+    end
+  end
+
+  def finish(outcome:, notes:)
+    change_status do
+      next refuse("Only a visit in progress can be finished.") unless in_progress?
+
+      assign_attributes(status: "completed", finished_at: Time.current, outcome: outcome.presence, notes: notes.to_s)
+      valid?
+      errors.add(:outcome, "must be chosen") if self.outcome.nil?
+      errors.add(:notes, "must say what the return visit needs") if outcome_return_needed? && self.notes.blank?
+
+      errors.none? && save && job.update_completion
+    end
+  end
+
+  def cancel
+    change_status do
+      next refuse("This visit can't be canceled because it's #{status.humanize.downcase}.") unless scheduled?
+
+      update(status: "canceled", canceled_at: Time.current) && job.update_completion
+    end
+  end
+
+  private
+    # Locks the job, then the visit, and reads both again, so two people can't act on the same old status.
+    def change_status
+      saved = transaction(requires_new: true) do
+        job.lock!
+        lock!
+        yield || raise(ActiveRecord::Rollback)
+      end
+
+      restore_attributes unless saved
+      saved || false
+    end
+
+    def refuse(message)
+      errors.add(:base, message)
+      false
+    end
+
+    def technician_is_a_technician
+      errors.add(:technician, "must be a technician") if technician && !technician.technician?
+    end
+
+    def window_fits_booking_hours
+      opening = starts_at.beginning_of_day.change(hour: OPENS_AT)
+      closing = starts_at.beginning_of_day.change(hour: CLOSES_AT)
+
+      errors.add(:base, "Visits must be between 7 a.m. and 7 p.m. on one day") if starts_at < opening || ends_at > closing
+      errors.add(:base, "Visits must start and end on the half hour") unless [ starts_at, ends_at ].all? { (it.to_i % STEP).zero? }
+      errors.add(:base, "Visits must last at least one hour") if ends_at - starts_at < MINIMUM_LENGTH
+    end
+
+    def starts_in_the_future
+      errors.add(:base, "Choose a start time that hasn't passed") if starts_at < Time.current
+    end
+end

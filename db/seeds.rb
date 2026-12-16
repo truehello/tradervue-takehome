@@ -14,6 +14,6 @@ staff.each do |role, names|
   names.each do |name|
     user = User.find_or_initialize_by(email_address: "#{name}@example.com")
     user.password = demo_password if user.new_record?
-    user.update!(role: role)
+    user.update!(name: name.capitalize, role: role)
   end
 end

@@ -3,6 +3,7 @@ class JobsController < ApplicationController
   before_action :set_job, only: %i[ show edit update ]
 
   def show
+    @visits = @job.visits.includes(:technician).order(starts_at: :desc, id: :desc)
   end
 
   def new

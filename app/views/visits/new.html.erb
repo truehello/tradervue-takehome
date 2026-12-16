@@ -1,0 +1,5 @@
+<main class="page-wide">
+  <h1 class="page-title">Book a visit</h1>
+  <p class="mt-2 text-slate-700"><%= @visit.job.title %> · <%= @visit.job.customer.name %> · <%= @visit.job.address %></p>
+  <%= render "form", booking: @booking, url: job_visits_path(@visit.job), method: :post %>
+</main>

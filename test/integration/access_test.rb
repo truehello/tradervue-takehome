@@ -18,6 +18,11 @@ class AccessTest < ActionDispatch::IntegrationTest
     "GET /jobs/:id" => %w[ office ],
     "GET /jobs/:id/edit" => %w[ office ],
     "PATCH /jobs/:id" => %w[ office ],
+    "GET /jobs/:job_id/visits/new" => %w[ office ],
+    "POST /jobs/:job_id/visits" => %w[ office ],
+    "GET /visits/:id/edit" => %w[ office ],
+    "PATCH /visits/:id" => %w[ office ],
+    "POST /visits/:visit_id/cancellation" => %w[ office ],
     "GET /my-visits" => %w[ technician ],
     "GET /dashboard" => %w[ owner ]
   }
@@ -138,7 +143,11 @@ class AccessTest < ActionDispatch::IntegrationTest
     end
 
     def path_for(route)
-      route.split.last.sub("/customers/:customer_id", "/customers/#{customers(:ana).id}")
-        .sub("/customers/:id", "/customers/#{customers(:ana).id}").sub("/jobs/:id", "/jobs/#{jobs(:tap).id}")
+      route.split.last.sub(%r{/customers/:\w+}, "/customers/#{customers(:ana).id}")
+        .sub(%r{/jobs/:\w+}, "/jobs/#{jobs(:tap).id}").sub(%r{/visits/:\w+}) { "/visits/#{visit.id}" }
+    end
+
+    def visit
+      @visit ||= create_visit
     end
 end

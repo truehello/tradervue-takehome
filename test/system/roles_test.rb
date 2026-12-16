@@ -9,7 +9,7 @@ class RolesTest < ApplicationSystemTestCase
       assert_text "(#{role})"
       within("nav") { assert_equal [ "Home", *page_names ], all("a").map(&:text) }
       click_link page_names.first
-      assert_selector "h1", exact_text: page_names.first
+      assert_selector "h1", text: page_names.first
 
       click_button "Sign out"
       assert_current_path "/session/new"

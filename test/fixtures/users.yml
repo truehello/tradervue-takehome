@@ -1,16 +1,25 @@
 <% password_digest = BCrypt::Password.create("password", cost: BCrypt::Engine::MIN_COST) %>
 
 sam:
+  name: Sam
   email_address: sam@example.com
   role: technician
   password_digest: <%= password_digest %>
 
 nora:
+  name: Nora
   email_address: nora@example.com
   role: office
   password_digest: <%= password_digest %>
 
 grace:
+  name: Grace
   email_address: grace@example.com
   role: owner
+  password_digest: <%= password_digest %>
+
+priya:
+  name: Priya
+  email_address: priya@example.com
+  role: technician
   password_digest: <%= password_digest %>

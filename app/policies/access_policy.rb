@@ -10,7 +10,9 @@ module AccessPolicy
     "office"     => {
       "schedules" => %w[ show ],
       "customers" => %w[ index show new create edit update ],
-      "jobs"      => %w[ show new create edit update ]
+      "jobs"      => %w[ show new create edit update ],
+      "visits"    => %w[ new create edit update ],
+      "cancellations" => %w[ create ]
     },
     "technician" => { "my_visits"  => %w[ index ] },
     "owner"      => { "dashboards" => %w[ show ] }
