@@ -7,7 +7,7 @@
 | 2026-12-15 | 03 | Codex | [Publish the repository to GitHub](2026-12-15-03-codex.md) |
 | 2026-12-15 | 04 | Codex | [Set up the Render deployment](2026-12-15-04-codex.md) |
 | 2026-12-15 | 05 | Claude Code | [Check the Render deployment](2026-12-15-05-claude-code.md) |
-| 2026-12-15 | 06 | Claude Code | [Build staff sign-in](2026-12-15-06-claude-code.md) |
+| 2026-12-15 | 06 | Claude Code | [Build sign-in, roles, and the job tracker](2026-12-15-06-claude-code.md) |
 
 ## Adding sessions
 
@@ -62,4 +62,7 @@
 - Scope decision. The user left out password recovery only because the project doesn't implement email. In that message, "admit it" appears to mean "omit it."
 - Sticking point. A real-browser test showed the signed-in page after sign-out when pressing Back. Marking the sign-in page `no-store` as well fixed it.
 - Sticking point. Browser tests failed intermittently while Chrome swapped pages. The tests now wait for the new address. One early failure with a blank sign-in form was never explained and didn't recur.
+- Roles. The user asked for one obvious place for the permission rules, and for test logins beside the sign-in form so demos don't need typed emails.
+- Change of pace. The user went to bed and asked Claude Code to keep building and commit locally without pushing or deploying. This replaced the usual pause after each change, and the user's rule of making all commits, for this stretch. The choices Claude Code made alone are listed in the decision file.
+- Sticking point. One check that was meant to prove the permission tests work hadn't actually disabled the rule. Claude Code noticed and redid it.
 - Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary. "Tool loaded." appears as a user message but looks like it came from the tool. No conversational text needed redaction.

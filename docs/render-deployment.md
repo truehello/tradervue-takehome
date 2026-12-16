@@ -73,7 +73,15 @@ Then checked the Render dashboard:
 - The deployed commit is `771f7b2`. Its build command ended with `bin/rails db:migrate` and the build succeeded, so Rails connected to the database. There are no application migrations yet.
 - The database role and `btree_gist` query above hasn't been run because the free web service has no shell and external database access is blocked. The first scheduling migration will test both.
 
-## Before deploying sign-in
+## Before the next deploy
+
+Nothing below has been done. The user asked to keep this work local for now.
+
+- **Database extension.** The visits migration runs `CREATE EXTENSION btree_gist`. If Render's database role can't do that, the build fails and the current version stays live.
+- **Test logins.** They're off in production unless `DEMO_LOGINS` is `true`. Turning them on lets anyone with the address sign in as any role, so only do it while the data is fictional.
+- **Demo data.** `bin/rails db:seed` adds the staff accounts, and the fictional jobs if there are no customers yet.
+
+### Accounts and sign-in
 
 Sign-in makes the whole site private except `/up`, and the live database has no accounts. The current build runs migrations but not seeds, and the free plan has no shell. Before the next deploy, set a private `DEMO_PASSWORD` in Render and add `bin/rails db:seed` after `db:migrate` in the build command. The seed stops if the variable is missing. Running it again doesn't change existing passwords. Mirror both settings in `render.yaml`. Neither has been done yet.
 

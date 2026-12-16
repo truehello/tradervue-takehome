@@ -24,6 +24,24 @@ The app is live at <https://service-job-tracker.onrender.com/> on Render’s fre
 - **Protect the schedule on save.** Two office staff can see the same opening. Enforce the overlap rule in the database so only one conflicting booking can succeed. Adjacent windows are allowed. Sam can take a noon visit after one that ends at noon.
 - **Keep the repair open when work remains.** The technician records the outcome of each visit. If the work carries over to another day, the office books a new visit on the same job. The proposed default lets the technician mark the job complete when the repair is finished.
 
+### How the booking rules are enforced
+
+- **Overlaps.** [`visits_no_technician_overlap`](../db/migrate/20261216080100_create_visits.rb) is a PostgreSQL exclusion constraint on each technician's time window. Canceled visits are left out of it. If two people save at the same moment, the database accepts one and the other sees "Sam is already booked during that time." A test races two bookings on separate connections ten times.
+- **Old forms.** The booking form remembers which version of the job or visit it was opened with. If a coworker booked or changed it since, the save is refused, so the same job can't be booked twice by accident. The office can still book a second visit on purpose.
+- **Order of steps.** A visit goes from scheduled to in progress to completed. Only a scheduled visit can be rescheduled or canceled.
+
+### Assumptions made while building
+
+Claude Code chose these while working unattended. Change any that don't fit.
+
+- A technician can start a visit on its scheduled day or later, not before.
+- A visit that needs a return must have a note saying what's needed. Technicians can correct notes after finishing, but not the outcome.
+- A job completes when its latest completed visit finished the repair and no other visit is arranged. If one is still booked, the job stays open until that visit is done or canceled.
+- A completed visit keeps its whole window, even if the work ended early.
+- Technicians see the customer's name and address but no phone number. Canceled and reassigned visits disappear from their view.
+- The owner sees customer names and visit notes, but no phone numbers or addresses.
+- The app reminds the office to call the customer after each booking or cancellation. It doesn't record whether the call happened.
+
 ## Who can do what
 
 | Role | Access and actions |
@@ -61,12 +79,14 @@ The office cancels a scheduled visit. Keep the original appointment and its canc
 
 | Topic | Current direction and trade-off |
 | --- | --- |
-| Closing time | For planning, treat 7 p.m. as the latest scheduled end. A one-hour visit can start at 6 p.m. A 6:30–7:30 p.m. visit depends on whether 7 p.m. is the end of the service day or the cutoff for starts. |
+| Closing time | Built with 7 p.m. as the latest scheduled end, so a one-hour visit can start at 6 p.m. A 6:30–7:30 p.m. visit is refused. Revisit if 7 p.m. should be the cutoff for starts instead. |
 | Database and hosting | Use PostgreSQL 18 during development and testing. Its exclusion constraint expresses the overlap rule directly for each technician’s time ranges. We considered SQLite, where unique half-hour slots reserved in a transaction can enforce the same rule. On a Render disk, that setup is limited to a single service instance. Render Postgres remains the hosting preference. [PostgreSQL range constraints](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-CONSTRAINT) · [SQLite uniqueness](https://www.sqlite.org/lang_createtable.html#unique_constraints) · [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [Render disk limits](https://render.com/docs/disks#disk-limitations-and-considerations) |
-| Cancellation and contact details | A visit cancellation preserves the job. Decide separately how the office closes a job when a customer abandons the repair entirely. Revisit technician access to customer phone numbers if field staff need to call directly. |
+| Cancellation and contact details | A visit cancellation preserves the job. There is no way yet to close a job when a customer abandons the repair entirely, so it stays in the office queue. Decide how that should work. Revisit technician access to customer phone numbers if field staff need to call directly. |
 | Customer updates | Keep phone confirmation in the first version. Revisit automated email or text status updates after the core workflow is working. |
 
 ## Five-minute demo
+
+Run `bin/rails demo:reset` first. It sets up everything below, dated from today. The job to finish as Sam is "Leaking kitchen tap."
 
 Prepare fictional records for two unassigned jobs, one visit in progress for Sam, and a visit assigned to a different technician. Open separate signed-in sessions for both office staff, Sam, and the owner. Use the next bookable day for the scheduling example.
 
