@@ -14,6 +14,7 @@
 | 2026-12-16 | 04 | Claude Code | [Make the demo day busy](2026-12-16-04-claude-code.md) |
 | 2026-12-16 | 05 | Claude Code | [Show completed jobs by day on the owner dashboard](2026-12-16-05-claude-code.md) |
 | 2026-12-16 | 06 | Codex | [Manually test the hosted demo on desktop and mobile](2026-12-16-06-codex.md) |
+| 2026-12-16 | 07 | Codex | [Limit bookings to one year ahead](2026-12-16-07-codex.md) |
 
 ## Adding sessions
 
@@ -138,3 +139,9 @@
 - Sticking point. The mobile override initially applied to the second booking tab. Closing that tab and applying the override again let the desktop and mobile sizes be verified in the QA tab.
 - First fix. The user approved a Closed jobs list under a shared Job history date picker. The new browser test reached the owner dashboard and failed because the list was missing. It passed after the implementation, along with the full Rails and Chrome suites.
 - Scope and gaps. The transcript excludes browser and tool calls, tool output, screenshots, and system-provided context. The assessment records the limits of role, account, and browser coverage.
+
+### 2026-12-16 · 07 · Codex
+
+- Booking decision. The user capped bookings at one year. The booking form and server use the calendar anniversary in Victoria, including that day, for new visits and reschedules.
+- Sticking point. The sandbox blocked PostgreSQL shared memory. The tests ran against an isolated local PostgreSQL instance. The request and Chrome tests exposed the missing limit, then passed after the change.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. Links to test files use relative paths.

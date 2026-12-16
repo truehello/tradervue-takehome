@@ -12,9 +12,12 @@
   </div>
 
   <div>
+    <% date_hint_id = form.field_id(:date, :hint) %>
     <%= form.label :date, class: "label" %>
-    <%= form.date_field :date, min: Booking.next_bookable_date, required: true, class: "field",
+    <%= form.date_field :date, min: Booking.next_bookable_date, max: Booking.last_bookable_date, required: true, class: "field",
+      aria: { describedby: date_hint_id },
       data: { day_board_target: "date", visit_times_target: "date", action: "change->day-board#load change->visit-times#refresh" } %>
+    <p id="<%= date_hint_id %>" class="hint mt-1">Book up to one year ahead.</p>
   </div>
 
   <div>

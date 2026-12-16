@@ -18,6 +18,8 @@ class Booking
   attribute :version, :integer
 
   validates :date, presence: true
+  validates :date, comparison: { less_than_or_equal_to: -> { Booking.last_bookable_date },
+    message: "must be no more than one year ahead" }, allow_nil: true
   validates :technician_id, inclusion: { in: -> { User.technician.ids }, message: "must be chosen" }
   validates :start_time, inclusion: { in: START_TIMES, message: "must be chosen from the list" }
   validates :end_time, inclusion: { in: END_TIMES, message: "must be chosen from the list" }
@@ -34,6 +36,10 @@ class Booking
   # Today, until the last start time has passed.
   def self.next_bookable_date
     Time.current <= Time.zone.parse("#{Date.current} #{START_TIMES.last}") ? Date.current : Date.tomorrow
+  end
+
+  def self.last_bookable_date
+    Date.current.next_year
   end
 
   # True when someone else's booking or change got there first.

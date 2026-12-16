@@ -56,10 +56,11 @@ export default class extends Controller {
   limitTimes() {
     const now = this.currentTime()
     const date = this.dateTarget.value
+    const withinBookingLimit = !this.dateTarget.validity.rangeOverflow
     const hadStart = this.startTarget.value
 
     offer(this.startTarget, this.starts.filter(({ value }) =>
-      !value || (this.free(value, minutes(value) + 60) && (!date || `${date} ${value}:00` >= now))))
+      !value || (withinBookingLimit && this.free(value, minutes(value) + 60) && (!date || `${date} ${value}:00` >= now))))
     this.starts[0].text = this.startTarget.length > 1 ? this.startPrompt : "No times available on this day"
 
     if (hadStart && !this.startTarget.value) this.endTarget.value = ""

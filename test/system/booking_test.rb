@@ -178,6 +178,33 @@ class OfficeBookingTest < ApplicationSystemTestCase
     assert_field "Service address", with: "77 Rental Road, Langford, BC"
   end
 
+  test "the booking date field stops dates beyond one year" do
+    last_date = Date.current.next_year
+    sign_in_as "office"
+    click_link "Book job"
+    assert_selector "h1", exact_text: "Book job"
+    select "Ana Demo", from: "Customer"
+    fill_in "Service", with: "Blocked drain", exact: true
+    select "Sam", from: "Technician"
+
+    date = find_field("Date")
+    assert_equal last_date.iso8601, date[:max]
+    find_field("Technician").send_keys :tab
+    assert_equal date[:id], page.active_element[:id]
+    assert_not_equal "none", date.style("outline-style")["outline-style"]
+
+    fill_in "Date", with: last_date + 1
+    assert_selector "input[type=date]:out-of-range"
+    assert_select "Start time", selected: "No times available on this day"
+    click_button "Save job"
+    assert_equal date[:id], page.active_element[:id]
+
+    fill_in "Date", with: last_date
+    select "10:00 a.m.", from: "Start time"
+    click_button "Save job"
+    assert_text "Job booked."
+  end
+
   test "choosing a start time suggests two hours, then keeps the chosen length" do
     open_booking_form "Leaking kitchen tap"
     fill_in "Date", with: Date.tomorrow

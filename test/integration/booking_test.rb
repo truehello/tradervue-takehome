@@ -61,6 +61,7 @@ class BookingTest < ActionDispatch::IntegrationTest
   test "invalid choices are refused with a reason" do
     {
       { date: Date.yesterday } => /hasn't passed/,
+      { date: Date.current.next_year + 1 } => /Date must be no more than one year ahead/,
       { date: "" } => /Date can't be blank/,
       { date: "not-a-date" } => /Date can't be blank/,
       { start_time: "6:30" } => /Start time must be chosen/,
@@ -107,6 +108,17 @@ class BookingTest < ActionDispatch::IntegrationTest
 
     assert_response :conflict
     assert_equal tomorrow_at("10:00"), visit.reload.starts_at
+  end
+
+  test "rescheduling beyond one year is refused and changes nothing" do
+    visit = create_visit
+    original = visit.attributes
+
+    reschedule visit, date: Date.current.next_year + 1, technician_id: users(:priya).id
+
+    assert_response :unprocessable_entity
+    assert_select "[role=alert]", /Date must be no more than one year ahead/
+    assert_equal original, visit.reload.attributes
   end
 
   test "an old reschedule form can't undo a coworker's change" do

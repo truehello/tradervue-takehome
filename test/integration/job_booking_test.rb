@@ -56,9 +56,27 @@ class JobBookingTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "new jobs can be booked through the calendar anniversary" do
+    travel_to Time.zone.local(2028, 2, 29, 8) do
+      post "/session", params: { email_address: "nora@example.com", password: "password" }
+
+      assert_no_difference [ -> { Job.count }, -> { Visit.count } ] do
+        book_job booking: { date: "2029-03-01" }
+      end
+      assert_response :unprocessable_entity
+      assert_select "[role=alert] li", "Date must be no more than one year ahead"
+
+      book_job booking: { date: "2029-02-28" }
+
+      job = Job.find_by!(title: "Blocked drain")
+      assert_redirected_to "/jobs/#{job.id}"
+      assert_equal Time.zone.local(2029, 2, 28, 10), job.visits.sole.starts_at
+    end
+  end
+
   test "schedule later saves the job without a visit, ignoring the visit fields" do
     assert_no_difference -> { Visit.count } do
-      book_job schedule_later: "1"
+      book_job schedule_later: "1", booking: { date: Date.current.next_year + 1 }
     end
 
     job = Job.find_by!(title: "Blocked drain")
