@@ -11,6 +11,7 @@
 | 2026-12-16 | 01 | Codex | [Review the hosted Fieldwork demo and Rails code](2026-12-16-01-codex.md) |
 | 2026-12-16 | 02 | Codex | [Build owner settings for employee management](2026-12-16-02-codex.md) |
 | 2026-12-16 | 03 | Claude Code | [Restyle the technician date picker and move completed jobs down](2026-12-16-03-claude-code.md) |
+| 2026-12-16 | 04 | Claude Code | [Make the demo day busy](2026-12-16-04-claude-code.md) |
 
 ## Adding sessions
 
@@ -113,3 +114,9 @@
 - Technician availability. The user then asked to hide times when the chosen technician is off or already booked. Two older conflict tests picked a taken time, which is no longer offered, so the rival booking now lands after the time is chosen.
 - Open questions. The user hasn't answered the interview questions about sorting completed jobs in Ruby or in the database, and about why the server still checks for past times.
 - Scope and gaps. The transcript excludes tool calls, tool output, the attached screenshot, and system-provided context. It stops before the assistant's final summary of the technician availability change.
+
+### 2026-12-16 · 04 · Claude Code
+
+- Demo data. The user asked for a busy Thursday, December 16. That date is a Wednesday, and the hosted data is dated for Thursday, December 17, so Claude Code used the 17th.
+- Finding. The hosted app already had demo data, which the existing seed skips. The busy day loads separately so it can be added there.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary.

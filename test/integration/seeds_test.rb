@@ -92,6 +92,47 @@ class SeedsTest < ActionDispatch::IntegrationTest
     ENV.delete("DEMO_DATE")
   end
 
+  test "the demo day is busy for every technician without being fully booked" do
+    assert_busy_day Date.current
+  end
+
+  test "a site that already has the demo data gets the busy day on its next seed, once" do
+    demo_day = Date.new(2026, 12, 17)
+
+    travel_to Time.zone.local(2026, 12, 16, 9) do
+      [ Visit, Job, Customer ].each(&:delete_all)
+      ENV["DEMO_DATE"] = "2026-12-17"
+      # What the hosted app was loaded with before the busy day was written.
+      %w[ demo_jobs demo_weeks ].each { load Rails.root.join("db/seeds/#{it}.rb") }
+      ENV.delete("DEMO_DATE")
+      # Someone trying the hosted demo may have booked a time the busy day wants.
+      priya = User.find_by!(name: "Priya")
+      rival = Job.awaiting_booking.first.visits.create!(technician: priya,
+        starts_at: demo_day.in_time_zone.change(hour: 8), ends_at: demo_day.in_time_zone.change(hour: 10))
+      existing = Visit.order(:id).map(&:attributes)
+
+      Rails.application.load_seed
+
+      assert_equal existing, Visit.where(id: existing.pluck("id")).order(:id).map(&:attributes)
+      assert_equal [ rival ], priya.visits.on_day(demo_day).where(starts_at: ...demo_day.in_time_zone.noon)
+      assert_busy_day demo_day
+      assert_no_difference(-> { [ Customer.count, Job.count, Visit.count ].sum }) { Rails.application.load_seed }
+    end
+  ensure
+    ENV.delete("DEMO_DATE")
+  end
+
+  test "the busy day isn't added once the demo day has passed" do
+    travel_to Time.zone.local(2026, 12, 17, 9) do
+      [ Visit, Job, Customer ].each(&:delete_all)
+      %w[ demo_jobs demo_weeks ].each { load Rails.root.join("db/seeds/#{it}.rb") }
+    end
+
+    travel_to Time.zone.local(2026, 12, 18, 9) do
+      assert_no_difference(-> { [ Customer.count, Job.count, Visit.count ].sum }) { Rails.application.load_seed }
+    end
+  end
+
   test "a failure partway leaves nothing behind, so the next run can try again" do
     [ Visit, Job, Customer ].each(&:delete_all)
     Visit.connection.execute("ALTER TABLE visits ADD CONSTRAINT stop_partway CHECK (notes <> 'Cartridge looks worn.')")
@@ -117,4 +158,15 @@ class SeedsTest < ActionDispatch::IntegrationTest
       end
     end
   end
+
+  private
+    def assert_busy_day(date)
+      User.technician.each do |technician|
+        visits = technician.visits.where.not(status: "canceled").on_day(date)
+        booked = visits.sum { it.ends_at - it.starts_at }
+
+        assert_operator visits.count, :>=, 2, "#{technician.name} has several visits"
+        assert_operator booked, :<=, 8.hours, "#{technician.name} still has free time in the 12-hour booking day"
+      end
+    end
 end

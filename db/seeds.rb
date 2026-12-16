@@ -28,3 +28,6 @@ if Customer.none?
     load Rails.root.join("db/seeds/demo_weeks.rb")
   end
 end
+
+# Outside the check above, so it also reaches a site that already has the rest. It adds its visits once.
+Customer.transaction(requires_new: true) { load Rails.root.join("db/seeds/demo_busy_day.rb") }
