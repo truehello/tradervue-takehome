@@ -104,10 +104,10 @@ class MyVisitsTest < ActionDispatch::IntegrationTest
 
     patch "/my-visits/#{visit.id}/start"
     assert_redirected_to "/my-visits/#{visit.id}"
-    patch "/my-visits/#{visit.id}", params: { visit: { notes: "Looking at the valve" } }
+    send_form visit, notes: "Looking at the valve"
     assert_equal "Looking at the valve", visit.reload.notes
 
-    patch "/my-visits/#{visit.id}/finish", params: { visit: { outcome: "return_needed", notes: "Part needed" } }
+    send_form visit, "/finish", outcome: "return_needed", notes: "Part needed"
 
     assert_redirected_to "/my-visits"
     follow_redirect!
@@ -120,7 +120,7 @@ class MyVisitsTest < ActionDispatch::IntegrationTest
     visit = create_visit on: Date.current
     visit.start
 
-    patch "/my-visits/#{visit.id}/finish", params: { visit: { notes: "Long note from the field" } }
+    send_form visit, "/finish", notes: "Long note from the field"
 
     assert_response :unprocessable_entity
     assert_select "[role=alert]", /Outcome must be chosen/
@@ -132,8 +132,8 @@ class MyVisitsTest < ActionDispatch::IntegrationTest
     visit = create_visit on: Date.current
     visit.start
 
-    patch "/my-visits/#{visit.id}", params: { visit: { notes: "ok", status: "completed", technician_id: users(:priya).id,
-      starts_at: 1.year.from_now, outcome: "finished" } }
+    send_form visit, notes: "ok", status: "completed", technician_id: users(:priya).id,
+      starts_at: 1.year.from_now, outcome: "finished"
 
     visit.reload
     assert_equal [ "ok", "in_progress", users(:sam), nil ], [ visit.notes, visit.status, visit.technician, visit.outcome ]
@@ -141,17 +141,89 @@ class MyVisitsTest < ActionDispatch::IntegrationTest
 
   test "notes can be corrected after finishing, but not before starting" do
     visit = create_visit on: Date.current
-    patch "/my-visits/#{visit.id}", params: { visit: { notes: "Too early" } }
+    send_form visit, notes: "Too early"
     assert_response :unprocessable_entity
     assert_equal "", visit.reload.notes
 
     visit.start
     visit.finish outcome: "return_needed", notes: "Part needed"
-    patch "/my-visits/#{visit.id}", params: { visit: { notes: "Part 12B needed" } }
+    send_form visit, notes: "Part 12B needed"
     assert_equal "Part 12B needed", visit.reload.notes
 
-    patch "/my-visits/#{visit.id}", params: { visit: { notes: "" } }
+    send_form visit, notes: ""
     assert_response :unprocessable_entity
     assert_equal "Part 12B needed", visit.reload.notes
   end
+
+  test "notes can be cleared on purpose while the visit is in progress" do
+    visit = visit_with_notes "Wrong address"
+
+    send_form visit, notes: ""
+
+    assert_redirected_to "/my-visits/#{visit.id}"
+    assert_equal "", visit.reload.notes
+  end
+
+  test "a request without a notes field is refused and keeps the saved notes" do
+    visit = visit_with_notes "Shut-off valve is behind the dryer"
+
+    { "" => {}, "/finish" => { outcome: "finished" } }.each do |step, fields|
+      send_form visit, step, **fields
+
+      assert_response :bad_request
+      assert_equal [ "Shut-off valve is behind the dryer", "in_progress" ], visit.reload.values_at(:notes, :status)
+    end
+
+    patch "/my-visits/#{visit.id}"
+    assert_response :bad_request
+    assert_equal "Shut-off valve is behind the dryer", visit.reload.notes
+  end
+
+  test "an old page can't replace newer notes, and shows both versions" do
+    visit = visit_with_notes "First look"
+    old_version = visit.lock_version
+    visit.save_notes "Needs cartridge 12B"
+
+    [ "", "/finish" ].product([ old_version, nil ]).each do |step, version|
+      send_form visit, step, notes: "Typed in the old tab", outcome: "finished", version: version
+
+      assert_response :conflict
+      assert_select "[role=alert]", /visit was updated after you opened this page/
+      assert_select "#saved-notes", /Needs cartridge 12B/
+      assert_select "textarea", /Typed in the old tab/
+      assert_equal [ "Needs cartridge 12B", "in_progress" ], visit.reload.values_at(:notes, :status)
+    end
+
+    # The refused page now carries the current version, so saving again is a deliberate choice.
+    version = css_select("input[name='visit[version]']").sole["value"]
+    send_form visit, notes: "Needs cartridge 12B. Typed in the old tab", version: version
+    assert_redirected_to "/my-visits/#{visit.id}"
+    assert_equal "Needs cartridge 12B. Typed in the old tab", visit.reload.notes
+  end
+
+  test "an old page is warned about newer notes when the visit was finished in another tab" do
+    visit = visit_with_notes "First look"
+    old_version = visit.lock_version
+    visit.finish outcome: "return_needed", notes: "Needs cartridge 12B"
+
+    send_form visit, "/finish", notes: "Typed in the old tab", outcome: "finished", version: old_version
+
+    assert_response :conflict
+    assert_select "#saved-notes", /Needs cartridge 12B/
+    assert_select "button", text: "Finish visit", count: 0
+    assert_equal [ "Needs cartridge 12B", "return_needed" ], visit.reload.values_at(:notes, :outcome)
+  end
+
+  private
+    # Sends the visit page's form as if the page had just been opened, unless given an older version.
+    def send_form(visit, step = "", version: visit.reload.lock_version, **fields)
+      patch "/my-visits/#{visit.id}#{step}", params: { visit: { version: version, **fields } }
+    end
+
+    def visit_with_notes(notes)
+      create_visit(on: Date.current).tap do |visit|
+        visit.start
+        visit.save_notes notes
+      end
+    end
 end

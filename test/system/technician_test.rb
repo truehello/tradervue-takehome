@@ -71,6 +71,37 @@ class TechnicianTest < ApplicationSystemTestCase
     end
   end
 
+  test "an old tab can't replace newer notes, and lets the technician combine them" do
+    started = create_visit on: Date.current
+    started.start
+    sign_in_as "technician"
+    visit "/my-visits/#{started.id}"
+    old_tab = current_window
+    new_tab = open_new_window
+
+    within_window new_tab do
+      visit "/my-visits/#{started.id}"
+      fill_in "Notes", with: "Needs cartridge 12B"
+      click_button "Save notes"
+      assert_text "Notes saved."
+    end
+    new_tab.close
+
+    switch_to_window old_tab
+    fill_in "Notes", with: "Valve is behind the dryer"
+    click_button "Save notes"
+    assert_selector "[role=alert]", text: "visit was updated after you opened this page"
+    assert_selector "#saved-notes", text: "Needs cartridge 12B"
+    assert_field "Notes", with: "Valve is behind the dryer"
+    assert_no_sideways_scrolling
+
+    fill_in "Notes", with: "Needs cartridge 12B. Valve is behind the dryer"
+    click_button "Save notes"
+    assert_text "Notes saved."
+    assert_no_selector "#saved-notes"
+    assert_equal "Needs cartridge 12B. Valve is behind the dryer", started.reload.notes
+  end
+
   test "opening a coworker's visit shows nothing about it" do
     coworkers_visit = create_visit technician: users(:priya), on: Date.current
     sign_in_as "technician"

@@ -47,7 +47,14 @@
       <%= button_to "Start visit", start_my_visit_path(@visit), method: :patch, class: "button-primary mt-4 min-h-13 w-full text-base" %>
     <% else %>
       <% typed = @typed || {} %>
+      <% if @visit.conflict? %>
+        <div id="saved-notes" class="card mt-4">
+          <h3 class="font-semibold">Saved notes</h3>
+          <p class="mt-1 whitespace-pre-line text-slate-700"><%= @visit.notes.presence || "No notes" %></p>
+        </div>
+      <% end %>
       <%= form_with url: my_visit_path(@visit), method: :patch, scope: :visit, class: "mt-4 space-y-5" do |form| %>
+        <%= form.hidden_field :version, value: @visit.lock_version %>
         <div>
           <%= form.label :notes, class: "label" %>
           <%= form.text_area :notes, value: typed[:notes] || @visit.notes, rows: 5, maxlength: 2000, class: "field" %>

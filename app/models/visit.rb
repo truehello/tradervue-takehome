@@ -47,19 +47,21 @@ class Visit < ApplicationRecord
     end
   end
 
-  def finish(outcome:, notes:)
+  def finish(outcome:, notes:, expected_version: lock_version)
     change_status do
+      next refuse_old_page unless expected_version == lock_version
       next refuse("Only a visit in progress can be finished.") unless in_progress?
 
-      update(status: "completed", finished_at: Time.current, outcome: outcome.presence, notes: notes.to_s) && job.update_completion
+      update(status: "completed", finished_at: Time.current, outcome: outcome.presence, notes: notes) && job.update_completion
     end
   end
 
-  def save_notes(notes)
+  def save_notes(notes, expected_version: lock_version)
     change_status do
+      next refuse_old_page unless expected_version == lock_version
       next refuse("Notes can be added once the visit has started.") unless in_progress? || completed?
 
-      update(notes: notes.to_s)
+      update(notes: notes)
     end
   end
 
@@ -70,6 +72,11 @@ class Visit < ApplicationRecord
 
       update(status: "canceled", canceled_at: Time.current) && job.update_completion
     end
+  end
+
+  # True when the visit changed after the page that sent these notes was opened.
+  def conflict?
+    errors.of_kind?(:base, :old_page)
   end
 
   private
@@ -87,6 +94,12 @@ class Visit < ApplicationRecord
 
     def refuse(message)
       errors.add(:base, message)
+      false
+    end
+
+    # Checked before the status, so the technician always sees newer notes before they can replace them.
+    def refuse_old_page
+      errors.add(:base, :old_page, message: "This visit was updated after you opened this page. Check the saved notes below before saving yours.")
       false
     end
 

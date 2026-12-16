@@ -17,7 +17,7 @@ class MyVisitsController < ApplicationController
   end
 
   def update
-    if @visit.save_notes(visit_params[:notes])
+    if @visit.save_notes(visit_params.fetch(:notes), expected_version: page_version)
       redirect_to my_visit_path(@visit), notice: "Notes saved."
     else
       show_errors
@@ -33,7 +33,7 @@ class MyVisitsController < ApplicationController
   end
 
   def finish
-    if @visit.finish(outcome: visit_params[:outcome], notes: visit_params[:notes])
+    if @visit.finish(outcome: visit_params[:outcome], notes: visit_params.fetch(:notes), expected_version: page_version)
       redirect_to visit_day_path, notice: finished_message
     else
       show_errors
@@ -56,12 +56,17 @@ class MyVisitsController < ApplicationController
     end
 
     def visit_params
-      params.fetch(:visit, {}).permit(:outcome, :notes)
+      params.fetch(:visit, {}).permit(:outcome, :notes, :version)
+    end
+
+    # The version of the visit that the page was opened with. A missing or invalid one never matches.
+    def page_version
+      Integer(visit_params[:version].to_s, 10, exception: false)
     end
 
     def show_errors
       @typed = visit_params
-      render :show, status: :unprocessable_entity
+      render :show, status: @visit.conflict? ? :conflict : :unprocessable_entity
     end
 
     def finished_message
