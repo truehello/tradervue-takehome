@@ -3,6 +3,7 @@ class SchedulesController < ApplicationController
     @date = requested_date
     @technicians = User.technician.order(:name)
     @visits = Visit.where.not(status: "canceled").on_day(@date).in_time_order.includes(job: :customer).group_by(&:technician_id)
+    @counts = @visits.values.flatten.map(&:status).tally
     @queue = Job.awaiting_booking.order(:created_at, :id).includes(:customer, :visits)
   end
 

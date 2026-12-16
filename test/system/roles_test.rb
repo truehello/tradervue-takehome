@@ -5,20 +5,33 @@ class RolesTest < ApplicationSystemTestCase
     visit "/session/new"
 
     { "technician" => [ "My visits" ], "office" => [ "Schedule", "Customers" ], "owner" => [ "Dashboard" ] }.each do |role, page_names|
-      click_button "Sign in as #{role}"
-      assert_text "(#{role})"
+      click_button role.humanize
+      assert_signed_in_as DemoLogin.find_user(role)
       assert_selector "h1", text: page_names.first
       within("nav") { assert_equal page_names, all("a").map(&:text) }
 
-      click_button "Sign out"
+      sign_out
       assert_current_path "/session/new"
     end
+  end
+
+  test "the account menu opens with the keyboard and closes with Escape" do
+    sign_in_as "office"
+    assert_no_button "Sign out"
+
+    find("header summary").send_keys :enter
+    assert_text "Signed in as nora@example.com"
+    assert_button "Sign out"
+
+    page.active_element.send_keys :escape
+    assert_no_button "Sign out"
+    assert_equal "summary", page.active_element.tag_name
   end
 
   test "a technician opening the dashboard's address is refused" do
     visit "/dashboard"
     assert_current_path "/session/new"
-    click_button "Sign in as technician"
+    click_button "Technician"
 
     assert_current_path "/dashboard"
     assert_selector "h1", exact_text: "You don't have access to this page"
@@ -38,7 +51,7 @@ class RolesTest < ApplicationSystemTestCase
     JS
     sign_in users(:sam)
 
-    assert_text "Signed in as sam@example.com (technician)"
+    assert_signed_in_as users(:sam)
     visit "/dashboard"
     assert_selector "h1", exact_text: "You don't have access to this page"
     assert_equal "technician", users(:sam).reload.role

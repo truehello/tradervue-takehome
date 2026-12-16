@@ -1,4 +1,5 @@
 <main class="page">
-  <h1 class="page-title">Add job for <%= @customer.name %></h1>
+  <%= render "shared/back", label: @customer.name, path: @customer %>
+  <h1 class="page-title mt-5">Add job for <%= @customer.name %></h1>
   <%= render "form", job: @job %>
 </main>

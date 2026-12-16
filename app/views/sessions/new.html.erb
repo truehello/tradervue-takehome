@@ -1,27 +1,30 @@
-<main class="mx-auto px-6 py-16 <%= DemoLogin.enabled? ? "max-w-3xl" : "max-w-md" %>">
-  <h1 class="page-title">Sign in</h1>
+<main class="mx-auto flex min-h-[85vh] items-center px-4 py-8 <%= DemoLogin.enabled? ? "max-w-[46rem]" : "max-w-md" %>">
+  <div class="grid w-full overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-slate-200/60 <%= "md:grid-cols-2" if DemoLogin.enabled? %>">
+    <div class="p-8 sm:p-11">
+      <%= render "layouts/brand" %>
+      <h1 class="mt-10 text-2xl font-bold tracking-tight">Sign in</h1>
 
-  <% if alert %>
-    <p id="sign-in-error" role="alert" class="mt-6 rounded-md border border-red-300 bg-red-50 px-3 py-2 font-medium text-red-800"><%= alert %></p>
-  <% end %>
+      <% if alert %>
+        <p id="sign-in-error" role="alert" class="mt-5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800"><%= alert %></p>
+      <% end %>
 
-  <div class="mt-6 grid gap-10 <%= "md:grid-cols-2" if DemoLogin.enabled? %>">
-    <%# Full page loads keep the address right when sign-in leads to a page this person can't open. %>
-    <%= form_with url: session_path, data: { turbo: false }, class: "space-y-5" do |form| %>
-      <div>
-        <%= form.label :email_address, "Email", class: "label" %>
-        <%= form.email_field :email_address, value: params[:email_address].to_s, required: true, autofocus: true,
-          autocomplete: "username", aria: { describedby: ("sign-in-error" if alert) }, class: "field" %>
-      </div>
+      <%# Full page loads keep the address right when sign-in leads to a page this person can't open. %>
+      <%= form_with url: session_path, data: { turbo: false }, class: "mt-5 space-y-5" do |form| %>
+        <div>
+          <%= form.label :email_address, "Work email", class: "label" %>
+          <%= form.email_field :email_address, value: params[:email_address].to_s, required: true, autofocus: true,
+            autocomplete: "username", aria: { describedby: ("sign-in-error" if alert) }, class: "field" %>
+        </div>
 
-      <div>
-        <%= form.label :password, class: "label" %>
-        <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72,
-          aria: { describedby: ("sign-in-error" if alert) }, class: "field" %>
-      </div>
+        <div>
+          <%= form.label :password, class: "label" %>
+          <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72,
+            aria: { describedby: ("sign-in-error" if alert) }, class: "field" %>
+        </div>
 
-      <%= form.submit "Sign in", class: "button-primary w-full" %>
-    <% end %>
+        <%= form.submit "Sign in", class: "button-primary w-full" %>
+      <% end %>
+    </div>
 
     <%= render "demo_logins" if DemoLogin.enabled? %>
   </div>

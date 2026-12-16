@@ -1,0 +1,3 @@
+<%# Job statuses borrow the visit colours: green when complete, blue when a visit is booked. %>
+<% status = if job.complete? then "completed" elsif job.closed? then "canceled" elsif job.visits.any?(&:active?) then "scheduled" end %>
+<%= status_pill job_status(job), status %>

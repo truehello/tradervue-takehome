@@ -1,4 +1,5 @@
 <main class="page">
-  <h1 class="page-title">Edit job</h1>
+  <%= render "shared/back", label: "Back to job", path: @job %>
+  <h1 class="page-title mt-5">Edit job</h1>
   <%= render "form", job: @job %>
 </main>

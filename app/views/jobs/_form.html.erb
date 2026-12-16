@@ -2,24 +2,27 @@
   <%= render "shared/errors", record: job %>
   <%= form.hidden_field :lock_version if job.persisted? %>
 
-  <div>
-    <%= form.label :title, "What needs doing", class: "label" %>
-    <%= form.text_field :title, required: true, maxlength: 100, class: "field" %>
+  <div class="card space-y-5">
+    <div>
+      <%= form.label :title, "What needs doing", class: "label" %>
+      <%= form.text_field :title, required: true, maxlength: 100, placeholder: "e.g. Furnace inspection", class: "field" %>
+    </div>
+
+    <div>
+      <%= form.label :address, "Service address", class: "label" %>
+      <%= form.text_field :address, required: true, maxlength: 200, class: "field" %>
+    </div>
+
+    <div>
+      <%= form.label :description, "Work instructions (optional)", class: "label" %>
+      <p id="description-hint" class="hint">The assigned technician sees this.</p>
+      <%= form.text_area :description, rows: 4, maxlength: 2000, placeholder: "Access details, parts or customer requests",
+        aria: { describedby: "description-hint" }, class: "field" %>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :address, "Service address", class: "label" %>
-    <%= form.text_field :address, required: true, maxlength: 200, class: "field" %>
-  </div>
-
-  <div>
-    <%= form.label :description, "Work instructions", class: "label" %>
-    <p id="description-hint" class="text-sm text-slate-600">The assigned technician sees this.</p>
-    <%= form.text_area :description, rows: 4, maxlength: 2000, aria: { describedby: "description-hint" }, class: "field" %>
-  </div>
-
-  <div class="flex items-center gap-4">
+  <div class="form-actions">
+    <%= link_to "Cancel", job.persisted? ? job : job.customer, class: "button" %>
     <%= form.submit "Save job", class: "button-primary" %>
-    <%= link_to "Cancel", job.persisted? ? job : job.customer, class: "link" %>
   </div>
 <% end %>

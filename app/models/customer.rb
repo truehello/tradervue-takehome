@@ -9,5 +9,11 @@ class Customer < ApplicationRecord
   scope :matching, ->(query) {
     pattern = "%#{sanitize_sql_like(query)}%"
     where("name ILIKE :pattern OR phone ILIKE :pattern", pattern: pattern)
+      .or(where(id: Job.where("address ILIKE ?", pattern).select(:customer_id)))
   }
+
+  # Addresses belong to jobs, so this is where the customer last asked for work.
+  def latest_address
+    jobs.max_by(&:created_at)&.address
+  end
 end

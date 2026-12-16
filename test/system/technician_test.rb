@@ -7,7 +7,7 @@ class TechnicianTest < ApplicationSystemTestCase
   test "works through a visit on a phone and leaves it needing a return" do
     create_visit on: Date.current
     sign_in_as "technician"
-    click_link "My visits"
+    open_page "My visits"
     click_link "Leaking kitchen tap"
     assert_no_sideways_scrolling
 

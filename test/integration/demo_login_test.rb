@@ -12,6 +12,13 @@ class DemoLoginTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the sign-in page offers one test login per role" do
+    get "/session/new"
+
+    assert_select "h2", "Explore the demo"
+    assert_equal %w[ office technician owner ], css_select("input[name=account]").map { it["value"] }
+  end
+
   test "switching accounts ends the previous session" do
     post "/demo_session", params: { account: "owner" }
     owner_cookie = cookies[:session_id]
@@ -45,7 +52,7 @@ class DemoLoginTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.demo_logins = false
 
     get "/session/new"
-    assert_select "h2", text: "Test logins", count: 0
+    assert_select "h2", text: "Explore the demo", count: 0
     assert_no_difference -> { Session.count } do
       post "/demo_session", params: { account: "owner" }
     end

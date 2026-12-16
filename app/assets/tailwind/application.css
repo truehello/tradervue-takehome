@@ -1,20 +1,56 @@
 @import "tailwindcss";
 
-/* Shared controls, so every screen gets the same look and a visible keyboard focus. */
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #3f4ce0;
+  --color-brand-dark: #333fc4;
+  --color-brand-soft: #edf2ff;
+  --color-ink: #1a2138;
+  --color-canvas: #f7f8fc;
+  --color-line: #dfe4ee;
+}
+
+@layer base {
+  body { @apply bg-canvas text-ink antialiased; }
+  h1, h2 { @apply text-ink; }
+  /* One visible keyboard focus for everything that can be focused. */
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+  summary { @apply cursor-pointer list-none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+/* Shared controls, so every screen gets the same look. */
 @layer components {
-  .page { @apply mx-auto max-w-2xl px-4 py-10 sm:px-6; }
-  .page-wide { @apply mx-auto max-w-6xl px-4 py-10 sm:px-6; }
-  .page-title { @apply text-3xl font-semibold tracking-tight text-slate-950; }
-  .section-title { @apply text-xl font-semibold text-slate-950; }
-  .card { @apply rounded-md border border-slate-300 bg-white p-4; }
+  .page { @apply mx-auto max-w-2xl px-4 py-8 sm:px-6; }
+  .page-wide { @apply mx-auto max-w-[94rem] px-4 py-8 sm:px-7; }
+  .page-title { @apply text-3xl font-bold tracking-tight; }
+  .section-title { @apply text-xl font-bold tracking-tight; }
+  .card { @apply rounded-2xl border border-line bg-white p-5 shadow-xs sm:p-6; }
 
-  .link { @apply font-medium text-slate-900 underline underline-offset-4 hover:text-slate-600; }
-  .button { @apply inline-block cursor-pointer rounded-md border border-slate-400 bg-white px-4 py-2 text-center font-medium text-slate-900 hover:bg-slate-100; }
-  .button-primary { @apply inline-block cursor-pointer rounded-md bg-slate-900 px-4 py-2 text-center font-medium text-white hover:bg-slate-700; }
-  .label { @apply block font-medium text-slate-900; }
-  .field { @apply mt-1 block w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-slate-950; }
+  .link { @apply font-semibold text-brand hover:text-brand-dark hover:underline; }
+  .back-link { @apply inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-ink; }
+  .button, .button-primary { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 text-center text-sm font-semibold shadow-xs; }
+  .button { @apply border-line bg-white text-ink hover:bg-slate-50; }
+  .button-primary { @apply border-brand bg-brand text-white hover:bg-brand-dark; }
+  .label { @apply block text-sm font-semibold text-ink; }
+  .field { @apply mt-2 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-ink placeholder:text-slate-500; }
+  .hint { @apply text-sm text-slate-600; }
+  .form-actions { @apply flex flex-wrap items-center justify-end gap-3; }
+  .menu-panel { @apply absolute z-20 mt-2 rounded-xl border border-line bg-white p-4 shadow-lg; }
+  .empty { @apply rounded-2xl border border-line bg-white px-6 py-5 text-slate-600; }
 
-  .link, .button, .button-primary, .field {
-    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900;
-  }
+  /* A white box of rows. The row's link covers the whole row, and other controls sit above it. */
+  .rows { @apply divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-xs; }
+  .row { @apply relative flex items-center gap-4 px-5 py-4 hover:bg-slate-50; }
+  .row-link { @apply font-semibold text-ink after:absolute after:inset-0; }
+  .row-link:focus-visible { @apply outline-none after:rounded-lg after:outline-2 after:-outline-offset-2 after:outline-brand; }
+
+  .details { @apply grid gap-x-8 gap-y-3 sm:grid-cols-[max-content_1fr]; }
+  .details dt { @apply text-sm font-semibold text-slate-600; }
+}
+
+/* One column line per hour behind the schedule's timeline. */
+@utility hour-lines {
+  background-image: linear-gradient(to right, var(--color-line) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
 }

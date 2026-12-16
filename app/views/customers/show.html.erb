@@ -1,25 +1,35 @@
 <main class="page">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="page-title"><%= @customer.name %></h1>
+  <%= render "shared/back", label: "Customers", path: customers_path %>
+  <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-4">
+      <%= avatar @customer %>
+      <div>
+        <h1 class="page-title"><%= @customer.name %></h1>
+        <p class="mt-1 text-slate-600"><%= @customer.phone %></p>
+      </div>
+    </div>
     <%= link_to "Edit details", edit_customer_path(@customer), class: "button" %>
   </div>
-  <p class="mt-2 text-slate-700">Phone: <%= @customer.phone %></p>
 
-  <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
+  <div class="mt-9 flex flex-wrap items-center justify-between gap-3">
     <h2 class="section-title">Jobs</h2>
-    <%= link_to "Add job", new_customer_job_path(@customer), class: "button-primary" %>
+    <%= link_to new_customer_job_path(@customer), class: "button-primary" do %><%= icon "plus", "size-4" %>Add job<% end %>
   </div>
 
   <% if @jobs.any? %>
-    <ul class="mt-4 space-y-3">
+    <ul class="rows mt-4">
       <% @jobs.each do |job| %>
-        <li class="card">
-          <%= link_to job.title, job, class: "link" %>
-          <span class="block text-slate-700"><%= job.address %> · <%= job_status(job) %></span>
+        <li class="row flex-wrap sm:flex-nowrap">
+          <div class="min-w-0 grow basis-full sm:basis-auto">
+            <%= link_to job.title, job, class: "row-link" %>
+            <p class="mt-0.5 text-sm text-slate-600"><%= job.address %></p>
+          </div>
+          <%= render "jobs/status", job: job %>
+          <%= icon "right", "hidden size-4 text-slate-600 sm:block" %>
         </li>
       <% end %>
     </ul>
   <% else %>
-    <p class="mt-4 text-slate-700">No jobs yet.</p>
+    <p class="empty mt-4">No jobs yet.</p>
   <% end %>
 </main>

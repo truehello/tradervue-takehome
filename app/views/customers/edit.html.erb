@@ -1,4 +1,5 @@
 <main class="page">
-  <h1 class="page-title">Edit customer</h1>
+  <%= render "shared/back", label: @customer.name_in_database, path: @customer %>
+  <h1 class="page-title mt-5">Edit customer</h1>
   <%= render "form", customer: @customer %>
 </main>

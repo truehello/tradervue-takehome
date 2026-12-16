@@ -1,18 +1,20 @@
 <%= form_with model: customer, class: "mt-6 space-y-5" do |form| %>
   <%= render "shared/errors", record: customer %>
 
-  <div>
-    <%= form.label :name, class: "label" %>
-    <%= form.text_field :name, required: true, maxlength: 100, class: "field" %>
+  <div class="card space-y-5">
+    <div>
+      <%= form.label :name, class: "label" %>
+      <%= form.text_field :name, required: true, maxlength: 100, class: "field" %>
+    </div>
+
+    <div>
+      <%= form.label :phone, class: "label" %>
+      <%= form.telephone_field :phone, required: true, maxlength: 30, class: "field" %>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :phone, class: "label" %>
-    <%= form.telephone_field :phone, required: true, maxlength: 30, class: "field" %>
-  </div>
-
-  <div class="flex items-center gap-4">
+  <div class="form-actions">
+    <%= link_to "Cancel", customer.persisted? ? customer : customers_path, class: "button" %>
     <%= form.submit "Save customer", class: "button-primary" %>
-    <%= link_to "Cancel", customer.persisted? ? customer : customers_path, class: "link" %>
   </div>
 <% end %>

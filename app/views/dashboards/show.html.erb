@@ -1,50 +1,59 @@
 <main class="page-wide">
   <h1 class="page-title">Dashboard</h1>
 
-  <section aria-labelledby="today-heading" class="mt-8">
+  <section aria-labelledby="today-heading" class="mt-6">
     <h2 id="today-heading" class="section-title">Today, <%= long_date(Date.current) %></h2>
     <dl class="mt-4 grid gap-4 sm:grid-cols-3">
-      <% { "scheduled" => "Scheduled", "in_progress" => "In progress", "completed" => "Completed" }.each do |status, label| %>
-        <div class="rounded-md border p-4 <%= ApplicationHelper::STATUS_STYLES[status] %>">
-          <dt class="font-medium"><%= label %></dt>
-          <dd id="<%= status.dasherize %>-count" class="text-4xl font-semibold"><%= @counts.fetch(status, 0) %></dd>
+      <% %w[ scheduled in_progress completed ].each do |status| %>
+        <div class="card">
+          <dt class="flex items-center gap-2 text-sm font-semibold text-slate-600">
+            <span class="size-2 rounded-full <%= ApplicationHelper::STATUS_DOTS[status] %>"></span><%= status.humanize %>
+          </dt>
+          <dd id="<%= status.dasherize %>-count" class="mt-2 text-4xl font-bold tracking-tight"><%= @counts.fetch(status, 0) %></dd>
         </div>
       <% end %>
     </dl>
   </section>
 
-  <div class="grid gap-x-10 md:grid-cols-2">
-    <section id="overdue" aria-labelledby="overdue-heading" class="mt-10">
+  <div class="grid gap-x-8 lg:grid-cols-2">
+    <section id="overdue" aria-labelledby="overdue-heading" class="mt-9">
       <h2 id="overdue-heading" class="section-title">Past their scheduled end (<%= @overdue.size %>)</h2>
       <% if @overdue.any? %>
-        <ul class="mt-4 space-y-3">
+        <ul class="rows mt-4">
           <% @overdue.each do |visit| %>
-            <li class="card">
-              <%= link_to visit.job.title, job_history_path(visit.job), class: "link" %>
-              <p class="text-slate-700"><%= visit.technician.name %> · <%= visit.job.customer.name %></p>
-              <p class="text-slate-700"><%= long_date(visit.starts_at) %>, <%= window(visit) %> · <%= visit.status.humanize %></p>
+            <li class="row">
+              <div class="min-w-0 grow">
+                <%= link_to visit.job.title, job_history_path(visit.job), class: "row-link" %>
+                <p class="mt-0.5 text-sm text-slate-600"><%= visit.technician.name %> · <%= visit.job.customer.name %></p>
+                <p class="mt-0.5 mb-2 text-sm text-slate-600"><%= long_date(visit.starts_at) %>, <%= window(visit) %></p>
+                <%= status_pill visit.status.humanize, visit.status %>
+              </div>
+              <%= icon "right", "size-4 text-slate-600" %>
             </li>
           <% end %>
         </ul>
       <% else %>
-        <p class="mt-4 text-slate-700">No visits are running late.</p>
+        <p class="empty mt-4">No visits are running late.</p>
       <% end %>
     </section>
 
-    <section id="awaiting-return" aria-labelledby="awaiting-return-heading" class="mt-10">
+    <section id="awaiting-return" aria-labelledby="awaiting-return-heading" class="mt-9">
       <h2 id="awaiting-return-heading" class="section-title">Waiting for a return visit (<%= @awaiting_return.size %>)</h2>
       <% if @awaiting_return.any? %>
-        <ul class="mt-4 space-y-3">
+        <ul class="rows mt-4">
           <% @awaiting_return.each do |job| %>
-            <li class="card">
-              <%= link_to job.title, job_history_path(job), class: "link" %>
-              <p class="text-slate-700"><%= job.customer.name %></p>
-              <p class="text-slate-700">Last visit <%= long_date(job.last_completed_visit.starts_at) %>: <%= job.last_completed_visit.notes %></p>
+            <li class="row">
+              <div class="min-w-0 grow">
+                <%= link_to job.title, job_history_path(job), class: "row-link" %>
+                <p class="mt-0.5 text-sm text-slate-600"><%= job.customer.name %></p>
+                <p class="mt-0.5 text-sm text-slate-600">Last visit <%= long_date(job.last_completed_visit.starts_at) %>: <%= job.last_completed_visit.notes %></p>
+              </div>
+              <%= icon "right", "size-4 text-slate-600" %>
             </li>
           <% end %>
         </ul>
       <% else %>
-        <p class="mt-4 text-slate-700">No jobs are waiting for a return visit.</p>
+        <p class="empty mt-4">No jobs are waiting for a return visit.</p>
       <% end %>
     </section>
   </div>

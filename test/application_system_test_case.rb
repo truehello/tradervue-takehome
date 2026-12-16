@@ -15,14 +15,28 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   private
     def sign_in(user, password: "password")
       visit "/session/new" unless page.has_current_path?("/session/new", wait: 0)
-      fill_in "Email", with: user.email_address
+      fill_in "Work email", with: user.email_address
       fill_in "Password", with: password
       click_button "Sign in"
     end
 
     def sign_in_as(role)
       visit "/session/new"
-      click_button "Sign in as #{role}"
-      assert_text "(#{role})"
+      click_button role.humanize
+      assert_signed_in_as DemoLogin.find_user(role)
+    end
+
+    def assert_signed_in_as(user)
+      assert_selector "header summary", text: /#{user.name}\s+#{user.role.humanize}/
+    end
+
+    # Signing out is inside the account menu.
+    def sign_out
+      find("header summary").click
+      click_button "Sign out"
+    end
+
+    def open_page(name)
+      within("nav") { click_link name }
     end
 end

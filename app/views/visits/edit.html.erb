@@ -1,6 +1,9 @@
 <main class="page-wide">
-  <h1 class="page-title">Reschedule visit</h1>
-  <p class="mt-2 text-slate-700"><%= @visit.job.title %> · <%= @visit.job.customer.name %> · <%= @visit.job.address %></p>
-  <p class="mt-1 text-slate-700">Booked now: <%= @visit.technician.name %>, <%= long_date(@visit.starts_at) %>, <%= window(@visit) %></p>
+  <div class="mx-auto max-w-2xl">
+    <%= render "shared/back", label: "Back to job", path: @visit.job %>
+    <h1 class="page-title mt-5">Reschedule visit</h1>
+    <p class="mt-2 text-slate-600"><%= @visit.job.title %> · <%= @visit.job.customer.name %> · <%= @visit.job.address %></p>
+    <p class="mt-1 text-slate-600">Booked now: <%= @visit.technician.name %>, <%= long_date(@visit.starts_at) %>, <%= window(@visit) %></p>
+  </div>
   <%= render "form", booking: @booking, url: visit_path(@visit), method: :patch %>
 </main>

@@ -15,7 +15,7 @@ class OfficeBookingTest < ApplicationSystemTestCase
       assert_select "Start time", selected: "11:30 a.m."
       within("#day-board") { assert_text "Leaking kitchen tap" }
 
-      click_link "Schedule"
+      open_page "Schedule"
       within("#queue") do
         assert_text "No hot water"
         assert_no_text "Leaking kitchen tap"
@@ -26,7 +26,7 @@ class OfficeBookingTest < ApplicationSystemTestCase
   test "changing the date shows that day's visits under the form" do
     create_visit job: jobs(:heater), on: Date.tomorrow + 1
     open_booking_form "Leaking kitchen tap"
-    within("#day-board") { assert_text "No visits", minimum: 2 }
+    within("#day-board") { assert_text "0 visits", minimum: 2 }
 
     fill_in "Date", with: Date.tomorrow + 1
 
@@ -70,13 +70,13 @@ class OfficeBookingTest < ApplicationSystemTestCase
     assert_text "Closed without finishing"
     assert_text "Customer hired someone else"
     assert_no_link "Book visit"
-    click_link "Schedule"
+    open_page "Schedule"
     within("#queue") { assert_no_text "Leaking kitchen tap" }
   end
 
   test "adds a customer and a job with the keyboard" do
     sign_in_as "office"
-    click_link "Customers"
+    open_page "Customers"
     find_link("Add customer").send_keys :enter
     assert_selector "h1", exact_text: "Add customer"
     find_field("Name").send_keys "Cleo Test", :tab, "250-555-0199", :enter
@@ -84,6 +84,8 @@ class OfficeBookingTest < ApplicationSystemTestCase
     assert_selector "h1", exact_text: "Cleo Test"
     find_link("Add job").send_keys :enter
     find_field("What needs doing").send_keys "Blocked drain", :tab, "5 Test Road", :tab, "Slow sink", :tab
+    assert_equal "Cancel", page.active_element.text
+    page.active_element.send_keys :tab
     assert_equal "Save job", page.active_element.value
     assert_not_equal "none", page.active_element.style("outline-style")["outline-style"]
     page.active_element.send_keys :enter
@@ -95,7 +97,7 @@ class OfficeBookingTest < ApplicationSystemTestCase
   private
     def open_booking_form(title)
       sign_in_as "office"
-      click_link "Schedule"
+      open_page "Schedule"
       click_link "Book visit for #{title}"
       assert_selector "h1", exact_text: "Book a visit"
     end

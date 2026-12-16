@@ -139,7 +139,7 @@ class BookingTest < ActionDispatch::IntegrationTest
     [ "nope", "2026-99-99", [ "x" ] ].each do |date|
       get "/schedule", params: { date: date }
       assert_response :ok
-      assert_select "h1", /#{Date.current.strftime("%A, %B %-d")}/
+      assert_select "#schedule-date", /#{Date.current.strftime("%A, %B %-d")}/
     end
   end
 
@@ -162,6 +162,17 @@ class BookingTest < ActionDispatch::IntegrationTest
 
     assert_response :conflict
     assert_equal 0, Visit.count
+  end
+
+  test "the schedule counts the day's visits by status, without canceled ones" do
+    create_visit on: Date.current, from: "8:00", to: "9:00"
+    create_visit(on: Date.current, from: "10:00", to: "11:00").start
+    create_visit(on: Date.current, from: "12:00", to: "13:00").cancel
+
+    get "/schedule"
+
+    assert_select "#day-total", "2 visits"
+    assert_select "#day-counts", /Scheduled\s+1\s+In progress\s+1\s+Completed\s+0/
   end
 
   private

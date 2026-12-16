@@ -1,20 +1,21 @@
 <main class="page">
-  <h1 class="page-title">Close job</h1>
-  <p class="mt-2 text-slate-700"><%= @job.title %> · <%= @job.customer.name %></p>
+  <%= render "shared/back", label: "Back to job", path: @job %>
+  <h1 class="page-title mt-5">Close job</h1>
+  <p class="mt-2 text-slate-600"><%= @job.title %> · <%= @job.customer.name %></p>
   <p class="mt-4 text-slate-700">Use this when the repair won't be finished. The job leaves the unassigned work list and can't be booked again. Its visits and notes are kept.</p>
 
   <%= form_with scope: :closure, url: job_closure_path(@job), class: "mt-6 space-y-5" do |form| %>
     <%= render "shared/errors", record: @job %>
 
-    <div>
+    <div class="card">
       <%= form.label :reason, "Reason", class: "label" %>
-      <p id="reason-hint" class="text-sm text-slate-600">For example, the customer hired someone else. The owner sees this, so leave out phone numbers and addresses.</p>
+      <p id="reason-hint" class="hint mt-1">For example, the customer hired someone else. The owner sees this, so leave out phone numbers and addresses.</p>
       <%= form.text_area :reason, value: @reason, rows: 3, required: true, maxlength: 500, aria: { describedby: "reason-hint" }, class: "field" %>
     </div>
 
-    <div class="flex items-center gap-4">
+    <div class="form-actions">
+      <%= link_to "Go back", @job, class: "button" %>
       <%= form.submit "Close job", class: "button-primary" %>
-      <%= link_to "Go back", @job, class: "link" %>
     </div>
   <% end %>
 </main>

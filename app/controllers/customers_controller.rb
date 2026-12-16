@@ -3,7 +3,7 @@ class CustomersController < ApplicationController
 
   def index
     @query = params[:query].to_s.strip
-    @customers = Customer.order(:name, :id)
+    @customers = Customer.order(:name, :id).includes(:jobs)
     @customers = @customers.matching(@query) if @query.present?
   end
 

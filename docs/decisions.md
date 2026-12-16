@@ -59,9 +59,24 @@ Claude Code chose these while working unattended. Change any that don't fit.
 - **Cookies** are signed, hidden from JavaScript, `SameSite=Lax`, and HTTPS-only in production. Pages are marked `no-store` so Back can't show one after sign-out.
 - **Forged requests** are refused by Rails' authenticity token on every form that changes something.
 - **Ten sign-in attempts per IP address in three minutes.** Successful sign-ins count too. People in one office may share an address, so they share the limit. An attacker using many addresses isn't stopped by this.
-- **Test logins.** The sign-in page has one button each for a fictional office worker, technician, and owner, so a demo can switch roles without typing. They need no password, so they're on in development and tests only. Production needs `DEMO_LOGINS=true`, and anyone who can open the site could then sign in as any of the three.
+- **Test logins.** The sign-in page has one button each, under "Explore the demo," for a fictional office worker, technician, and owner, so a demo can switch roles without typing. They need no password, so they're on in development and tests only. Production needs `DEMO_LOGINS=true`, and anyone who can open the site could then sign in as any of the three.
 
 - **Straight to work after signing in.** The office lands on the schedule, a technician on their visits, and the owner on the dashboard. There is no separate homepage, so `/` sends each person to that same screen. Someone who opened a particular page first still goes to that page. The user asked to hide the health check button for now. `/up` still answers, because Render uses it to check the app.
+
+## Look and feel
+
+The user supplied four screenshots of a design called Fieldwork (sign-in, schedule, booking, and customers) and asked for the app to match. The app now uses that name, logo, and style on every screen, including the technician and owner pages the screenshots didn’t cover. Shared colours and controls are in [`application.css`](../app/assets/tailwind/application.css). Icons and status colours are in [`application_helper.rb`](../app/helpers/application_helper.rb).
+
+Customer lists show the address of the person’s latest job, because addresses belong to jobs. Searching finds any of their job addresses.
+
+The screenshots also show these features, which aren’t built because they change how the app works:
+
+- One "Book job" page that picks the customer, describes the job, and books the visit together, with a "Schedule later" choice. Today the office adds a job to a customer, then books a visit.
+- A start and end time when booking. Today it’s a start time and a length.
+- An "En route" status for visits.
+- A list view of the schedule beside the timeline.
+
+The timeline starts at 7 a.m. and ends at 7 p.m. to match booking hours, where the screenshot shows 8 a.m. to 6 p.m.
 
 ## Where permissions live
 

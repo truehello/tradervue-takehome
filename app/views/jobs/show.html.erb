@@ -1,31 +1,32 @@
 <main class="page">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+  <%= render "shared/back", label: "Schedule", path: schedule_path %>
+  <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
     <h1 class="page-title"><%= @job.title %></h1>
     <%= link_to "Edit job", edit_job_path(@job), class: "button" %>
   </div>
-  <p class="mt-2 font-medium text-slate-900"><%= job_status(@job) %></p>
+  <div class="mt-3"><%= render "status", job: @job %></div>
   <%= render "closed_reason", job: @job %>
 
-  <dl class="card mt-6 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
-    <dt class="font-medium text-slate-900">Customer</dt>
+  <dl class="card details mt-6">
+    <dt>Customer</dt>
     <dd><%= link_to @job.customer.name, @job.customer, class: "link" %></dd>
-    <dt class="font-medium text-slate-900">Phone</dt>
+    <dt>Phone</dt>
     <dd><%= @job.customer.phone %></dd>
-    <dt class="font-medium text-slate-900">Address</dt>
+    <dt>Address</dt>
     <dd><%= @job.address %></dd>
-    <dt class="font-medium text-slate-900">Instructions</dt>
+    <dt>Instructions</dt>
     <dd class="whitespace-pre-line"><%= @job.description.presence || "None" %></dd>
   </dl>
 
   <% if @job.open? %>
-    <% if @visits.any?(&:active?) %>
-      <%= link_to "Book another visit", new_job_visit_path(@job), class: "button mt-6" %>
-    <% else %>
-      <div class="mt-6 flex flex-wrap gap-3">
+    <div class="mt-5 flex flex-wrap gap-3">
+      <% if @visits.any?(&:active?) %>
+        <%= link_to "Book another visit", new_job_visit_path(@job), class: "button" %>
+      <% else %>
         <%= link_to @job.needs_return_visit? ? "Book return visit" : "Book visit", new_job_visit_path(@job), class: "button-primary" %>
         <%= link_to "Close job", new_job_closure_path(@job), class: "button" %>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
   <% end %>
 
   <%= render "visits/history", visits: @visits %>

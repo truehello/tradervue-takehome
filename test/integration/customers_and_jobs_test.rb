@@ -70,6 +70,18 @@ class CustomersAndJobsTest < ActionDispatch::IntegrationTest
     assert_select "main li", 0
   end
 
+  test "the customer list shows each person's latest service address, and finds people by address" do
+    customers(:ana).jobs.create!(title: "Drain", address: "9 Newest Road", created_at: 1.day.from_now)
+
+    get "/customers"
+    assert_select "main li", /Ana Demo.*9 Newest Road/m
+
+    # An older job's address still finds the customer.
+    get "/customers", params: { query: "12 example" }
+    assert_select "main li", 1
+    assert_select "main li", /Ana Demo/
+  end
+
   test "customer details stay out of request logs" do
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
     private_details = { "customer" => { "name" => "Ana", "phone" => "250" },

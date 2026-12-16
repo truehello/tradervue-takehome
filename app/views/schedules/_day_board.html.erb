@@ -1,37 +1,63 @@
 <%= turbo_frame_tag "day-board", target: "_top" do %>
-  <p class="sr-only">Visits for <%= long_date(@date) %></p>
+  <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-xs">
+    <p class="sr-only">Visits for <%= long_date(@date) %></p>
 
-  <div aria-hidden="true" class="hidden pl-28 text-sm text-slate-600 lg:grid lg:grid-cols-12">
-    <% (Visit::OPENS_AT...Visit::CLOSES_AT).each do |hour| %>
-      <span><%= Time.zone.local(2000, 1, 1, hour).strftime("%-l %P") %></span>
-    <% end %>
-  </div>
-
-  <div class="divide-y divide-slate-200 border-y border-slate-200">
-    <% @technicians.each do |technician| %>
-      <% visits = @visits.fetch(technician.id, []) %>
-      <section aria-labelledby="technician-<%= technician.id %>" class="py-3 lg:flex lg:items-start">
-        <h2 id="technician-<%= technician.id %>" class="w-28 shrink-0 py-1 font-semibold text-slate-950"><%= technician.name %></h2>
-
-        <% if visits.any? %>
-          <%# On wide screens there are 24 columns, one for each half hour from 7 a.m. to 7 p.m. %>
-          <ol class="grid grow gap-2 lg:grid-cols-[repeat(24,minmax(0,1fr))] lg:gap-x-0">
-            <% visits.each do |visit| %>
-              <% start_column = (visit.starts_at.hour - Visit::OPENS_AT) * 2 + visit.starts_at.min / 30 + 1 %>
-              <li style="--start: <%= start_column %>; --span: <%= (visit.ends_at - visit.starts_at).to_i / 1800 %>"
-                  class="min-w-0 lg:row-start-1 lg:pr-1 lg:[grid-column:var(--start)/span_var(--span)]">
-                <%= link_to visit.job, class: "block h-full rounded-md border p-2 text-sm wrap-break-word hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 #{ApplicationHelper::STATUS_STYLES[visit.status]}" do %>
-                  <span class="block"><%= window(visit) %></span>
-                  <span class="block font-medium"><%= visit.job.title %></span>
-                  <span class="block"><%= visit_status(visit) %></span>
-                <% end %>
-              </li>
-            <% end %>
-          </ol>
-        <% else %>
-          <p class="py-1 text-slate-600">No visits</p>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-5 py-4 text-sm">
+      <p id="day-total" class="text-base font-semibold sm:border-r sm:border-line sm:pr-6"><%= pluralize(@counts.values.sum, "visit") %></p>
+      <dl id="day-counts" class="flex flex-wrap gap-x-6 gap-y-2">
+        <% %w[ scheduled in_progress completed ].each do |status| %>
+          <div class="flex items-center gap-2">
+            <span class="size-2 rounded-full <%= ApplicationHelper::STATUS_DOTS[status] %>"></span>
+            <dt class="text-slate-600"><%= status.humanize %></dt>
+            <dd class="font-semibold"><%= @counts.fetch(status, 0) %></dd>
+          </div>
         <% end %>
-      </section>
-    <% end %>
+      </dl>
+    </div>
+
+    <div aria-hidden="true" class="hidden border-b border-line bg-canvas text-xs font-semibold text-slate-600 lg:flex">
+      <p class="flex w-52 shrink-0 items-center gap-2.5 px-5 py-2.5">
+        Technicians <span class="rounded-full bg-slate-200/70 px-2 py-0.5 font-bold text-slate-700"><%= @technicians.size %></span>
+      </p>
+      <div class="grid grow grid-cols-12 items-center">
+        <% (Visit::OPENS_AT...Visit::CLOSES_AT).each do |hour| %>
+          <span class="pl-2"><%= Time.zone.local(2000, 1, 1, hour).strftime("%-l %p") %></span>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="divide-y divide-line">
+      <% @technicians.each do |technician| %>
+        <% visits = @visits.fetch(technician.id, []) %>
+        <section aria-labelledby="technician-<%= technician.id %>" class="lg:flex">
+          <div class="flex shrink-0 items-center gap-3 px-5 py-3 lg:min-h-18 lg:w-52">
+            <%= avatar technician %>
+            <div>
+              <h2 id="technician-<%= technician.id %>" class="text-sm font-semibold"><%= technician.name %></h2>
+              <p class="text-xs text-slate-600"><%= pluralize(visits.size, "visit") %></p>
+            </div>
+          </div>
+
+          <%# On wide screens there are 24 columns, one for each half hour from 7 a.m. to 7 p.m. %>
+          <div class="min-w-0 grow lg:hour-lines">
+            <% if visits.any? %>
+              <ol class="grid h-full gap-2 px-5 pb-4 lg:grid-cols-[repeat(24,minmax(0,1fr))] lg:gap-x-0 lg:px-0 lg:py-1.5">
+                <% visits.each do |visit| %>
+                  <% start_column = (visit.starts_at.hour - Visit::OPENS_AT) * 2 + visit.starts_at.min / 30 + 1 %>
+                  <li style="--start: <%= start_column %>; --span: <%= (visit.ends_at - visit.starts_at).to_i / 1800 %>"
+                      class="min-w-0 lg:row-start-1 lg:px-1 lg:[grid-column:var(--start)/span_var(--span)]">
+                    <%= link_to visit.job, class: "block h-full rounded-lg border px-2.5 py-2 text-xs leading-5 wrap-break-word hover:shadow-md #{ApplicationHelper::STATUS_STYLES[visit.status]}" do %>
+                      <span class="block"><%= window(visit) %></span>
+                      <span class="block text-sm font-semibold"><%= visit.job.title %></span>
+                      <span class="block font-semibold"><%= visit_status(visit) %></span>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ol>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    </div>
   </div>
 <% end %>

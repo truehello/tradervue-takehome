@@ -11,7 +11,7 @@ class SignInTest < ApplicationSystemTestCase
     assert_not_equal "none", page.active_element.style("outline-style")["outline-style"]
     page.active_element.send_keys "password", :enter
 
-    assert_text "Signed in as sam@example.com"
+    assert_signed_in_as users(:sam)
     assert_current_path "/my-visits"
   end
 
@@ -20,7 +20,7 @@ class SignInTest < ApplicationSystemTestCase
     sign_in users(:sam), password: "wrong"
 
     assert_selector "[role=alert]", exact_text: "Email or password is incorrect."
-    assert_field "Email", with: "sam@example.com"
+    assert_field "Work email", with: "sam@example.com"
     assert_field "Password", with: ""
   end
 
@@ -36,11 +36,11 @@ class SignInTest < ApplicationSystemTestCase
 
   test "after sign-out, neither Back nor a copied cookie opens the app" do
     sign_in users(:sam)
-    assert_text "Signed in as sam@example.com"
+    assert_signed_in_as users(:sam)
     copied_cookie = page.driver.browser.manage.cookie_named("session_id")
     assert copied_cookie[:http_only]
 
-    click_button "Sign out"
+    sign_out
     assert_current_path "/session/new"
     assert_selector "h1", exact_text: "Sign in"
 
@@ -50,12 +50,12 @@ class SignInTest < ApplicationSystemTestCase
     assert_no_selector "html#signed-out-page"
     assert_current_path "/session/new"
     assert_selector "h1", exact_text: "Sign in"
-    assert_no_text "Signed in as"
+    assert_no_selector "header"
 
     page.driver.browser.manage.add_cookie(name: "session_id", value: copied_cookie[:value], path: "/")
     visit "/"
     assert_current_path "/session/new"
-    assert_no_text "Signed in as"
+    assert_no_selector "header"
   end
 
   private
