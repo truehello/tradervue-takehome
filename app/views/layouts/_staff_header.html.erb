@@ -1,0 +1,8 @@
+<header class="border-b border-slate-200">
+  <div class="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-6 py-3 text-slate-700">
+    <p>Signed in as <%= Current.user.email_address %></p>
+    <%# A full page load on sign-out drops the page copies Turbo keeps for the Back button. %>
+    <%= button_to "Sign out", session_path, method: :delete, form: { data: { turbo: false } },
+      class: "cursor-pointer rounded-md border border-slate-400 px-3 py-1.5 font-medium text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" %>
+  </div>
+</header>

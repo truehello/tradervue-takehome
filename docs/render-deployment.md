@@ -73,6 +73,12 @@ Then checked the Render dashboard:
 - The deployed commit is `771f7b2`. Its build command ended with `bin/rails db:migrate` and the build succeeded, so Rails connected to the database. There are no application migrations yet.
 - The database role and `btree_gist` query above hasn't been run because the free web service has no shell and external database access is blocked. The first scheduling migration will test both.
 
+## Before deploying sign-in
+
+Sign-in makes the whole site private except `/up`, and the live database has no accounts. The current build runs migrations but not seeds, and the free plan has no shell. Before the next deploy, set a private `DEMO_PASSWORD` in Render and add `bin/rails db:seed` after `db:migrate` in the build command. The seed stops if the variable is missing. Running it again doesn't change existing passwords. Mirror both settings in `render.yaml`. Neither has been done yet.
+
+After deploying, check that the sign-in limit sees each visitor's own IP address behind Render's proxy. If it sees the proxy's address instead, everyone would share one limit.
+
 ## Deploy and roll back
 
 1. Commit and push the reviewed files, then choose **Manual Deploy** on the web service in Render. Make any settings change in the dashboard and in `render.yaml`. Don't create a Blueprint from this file while the current services exist without first checking whether Render would create duplicates.

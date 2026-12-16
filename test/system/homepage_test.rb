@@ -1,6 +1,11 @@
 require "application_system_test_case"
 
 class HomepageTest < ApplicationSystemTestCase
+  setup do
+    sign_in users(:sam)
+    assert_text "Signed in as sam@example.com"
+  end
+
   test "shows the service job tracker homepage" do
     visit "/"
 

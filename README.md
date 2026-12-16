@@ -1,6 +1,6 @@
 # Service Job Tracker
 
-A Rails starter for the Victoria service company. This first slice serves a homepage and a liveness endpoint. [Project decisions](docs/decisions.md) · [AI conversation index](docs/ai-sessions/index.md)
+A Rails app for the Victoria service company. So far it has staff sign-in, a homepage, and a liveness endpoint. [Project decisions](docs/decisions.md) · [AI conversation index](docs/ai-sessions/index.md)
 
 ## Run from a fresh clone
 
@@ -11,7 +11,7 @@ bin/setup --skip-server
 bin/rails server
 ```
 
-`bin/setup` installs locked gems, prepares the database, and builds the Tailwind stylesheet. Open <http://127.0.0.1:3000/> for the homepage. Check liveness with `curl -i http://127.0.0.1:3000/up`. Rails serves HTTP 200 with a static HTML page whose `<body>` is empty. The endpoint checks whether Rails is running and carries no customer or job details.
+`bin/setup` installs locked gems, prepares the database, and builds the Tailwind stylesheet. Open <http://127.0.0.1:3000/> and sign in as `sam@example.com` with the local demo password in `db/seeds.rb`. If your database existed before sign-in was added, run `bin/rails db:seed` to create the accounts. Check liveness with `curl -i http://127.0.0.1:3000/up`. Rails serves HTTP 200 with a static HTML page whose `<body>` is empty. The endpoint checks whether Rails is running and carries no customer or job details.
 
 ## Tests and CI
 
@@ -22,7 +22,7 @@ bin/rails test:system
 bin/ci
 ```
 
-Minitest's request test calls `GET /up`. The homepage system test uses Capybara and Selenium to load `/` in headless Chrome. Install Chrome for that test and let Selenium find a matching ChromeDriver, or put a matching driver on your PATH. Capybara is pinned to an [upstream commit](https://github.com/teamcapybara/capybara/pull/2868) that fixes session cleanup with Chrome 158 and later. GitHub Actions runs `bin/ci` against a disposable PostgreSQL 18 service, matching the local database engine and major version.
+Minitest's request tests cover `GET /up` and sign-in, including expiry, forged requests, and repeated attempts. The system tests use Capybara and Selenium to sign in and out in headless Chrome. Install Chrome for those tests and let Selenium find a matching ChromeDriver, or put a matching driver on your PATH. Capybara is pinned to an [upstream commit](https://github.com/teamcapybara/capybara/pull/2868) that fixes session cleanup with Chrome 158 and later. GitHub Actions runs `bin/ci` against a disposable PostgreSQL 18 service, matching the local database engine and major version.
 
 `bin/ci` prepares the test database, checks that Zeitwerk can eager-load the Rails application, and runs the unit/request suite and browser suite. It also runs RuboCop with the Rails Omakase style rules, Brakeman for Rails security warnings, and Bundler Audit against the current Ruby advisory database for vulnerable locked gems.
 

@@ -32,6 +32,17 @@ The app is live at <https://service-job-tracker.onrender.com/> on Render’s fre
 | Technician | Sign in to see jobs through their own assigned visits. View the information needed to do the work and update the status and notes on their own visits. |
 | Owner | Access the company-wide read-only dashboard and its job history views. See today’s scheduled, in-progress, and completed visit counts, overdue visits, and jobs awaiting another booking. |
 
+## Staff sign-in
+
+- **One account per person.** Staff don't share logins, and there is no public sign-up. Accounts come from `db/seeds.rb`.
+- **No password recovery, because the app sends no email.** We chose not to implement email in this project, and a reset link depends on it. That is the only reason it's left out. Until email exists, someone with access to the server has to reset a forgotten password. Revisit it if we add customer email updates.
+- **Passwords are stored as bcrypt hashes.** A wrong password and an unknown email get the same message.
+- **Sessions last 12 hours from sign-in,** matching the 7 a.m. to 7 p.m. booking day. The server checks the age on every request. Activity doesn't extend it, so someone can be signed out mid-task. Signing out deletes that browser's session, so a copied cookie stops working.
+- **Cookies** are signed, hidden from JavaScript, `SameSite=Lax`, and HTTPS-only in production. Pages are marked `no-store` so Back can't show one after sign-out.
+- **Forged requests** are refused by Rails' authenticity token on every form that changes something.
+- **Ten sign-in attempts per IP address in three minutes.** Successful sign-ins count too. People in one office may share an address, so they share the limit. An attacker using many addresses isn't stopped by this.
+- **Sign-in proves who someone is.** Office, technician, and owner permissions are the next step and aren't enforced yet.
+
 ## When a visit is canceled
 
 The office cancels a scheduled visit. Keep the original appointment and its canceled status in the job history, free the technician’s reserved window, and remove the visit from the active schedule. Keeping the record shows what was originally booked. When work remains and there’s no other visit scheduled or in progress, the job returns to the office queue. If another visit is already arranged, keep it on the schedule. The office calls the customer to confirm the change when needed.

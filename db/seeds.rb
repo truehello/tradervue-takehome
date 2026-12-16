@@ -1,9 +1,13 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
+# Fictional staff, one account each. Safe to run again: existing accounts and passwords are left alone.
+# The app has no sign-up page, so this is how accounts are created.
 #
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# This file is public, so production has no default password and stops if DEMO_PASSWORD is missing.
+demo_password = Rails.env.production? ? ENV.fetch("DEMO_PASSWORD") : ENV.fetch("DEMO_PASSWORD", "local-demo-only")
+
+technicians = %w[ sam priya diego mei owen fatima lucas hana ]
+office = %w[ nora theo ]
+owner = %w[ grace ]
+
+(technicians + office + owner).each do |name|
+  User.find_or_create_by!(email_address: "#{name}@example.com") { |user| user.password = demo_password }
+end
