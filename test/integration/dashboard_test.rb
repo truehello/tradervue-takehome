@@ -7,7 +7,7 @@ class DashboardTest < ActionDispatch::IntegrationTest
     post "/session", params: { email_address: "grace@example.com", password: "password" }
   end
 
-  test "counts today's visits by status, in Victoria's day" do
+  test "counts today's booked visits, and how many are in progress or completed, in Victoria's day" do
     create_visit on: Date.current, from: "14:00", to: "16:00"
     create_visit(on: Date.current, from: "10:00", to: "13:00").start
     done = create_visit(on: Date.current, from: "7:00", to: "9:00")
@@ -21,10 +21,40 @@ class DashboardTest < ActionDispatch::IntegrationTest
 
     get "/dashboard"
 
-    assert_select "#scheduled-count", "2"
+    # Two not started, one in progress, and one completed. The canceled visit is left out.
+    assert_select "#scheduled-count", "4"
     assert_select "#in-progress-count", "1"
     assert_select "#completed-count", "1"
     assert_select "section[aria-labelledby='today-heading'] dt .rounded-full svg[aria-hidden=true]", 3
+  end
+
+  test "shows yesterday's booked and completed visits beside today's, whichever day is displayed" do
+    create_visit on: Date.current, from: "14:00", to: "16:00"
+    done = create_visit on: Date.yesterday, from: "7:00", to: "9:00"
+    done.start
+    done.finish outcome: "finished", notes: ""
+    create_visit on: Date.yesterday, from: "10:00", to: "12:00"
+    # 6 p.m. in Victoria is already the next day in UTC.
+    create_visit on: Date.yesterday, from: "18:00", to: "19:00"
+    create_visit(on: Date.yesterday, from: "13:00", to: "15:00").cancel
+    create_visit on: Date.yesterday - 1
+
+    [ nil, Date.yesterday, Date.tomorrow ].each do |date|
+      get "/dashboard", params: { date: date }.compact
+
+      assert_select "#scheduled-count", "1"
+      assert_select "#scheduled-yesterday", "Yesterday 3"
+      assert_select "#completed-count", "0"
+      assert_select "#completed-yesterday", "Yesterday 1"
+      assert_select "#in-progress-yesterday", 0
+    end
+  end
+
+  test "shows zeros when nothing was booked yesterday" do
+    get "/dashboard"
+
+    assert_select "#scheduled-yesterday", "Yesterday 0"
+    assert_select "#completed-yesterday", "Yesterday 0"
   end
 
   test "shows today's read-only team timeline directly below the stats" do

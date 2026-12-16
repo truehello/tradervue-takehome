@@ -7,7 +7,12 @@
       <% %w[ scheduled in_progress completed ].each do |status| %>
         <div class="card">
           <dt><%= status_pill status.humanize, status %></dt>
-          <dd id="<%= status.dasherize %>-count" class="mt-2 text-4xl font-bold tracking-tight"><%= @counts.fetch(status, 0) %></dd>
+          <dd class="mt-2 flex flex-wrap items-baseline gap-x-2.5">
+            <span id="<%= status.dasherize %>-count" class="text-4xl font-bold tracking-tight"><%= @today_totals.fetch(status, 0) %></span>
+            <% unless status == "in_progress" %>
+              <span id="<%= status.dasherize %>-yesterday" class="text-sm text-slate-600">Yesterday <%= @yesterday_totals.fetch(status, 0) %></span>
+            <% end %>
+          </dd>
         </div>
       <% end %>
     </dl>

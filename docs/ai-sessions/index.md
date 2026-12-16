@@ -20,6 +20,7 @@
 | 2026-12-16 | 10 | Claude Code | [Adversarial review before submission](2026-12-16-10-claude-code.md) |
 | 2026-12-16 | 11 | Claude Code | [Check the brief and shorten the README](2026-12-16-11-claude-code.md) |
 | 2026-12-16 | 12 | Claude Code | [Stop technician notes from being lost](2026-12-16-12-claude-code.md) |
+| 2026-12-16 | 13 | Claude Code | [Show yesterday's totals on the owner dashboard](2026-12-16-13-claude-code.md) |
 
 ## Adding sessions
 
@@ -192,3 +193,9 @@
 - Notes fix. The user asked to address the lost technician notes found in session 10. The new tests failed first, and confirmed both the empty request and the older tab. Finishing a visit had the same two problems, so the fix covers both buttons.
 - Scope decision. The user isn't concerned about the app not opening on older phones, so that stays as it is.
 - Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary.
+
+### 2026-12-16 · 13 · Claude Code
+
+- Dashboard comparison. The user wanted a better overview for the owner without trend charts, because there isn't enough data for them. Yesterday's totals now sit beside today's on the Scheduled and Completed cards.
+- Change of meaning. The Scheduled card counted only visits that hadn't started, so yesterday's figure would usually be close to 0. The user chose to count every visit booked that day, for both days.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. The user answered the question about the Scheduled card by choosing an option, and its small card previews are left out. It stops before the assistant's final summary.
