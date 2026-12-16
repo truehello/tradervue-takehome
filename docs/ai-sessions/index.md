@@ -17,6 +17,9 @@
 | 2026-12-16 | 07 | Codex | [Limit bookings to one year ahead](2026-12-16-07-codex.md) |
 | 2026-12-16 | 08 | Codex | [Deactivate employees and show former staff](2026-12-16-08-codex.md) |
 | 2026-12-16 | 09 | Claude Code | [Push and deploy employee deactivation](2026-12-16-09-claude-code.md) |
+| 2026-12-16 | 10 | Claude Code | [Adversarial review before submission](2026-12-16-10-claude-code.md) |
+| 2026-12-16 | 11 | Claude Code | [Check the brief and shorten the README](2026-12-16-11-claude-code.md) |
+| 2026-12-16 | 12 | Claude Code | [Stop technician notes from being lost](2026-12-16-12-claude-code.md) |
 
 ## Adding sessions
 
@@ -63,7 +66,7 @@
 - Sticking point. The Render dashboard needed the user to sign in, so the first checks used only the public site. The user then signed in.
 - Finding. The live setup uses free plans and no Blueprint, unlike the written plan. Session 04 doesn't record when or why that changed.
 - Hosting decision. The user chose to stay on the free plans. The Blueprint and deployment plan now match them.
-- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary. The Render resource link is marked `[redacted]`.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. The Render resource link is marked `[redacted]`.
 
 ### 2026-12-15 · 06 · Claude Code
 
@@ -82,9 +85,12 @@
 - Sticking point. For a few minutes the browser tests around the sign-in form failed on and off, with typed text or focus lost. The previous commit failed the same way, and it then passed 47 times in a row, including with the machine busy. The cause is unknown.
 - Customer details. The user asked for separate name and address fields and more realistic demo customers. They considered a postal code, then left it out.
 - Schedule list. The user asked for the list view from the screenshots. The "En route" status is still not built.
-- Getting ready to deploy. The user wants the app on Render soon, and first asked for two weeks of past visits and two weeks of lighter future bookings. Nothing was deployed.
+- Getting ready to deploy. The user wants the app on Render soon, and first asked for two weeks of past visits and two weeks of lighter future bookings.
+- Change of mind. Claude Code suggested a setting that would refresh the demo data on every deploy. The user wasn't worried about stale data and wanted it ready for the next day, so it became a `DEMO_DATE` setting.
+- First deployment. The user asked Claude Code to set up Render, push `main`, and start the deploy. The user entered `DEMO_PASSWORD` themselves.
+- Known issue. The live logs showed Cloudflare's addresses instead of each visitor's, so the sign-in limit doesn't count visitors separately. Claude Code suggested leaving it until after the demo.
 - Open question. The user hasn't answered the interview question about why checking for overlaps first in Rails isn't enough.
-- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary of the extra demo data. The four screenshots the user attached aren't included. A few of Claude Code's short progress notes between steps are missing, because the saved chat file doesn't contain them. "Tool loaded." appears as a user message but looks like it came from the tool. A local folder path is marked `[redacted]`.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. The user split the chat in two after the demo data was committed. Both parts are here in time order. The four screenshots the user attached aren't included. A few of Claude Code's short progress notes between steps are missing, because the saved chat file doesn't contain them. "Tool loaded." appears as a user message but looks like it came from the tool. A local folder path, Render dashboard links, and a link to the other chat are marked `[redacted]`.
 
 ### 2026-12-16 · 01 · Codex
 
@@ -118,7 +124,7 @@
 - Booking times. The user asked for the booking time lists to show only possible times, leaving out past times and times after closing. An older browser test chose 9:00 a.m. today, which is now hidden later in the day, so it uses tomorrow.
 - Technician availability. The user then asked to hide times when the chosen technician is off or already booked. Two older conflict tests picked a taken time, which is no longer offered, so the rival booking now lands after the time is chosen.
 - Open questions. The user hasn't answered the interview questions about sorting completed jobs in Ruby or in the database, and about why the server still checks for past times.
-- Scope and gaps. The transcript excludes tool calls, tool output, the attached screenshot, and system-provided context. It stops before the assistant's final summary of the technician availability change.
+- Scope and gaps. The transcript excludes tool calls, tool output, the attached screenshot, and system-provided context.
 
 ### 2026-12-16 · 04 · Claude Code
 
@@ -126,14 +132,14 @@
 - Finding. The hosted app already had demo data, which the existing seed skips. The busy day loads separately so it can be added there.
 - Deployment. The user approved committing, pushing to `main`, and deploying. The hosted schedule then showed 21 visits for December 17.
 - Sticking point. CI had two failures where Claude Code had predicted one. The seed failure depended on the time of day. The browser failure came from Chrome's warning about a breached test password, which covered the page. Claude Code first guessed the click came too early, and its own test ruled that out.
-- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. The summary before the deployment is shortened and marked. It stops before the assistant's final summary of the CI fix.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context.
 
 ### 2026-12-16 · 05 · Claude Code
 
 - Dashboard history. The user asked for completed jobs on the chosen day only, with a second date picker above that table, on a separate branch.
 - Sticking point. Another session was editing the same folder, so this work moved to its own Git worktree.
 - Sticking point. Turbo dropped the `#job-history` anchor when the lower date form was submitted, which sent the owner back to the top. That form now submits without Turbo.
-- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context.
 
 ### 2026-12-16 · 06 · Codex
 
@@ -163,6 +169,26 @@
 - Deployment. The user asked to push three commits and deploy them to Render. The build ran the migration and seeds, and the live Settings page then showed Avery and Ellis as inactive.
 - Sticking point. GitHub's CI run failed three times while downloading the PostgreSQL image, during a Docker outage listed on GitHub's status page. No project code ran there. The full `bin/ci` had passed locally on the same commit, so Claude Code deployed without a passing GitHub run.
 - Sticking point. The first local runs failed on the Mac's system Ruby, then on a throwaway database with the wrong text encoding. The suite passed with the project's Ruby and a UTF-8 database.
+- Sticking point. Once CI could run, a date picker browser test failed, then passed on a rerun. The cause wasn't found, and the user chose not to keep looking.
 - Follow-up. The user asked to bring `render.yaml` up to date. It was missing the seed step and three demo variables that Render already had. The deployment notes were corrected to match.
 - Open questions. The user hasn't answered the interview questions about why the migration was safe while the old version was still running, and about why `DEMO_PASSWORD` uses `sync: false`.
-- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. The summaries after the deployment and the `render.yaml` update are shortened and marked. It stops before the assistant's final message.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context.
+
+### 2026-12-16 · 10 · Claude Code
+
+- Review. The user asked for an adversarial review before submitting. It ran before session 09 and was added to this index later.
+- Findings. The README lacked assumptions, next steps, and AI use. Employees couldn't be deactivated and bookings had no upper limit. Both were fixed in sessions 07 and 08. An empty notes request clearing a technician's notes and the block on older phones were still open. Session 12 covers both.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. Some short progress notes may be missing, because saved chat files don't always contain them.
+
+### 2026-12-16 · 11 · Claude Code
+
+- Final check. The user asked for a check against the brief and the shortest README that still has everything required. The README was missing assumptions, next steps, AI use, and the live link.
+- Sticking point. macOS blocked the brief PDF, even after the user granted folder access. The first check used the summary in session 01. The user then pasted the text, which says the AI transcripts are required.
+- Transcripts. Claude Code compared its earlier logs with the saved chats, added the missing messages and session 10, and restored the shortened summaries. The Codex transcripts weren't compared, because the user chose to leave that for now. Session 04 ends before the Render setup was finished.
+- Scope and gaps. The transcript excludes tool calls, tool output, system-provided context, and the text of the brief. "Tool loaded." appeared as a user message but came from the tool, so it's left out. Local paths are marked `[redacted]`. It stops before the assistant's last short reply.
+
+### 2026-12-16 · 12 · Claude Code
+
+- Notes fix. The user asked to address the lost technician notes found in session 10. The new tests failed first, and confirmed both the empty request and the older tab. Finishing a visit had the same two problems, so the fix covers both buttons.
+- Scope decision. The user isn't concerned about the app not opening on older phones, so that stays as it is.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary.

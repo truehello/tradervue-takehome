@@ -75,6 +75,7 @@ The user asked for a busy past two weeks and lighter bookings over the next two,
 
 - **Overlaps.** [`visits_no_technician_overlap`](../db/migrate/20261216080100_create_visits.rb) is a PostgreSQL exclusion constraint on each technician's time window. Canceled visits are left out of it. If two people save at the same moment, the database accepts one and the other sees "Sam is already booked during that time." A test races two bookings on separate connections ten times.
 - **Old forms.** The booking form remembers which version of the job or visit it was opened with. If a coworker booked or changed it since, the save is refused, so the same job can't be booked twice by accident. The office can still book a second visit on purpose.
+- **Old notes.** The technician's visit page works the same way. If Sam saves notes in one tab and then saves or finishes from an older tab, the save is refused. The page shows the saved notes beside what Sam just typed, and saving again goes through. A request that leaves out the notes field is refused too, so it can't clear them. Sam can still clear the notes on purpose.
 - **Order of steps.** A visit goes from scheduled to in progress to completed. Only a scheduled visit can be rescheduled or canceled.
 
 ### Assumptions made while building
@@ -162,6 +163,7 @@ Claude Code made two smaller choices to review. The reason is free text of up to
 | Closing time | Built with 7 p.m. as the latest scheduled end, so a one-hour visit can start at 6 p.m. A 6:30–7:30 p.m. visit is refused. Revisit if 7 p.m. should be the cutoff for starts instead. |
 | Database and hosting | Use PostgreSQL 18 during development and testing. Its exclusion constraint expresses the overlap rule directly for each technician’s time ranges. We considered SQLite, where unique half-hour slots reserved in a transaction can enforce the same rule. On a Render disk, that setup is limited to a single service instance. Render Postgres remains the hosting preference. [PostgreSQL range constraints](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-CONSTRAINT) · [SQLite uniqueness](https://www.sqlite.org/lang_createtable.html#unique_constraints) · [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [Render disk limits](https://render.com/docs/disks#disk-limitations-and-considerations) |
 | Reopening a closed job | Not built. The office adds a new job instead, so the earlier visits stay on the old one. Revisit if customers often come back. |
+| Older phones | The app only opens in modern browsers, so an out-of-date phone gets a notice instead. The user isn't concerned about this. |
 | Contact details | Revisit technician access to customer phone numbers if field staff need to call directly. |
 | Customer updates | Keep phone confirmation in the first version. Revisit automated email or text status updates after the core workflow is working. |
 

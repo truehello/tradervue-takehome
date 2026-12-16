@@ -89,7 +89,7 @@ Then checked the Render dashboard:
 
 Sign-in makes the whole site private except `/up`. The free plan has no shell, so the build runs the seeds that create the demo accounts. They take their password from the private `DEMO_PASSWORD` set in Render, and the build fails if it's missing. Running the seeds again doesn't change existing passwords.
 
-Still to check: confirm that the sign-in limit sees each visitor's own IP address behind Render's proxy. If it sees the proxy's address instead, everyone would share one limit.
+Known issue: the live logs show Cloudflare's addresses, not each visitor's own. Unrelated visitors can share one sign-in limit, and someone guessing passwords could get more than ten tries. The one-click logins don't use the limit.
 
 ## Deploy and roll back
 
