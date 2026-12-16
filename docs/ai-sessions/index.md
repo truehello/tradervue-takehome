@@ -4,6 +4,9 @@
 | --- | --- | --- | --- |
 | 2026-12-15 | 01 | Codex | [Set up the AI conversation log](2026-12-15-01-codex.md) |
 | 2026-12-15 | 02 | Claude Code | [Confirm the shared rules, tests, and commit ownership](2026-12-15-02-claude-code.md) |
+| 2026-12-15 | 03 | Codex | [Publish the repository to GitHub](2026-12-15-03-codex.md) |
+| 2026-12-15 | 04 | Codex | [Set up the Render deployment](2026-12-15-04-codex.md) |
+| 2026-12-15 | 05 | Claude Code | [Check the Render deployment](2026-12-15-05-claude-code.md) |
 
 ## Adding sessions
 
@@ -31,3 +34,23 @@
 - Tool switch. The user moved from Codex to Claude Code and asked it to confirm the shared rules, planned tests, and who commits before starting work.
 - Open question. Session 01 ends with an interview question about testing simultaneous bookings. No answer is recorded there, so Claude Code repeated it.
 - Scope and gaps. The transcript excludes tool calls and output, the local `/model` command, and system-provided context. No conversational text needed redaction.
+
+### 2026-12-15 · 03 · Codex
+
+- Publication decision. The user asked to push the project to a public repository on their GitHub account.
+- Authentication. The GitHub connector identified the account. The local Git push required a separate GitHub CLI authorization.
+- Handoff. GitHub rejected the entered device code. The user asked for CLI commands to complete the publication.
+- Scope and gaps. The transcript excludes screenshots, tool output, and system-provided context. The one-time device code is marked `[redacted]`.
+
+### 2026-12-15 · 04 · Codex
+
+- Change of direction. The user started by asking for a walkthrough, then asked Codex to prepare the deployment in the Render dashboard.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context.
+
+### 2026-12-15 · 05 · Claude Code
+
+- Tool switch. The user moved from Codex to Claude Code to check the Render setup and finish it.
+- Sticking point. The Render dashboard needed the user to sign in, so the first checks used only the public site. The user then signed in.
+- Finding. The live setup uses free plans and no Blueprint, unlike the written plan. Session 04 doesn't record when or why that changed.
+- Hosting decision. The user chose to stay on the free plans. The Blueprint and deployment plan now match them.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary. The Render resource link is marked `[redacted]`.

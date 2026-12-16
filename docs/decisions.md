@@ -12,7 +12,9 @@ The first runnable slice is a homepage and a Rails liveness endpoint. It uses Ru
 
 CI builds a fresh PostgreSQL test database and runs Rails eager loading, unit and request tests, Chrome system tests, RuboCop, Brakeman, and Bundler Audit. The workflow’s only repository-token permission is `contents: read`. The user will set production environment variables manually when deploying.
 
-The [Render deployment plan](render-deployment.md) proposes a paid Ruby web service and PostgreSQL 18 database, with migrations in the pre-deploy step and automatic web deploys turned off. The Blueprint links the database internally and leaves the signing key for the user to enter. The app passed a local production rehearsal. Hosting is still a user decision.
+The project will be published in a public GitHub repository.
+
+The app is live at <https://service-job-tracker.onrender.com/> on Render’s free web and PostgreSQL 18 plans. The user chose to stay on the free plans while building. The web service spins down when idle, and the database expires January 14, 2027. Revisit upgrading before reviewers use the app. Deploys are manual and migrations run at the end of the build. The services were created separately, and `render.yaml` records their settings without controlling them. See the [Render deployment plan](render-deployment.md).
 
 ## Jobs, visits, and booking
 

@@ -30,7 +30,7 @@ The GitHub Actions job creates a fresh test database in a disposable PostgreSQL 
 
 ## Production configuration
 
-Keep production values out of Git and Actions CI. The [Render deployment plan](docs/render-deployment.md) covers pricing, the Blueprint, and deploy and rollback steps. The Blueprint links the internal `DATABASE_URL` and prompts you to set `SECRET_KEY_BASE` in Render. Git ignores `.env*`, the Rails master key, and Rails credential files. The CI job uses a disposable test database and requires no project secrets.
+Keep production values out of Git and Actions CI. The [Render deployment plan](docs/render-deployment.md) covers pricing, the Blueprint, and deploy and rollback steps. `DATABASE_URL` and `SECRET_KEY_BASE` are set in Render’s dashboard. Git ignores `.env*`, the Rails master key, and Rails credential files. The CI job uses a disposable test database and requires no project secrets.
 
 ## Rails folders
 

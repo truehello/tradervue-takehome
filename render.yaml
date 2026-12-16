@@ -2,11 +2,10 @@ services:
   - type: web
     name: service-job-tracker
     runtime: ruby
-    plan: 0.5c-512mb
+    plan: free
     region: oregon
     autoDeployTrigger: "off"
-    buildCommand: bundle install && SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile
-    preDeployCommand: bin/rails db:migrate
+    buildCommand: bundle install && SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile && bin/rails db:migrate
     startCommand: bin/rails server -b 0.0.0.0
     healthCheckPath: /up
     envVars:
@@ -29,9 +28,7 @@ services:
 
 databases:
   - name: service-job-tracker-db
-    plan: 0.1c-256mb
+    plan: free
     region: oregon
     postgresMajorVersion: "18"
-    diskSizeGB: 1
-    storageAutoscalingEnabled: false
     ipAllowList: []

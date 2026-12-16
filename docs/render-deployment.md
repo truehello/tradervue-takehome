@@ -4,20 +4,27 @@ The [Blueprint](../render.yaml) defines a Ruby web service and a managed Postgre
 
 ## Cost and plan choice
 
-| Resource | Draft selection | Estimated USD per month |
-| --- | --- | ---: |
-| Web service | 0.5 CPU, 512 MB RAM | $7.00 |
-| PostgreSQL 18 | 0.1 CPU, 256 MB RAM | $6.00 |
-| PostgreSQL storage | 1 GB, storage autoscaling off | $0.30 |
-| Total | One web instance and one database | **$13.30** |
+The user chose to stay on Render's free plans while building.
 
-These are list prices checked December 15, 2026, before tax or usage overages. The paid web plan supports a separate pre-deploy migration step. The 1 GB database is sized for a demo. A free trial setup is an option if cost is the priority. Its web instance spins down when idle, its database expires after 30 days, and its web service lacks the paid pre-deploy step. [Render pricing](https://render.com/pricing) · [Blueprint fields](https://render.com/docs/blueprint-spec) · [Free plan limits](https://render.com/docs/free)
+| Resource | Now | Paid option, estimated USD per month |
+| --- | --- | ---: |
+| Web service | Free | $7.00 for 0.5 CPU, 512 MB RAM |
+| PostgreSQL 18 | Free, 1 GB fixed storage | $6.30 for 0.1 CPU, 256 MB RAM, and 1 GB storage |
+| Total | **$0** | **$13.30** |
+
+Paid prices were checked December 15, 2026, before tax or usage overages. The free plans have these limits:
+
+- The web service spins down after 15 minutes without traffic. Render warns that the next request can be delayed by 50 seconds or more.
+- The database expires January 14, 2027. Render then allows 14 days to upgrade it before deleting it and its data. Free databases have no backups.
+- Free web services have no pre-deploy step or shell.
+
+Before reviewers use the app, upgrade the web service to avoid the slow first load. Upgrade the database before January 14 if the app must stay available after that. [Render pricing](https://render.com/pricing) · [Blueprint fields](https://render.com/docs/blueprint-spec) · [Free plan limits](https://render.com/docs/free)
 
 ## Build, migrate, and start
 
 1. Render's **build** installs the locked gems and precompiles assets. `SECRET_KEY_BASE_DUMMY=1` is scoped to the asset command.
-2. The **pre-deploy** command runs `bin/rails db:migrate` against the provisioned database after a successful build and before the new web process starts. Keep migrations compatible with the previous app version during the rollout. Render stops the deploy if this step fails.
-3. **Start** binds Puma to `0.0.0.0` and reads Render's `PORT` environment variable, which defaults to `10000`. Render checks `GET /up` for Rails liveness. That endpoint can respond even if PostgreSQL is unavailable. A process restart starts the existing release with its environment and database. Migrations run in the deploy step. [Deploy steps](https://render.com/docs/deploys#pre-deploy-command) · [Port binding](https://render.com/docs/web-services#port-binding)
+2. The build then runs `bin/rails db:migrate`. If it fails, the build fails and the current version stays live. A migration can finish even if the later deploy fails, so keep each one compatible with the version already running. On a paid web plan, move this command to `preDeployCommand`.
+3. **Start** binds Puma to `0.0.0.0` and reads Render's `PORT` environment variable, which defaults to `10000`. Render checks `GET /up` for Rails liveness. That endpoint can respond even if PostgreSQL is unavailable. A process restart starts the existing release with its environment and database. Migrations run only during a build. [Deploy steps](https://render.com/docs/deploys#pre-deploy-command) · [Port binding](https://render.com/docs/web-services#port-binding)
 
 Runtime writes to the web service's filesystem are ephemeral. Keep durable records in managed PostgreSQL, whose storage is independent of web restarts and redeploys. This Blueprint uses no web disk. [Render filesystem and disks](https://render.com/docs/disks)
 
@@ -52,9 +59,23 @@ Ran the asset build, migration and seed commands, and Puma in production mode wi
 - A non-superuser database owner installed `btree_gist` and added the exclusion constraint. Two concurrent overlapping writes for one technician left the first booking intact and rejected the second. Adjacent windows and overlap for different technicians were accepted.
 - After restarting both Puma and PostgreSQL, Rails read the same row, `1 | Demo tap repair | technician 1`, and verified a message signed before the restart. Render provisioning and its actual database role remain to be checked.
 
+## Live deployment check
+
+Checked <https://service-job-tracker.onrender.com/> from outside Render on December 15, 2026 (Victoria time).
+
+- `/` and `/up` returned HTTP 200 over HTTPS, and plain HTTP redirected to HTTPS. The homepage sent HSTS and a secure, HTTP-only session cookie.
+- The homepage matched the repository, all nine CSS and JavaScript assets loaded, and an unknown path returned HTTP 404.
+
+Then checked the Render dashboard:
+
+- The web service and PostgreSQL 18.7 database were created separately. The workspace has no Blueprint, so changes to `render.yaml` don't affect them and Auto Sync doesn't apply. The file was updated afterward to match their settings.
+- The plans, build and start commands, `/up` health check, Oregon region, seven environment variable names, disabled auto-deploy, and blocked external database access match `render.yaml`. Secret values weren't viewed.
+- The deployed commit is `771f7b2`. Its build command ended with `bin/rails db:migrate` and the build succeeded, so Rails connected to the database. There are no application migrations yet.
+- The database role and `btree_gist` query above hasn't been run because the free web service has no shell and external database access is blocked. The first scheduling migration will test both.
+
 ## Deploy and roll back
 
-1. Commit and push the reviewed files. In Render, choose **New → Blueprint**, select the repository, and review the plan and price before approving it. Set the signing key in the dashboard. Render populates the internal database URL from the Blueprint reference. To keep future resource changes manual, set **Auto Sync** to **No** in the Blueprint settings. [Creating and managing Blueprints](https://render.com/docs/infrastructure-as-code)
-2. Watch the build, migration, and start logs. Check the public homepage and `/up` over HTTPS, then verify the database role and extension availability before implementing the booking constraint.
+1. Commit and push the reviewed files, then choose **Manual Deploy** on the web service in Render. Make any settings change in the dashboard and in `render.yaml`. Don't create a Blueprint from this file while the current services exist without first checking whether Render would create duplicates.
+2. Watch the build, migration, and start logs. Check the public homepage and `/up` over HTTPS.
 3. For a code regression, open the web service's **Events** page, select a prior successful deploy with an available artifact, and choose **Rollback**. Recheck the homepage and health endpoint, and confirm the rollback's environment settings if any credentials changed. The current database schema and records survive a web rollback. [Render rollbacks](https://render.com/docs/rollbacks)
-4. For a schema or data incident, inspect the migration and decide whether to fix forward or recover. Paid Postgres on Hobby has a three-day point-in-time recovery window. A restore creates a separate, billable database. Validate it and account for writes after the restore point before repointing the app. [Render Postgres recovery](https://render.com/docs/postgresql-backups)
+4. For a schema or data incident, inspect the migration and decide whether to fix forward or recover. The free database has no backups, so recovery means rerunning migrations and reseeding the fictional data. Paid Postgres on Hobby has a three-day point-in-time recovery window. A restore creates a separate, billable database. Validate it and account for writes after the restore point before repointing the app. [Render Postgres recovery](https://render.com/docs/postgresql-backups)
