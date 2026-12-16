@@ -60,7 +60,7 @@ class ConcurrentBookingTest < ActiveSupport::TestCase
   private
     def booking(job, technician: users(:sam), start_time: "10:00")
       Booking.new(visit: job.visits.new, version: job.lock_version, technician_id: technician.id,
-        date: Date.tomorrow.iso8601, start_time: start_time, minutes: 120)
+        date: Date.tomorrow.iso8601, start_time: start_time, end_time: (Time.zone.parse(start_time) + 2.hours).strftime("%H:%M"))
     end
 
     def at_the_same_time(bookings, &change)

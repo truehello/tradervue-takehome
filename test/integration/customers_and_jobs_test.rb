@@ -8,13 +8,34 @@ class CustomersAndJobsTest < ActionDispatch::IntegrationTest
     customer = Customer.find_by!(name: "Cleo Test")
     assert_redirected_to "/customers/#{customer.id}"
 
-    post "/customers/#{customer.id}/jobs", params: { job: { title: "Blocked drain", address: "5 Test Road", description: "Slow" } }
+    post "/bookings", params: { schedule_later: "1",
+      job: { customer_id: customer.id, title: "Blocked drain", address: "5 Test Road", description: "Slow" } }
     job = customer.jobs.sole
     assert_redirected_to "/jobs/#{job.id}"
 
     follow_redirect!
     assert_select "h1", "Blocked drain"
     assert_select "main", /Cleo Test.*250-555-0199.*5 Test Road/m
+  end
+
+  test "a customer added while booking a job is chosen when the form comes back" do
+    get "/customers/new", params: { for: "booking" }
+    assert_select "form input[name=for][value=booking]"
+
+    post "/customers", params: { for: "booking", customer: { name: "", phone: "" } }
+    assert_select "form input[name=for][value=booking]"
+    post "/customers", params: { for: "booking", customer: { name: "Cleo Test", phone: "250-555-0199" } }
+
+    customer = Customer.find_by!(name: "Cleo Test")
+    assert_redirected_to "/bookings/new?customer_id=#{customer.id}"
+    follow_redirect!
+    assert_select "select[name='job[customer_id]'] option[selected]", "Cleo Test"
+  end
+
+  test "the return address after adding a customer can't be set to another site" do
+    post "/customers", params: { for: "https://example.com", customer: { name: "Cleo Test", phone: "250-555-0199" } }
+
+    assert_redirected_to "/customers/#{Customer.find_by!(name: "Cleo Test").id}"
   end
 
   test "missing details are explained beside the form" do
@@ -26,10 +47,11 @@ class CustomersAndJobsTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert] li", "Phone can't be blank"
 
     assert_no_difference -> { Job.count } do
-      post "/customers/#{customers(:ana).id}/jobs", params: { job: { title: "", address: "", description: "" } }
+      post "/bookings", params: { schedule_later: "1", job: { customer_id: "", title: "", address: "", description: "" } }
     end
     assert_response :unprocessable_entity
-    assert_select "[role=alert] li", "Title can't be blank"
+    assert_select "[role=alert] li", "Customer must be chosen"
+    assert_select "[role=alert] li", "Service can't be blank"
     assert_select "[role=alert] li", "Address can't be blank"
   end
 

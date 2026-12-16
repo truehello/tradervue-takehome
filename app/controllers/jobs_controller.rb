@@ -1,23 +1,8 @@
 class JobsController < ApplicationController
-  before_action :set_customer, only: %i[ new create ]
-  before_action :set_job, only: %i[ show edit update ]
+  before_action :set_job
 
   def show
     @visits = @job.visits.includes(:technician).order(starts_at: :desc, id: :desc)
-  end
-
-  def new
-    @job = @customer.jobs.new
-  end
-
-  def create
-    @job = @customer.jobs.new(job_params)
-
-    if @job.save
-      redirect_to @job, notice: "Job added."
-    else
-      render :new, status: :unprocessable_entity
-    end
   end
 
   def edit
@@ -36,10 +21,6 @@ class JobsController < ApplicationController
   end
 
   private
-    def set_customer
-      @customer = Customer.find(params[:customer_id])
-    end
-
     def set_job
       @job = Job.find(params[:id])
     end

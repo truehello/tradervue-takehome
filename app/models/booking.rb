@@ -1,30 +1,31 @@
 # The office's booking form, for a new visit or a reschedule.
-# It turns the form's date, start and length into a window, and explains conflicts with other bookings.
+# It turns the form's date, start and end into a window, and explains conflicts with other bookings.
 class Booking
   include ActiveModel::Model
   include ActiveModel::Attributes
 
   START_TIMES = (Visit::OPENS_AT...Visit::CLOSES_AT).flat_map { [ format("%02d:00", it), format("%02d:30", it) ] }[..-2].freeze
-  LENGTHS = (Visit::MINIMUM_LENGTH.in_minutes.to_i..(Visit::CLOSES_AT - Visit::OPENS_AT) * 60).step(30).to_a.freeze
+  # An hour after each start time, so from 8 a.m. to 7 p.m.
+  END_TIMES = START_TIMES.map { format("%02d:%s", it.to_i + 1, it.last(2)) }.freeze
 
   attr_accessor :visit
 
   attribute :technician_id, :integer
   attribute :date, :date
   attribute :start_time, :string
-  attribute :minutes, :integer, default: Visit::DEFAULT_LENGTH.in_minutes.to_i
+  attribute :end_time, :string
   # The version of the job (new visit) or the visit (reschedule) that the form was loaded with.
   attribute :version, :integer
 
   validates :date, presence: true
   validates :technician_id, inclusion: { in: -> { User.technician.ids }, message: "must be chosen" }
   validates :start_time, inclusion: { in: START_TIMES, message: "must be chosen from the list" }
-  validates :minutes, inclusion: { in: LENGTHS, message: "must be chosen from the list" }
+  validates :end_time, inclusion: { in: END_TIMES, message: "must be chosen from the list" }
 
   def self.for(visit, date: nil)
     if visit.persisted?
       new(visit: visit, version: visit.lock_version, technician_id: visit.technician_id, date: visit.starts_at.to_date,
-        start_time: visit.starts_at.strftime("%H:%M"), minutes: (visit.ends_at - visit.starts_at).to_i / 60)
+        start_time: visit.starts_at.strftime("%H:%M"), end_time: visit.ends_at.strftime("%H:%M"))
     else
       new(visit: visit, version: visit.job.lock_version, date: date || next_bookable_date)
     end
@@ -82,8 +83,8 @@ class Booking
     end
 
     def save_visit
-      starts_at = Time.zone.parse("#{date.iso8601} #{start_time}")
-      visit.assign_attributes(technician: technician, starts_at: starts_at, ends_at: starts_at + minutes.minutes)
+      starts_at, ends_at = [ start_time, end_time ].map { Time.zone.parse("#{date.iso8601} #{it}") }
+      visit.assign_attributes(technician: technician, starts_at: starts_at, ends_at: ends_at)
 
       if visit.save(context: :booking)
         # Moves the job to a new version, so a coworker's older form for this job is refused.

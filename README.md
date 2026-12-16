@@ -30,6 +30,7 @@ The fictional jobs are dated from the day they were added. To start again from t
 | Question | File |
 | --- | --- |
 | Who can open what? | `app/policies/access_policy.rb` |
+| How are a new job and its visit saved together? | `app/models/job_booking.rb` |
 | What stops double booking? | `db/migrate/20261216080100_create_visits.rb` and `app/models/booking.rb` |
 | How does a visit move through its steps? | `app/models/visit.rb` |
 | When is a job in the queue, complete, or closed? | `app/models/job.rb` |

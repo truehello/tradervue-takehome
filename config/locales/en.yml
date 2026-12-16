@@ -3,8 +3,14 @@ en:
     attributes:
       job:
         closed_reason: Reason
+        title: Service
+    errors:
+      models:
+        job:
+          attributes:
+            customer:
+              required: must be chosen
   activemodel:
     attributes:
       booking:
-        minutes: Length
         technician_id: Technician

@@ -1,52 +1,18 @@
-<% job = booking.visit.job %>
-<% date = booking.date || Date.current %>
-
 <div data-controller="day-board" data-day-board-url-value="<%= schedule_path %>">
   <%= form_with model: booking, url: url, method: method, class: "mx-auto mt-6 max-w-2xl space-y-5" do |form| %>
     <%= render "shared/errors", record: booking %>
     <%= form.hidden_field :version %>
 
     <div class="card">
-      <h2 class="text-lg font-bold tracking-tight">Schedule</h2>
-      <div class="mt-4 grid gap-5 sm:grid-cols-2">
-        <div>
-          <%= form.label :technician_id, "Technician", class: "label" %>
-          <%= form.collection_select :technician_id, User.technician.order(:name), :id, :name,
-            { prompt: "Choose a technician" }, required: true, class: "field" %>
-        </div>
-
-        <div>
-          <%= form.label :date, class: "label" %>
-          <%= form.date_field :date, min: Date.current, required: true, class: "field",
-            data: { day_board_target: "date", action: "change->day-board#load" } %>
-        </div>
-
-        <div>
-          <%= form.label :start_time, "Start time", class: "label" %>
-          <%= form.select :start_time, Booking::START_TIMES.map { [ clock(Time.zone.parse("2000-01-01 #{it}")), it ] },
-            { prompt: "Choose a start time" }, required: true, class: "field" %>
-        </div>
-
-        <div>
-          <%= form.label :minutes, "Length", class: "label" %>
-          <%= form.select :minutes, Booking::LENGTHS.map { [ pluralize(number_with_precision(it / 60.0, precision: 1, strip_insignificant_zeros: true), "hour"), it ] },
-            {}, class: "field" %>
-        </div>
-      </div>
-
-      <p class="hint mt-5">Pacific time · 7 a.m. to 7 p.m. · Minimum visit of one hour. Leave travel time between visits where it's needed.</p>
+      <h2 class="mb-4 text-lg font-bold tracking-tight">Schedule</h2>
+      <%= render "visits/fields", form: form %>
     </div>
 
     <div class="form-actions">
-      <%= link_to "Go back", job, class: "button" %>
+      <%= link_to "Go back", booking.visit.job, class: "button" %>
       <%= form.submit "Save visit", class: "button-primary" %>
     </div>
   <% end %>
 
-  <h2 class="section-title mt-10">Who's free that day</h2>
-  <div class="mt-4">
-    <%= turbo_frame_tag "day-board", src: schedule_path(date: date), data: { day_board_target: "frame" } do %>
-      <p class="text-slate-600">Loading the day's visits…</p>
-    <% end %>
-  </div>
+  <%= render "visits/day", date: booking.date %>
 </div>

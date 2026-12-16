@@ -5,12 +5,12 @@ class OfficeBookingTest < ApplicationSystemTestCase
     open_booking_form "Leaking kitchen tap"
     using_session("second office worker") { open_booking_form "No hot water" }
 
-    book from: "10:00 a.m.", length: "2 hours"
+    book from: "10:00 a.m.", to: "12:00 p.m."
     assert_text "Visit booked. Call Ana Demo at 250-555-0101"
     assert_selector "#visits li", text: "10:00 a.m. to 12:00 p.m."
 
     using_session("second office worker") do
-      book from: "11:30 a.m.", length: "1 hour"
+      book from: "11:30 a.m.", to: "12:30 p.m."
       assert_selector "[role=alert]", text: "Sam is already booked during that time."
       assert_select "Start time", selected: "11:30 a.m."
       within("#day-board") { assert_text "Leaking kitchen tap" }
@@ -74,6 +74,60 @@ class OfficeBookingTest < ApplicationSystemTestCase
     within("#queue") { assert_no_text "Leaking kitchen tap" }
   end
 
+  test "books a new job and its visit on one page, and a conflict keeps everything typed" do
+    create_visit job: jobs(:heater), from: "10:00", to: "12:00"
+    sign_in_as "office"
+    click_link "Book job"
+    assert_selector "h1", exact_text: "Book job"
+
+    select "Ana Demo", from: "Customer"
+    fill_in "Service address", with: "5 Test Road"
+    fill_in "Service", with: "Blocked drain", exact: true
+    book from: "11:00 a.m.", button: "Save job"
+
+    assert_selector "[role=alert]", text: "Sam is already booked during that time."
+    assert_select "Customer", selected: "Ana Demo"
+    assert_field "Service", with: "Blocked drain", exact: true
+    within("#day-board") { assert_text "No hot water" }
+
+    book from: "1:00 p.m.", button: "Save job"
+    assert_text "Job booked. Call Ana Demo at 250-555-0101"
+    assert_selector "h1", exact_text: "Blocked drain"
+    assert_selector "#visits li", text: "1:00 p.m. to 3:00 p.m."
+  end
+
+  test "choosing a start time suggests two hours, then keeps the chosen length" do
+    open_booking_form "Leaking kitchen tap"
+
+    select "9:00 a.m.", from: "Start time"
+    assert_select "End time", selected: "11:00 a.m."
+    select "10:00 a.m.", from: "End time"
+    select "2:30 p.m.", from: "Start time"
+    assert_select "End time", selected: "3:30 p.m."
+
+    select "6:00 p.m.", from: "Start time"
+    assert_select "End time", selected: "7:00 p.m."
+  end
+
+  test "schedule later hides the visit fields and puts the job in the unscheduled list" do
+    sign_in_as "office"
+    click_link "Book job"
+    select "Ana Demo", from: "Customer"
+    fill_in "Service address", with: "5 Test Road"
+    fill_in "Service", with: "Blocked drain", exact: true
+    check "Schedule later"
+    assert_no_field "Technician"
+    assert_no_selector "#day-board"
+    uncheck "Schedule later"
+    assert_field "Technician"
+    check "Schedule later"
+    click_button "Save job"
+
+    assert_text "Job saved."
+    open_page "Schedule"
+    within("#queue") { assert_text "Blocked drain" }
+  end
+
   test "adds a customer and a job with the keyboard" do
     sign_in_as "office"
     open_page "Customers"
@@ -82,8 +136,11 @@ class OfficeBookingTest < ApplicationSystemTestCase
     find_field("Name").send_keys "Cleo Test", :tab, "250-555-0199", :enter
 
     assert_selector "h1", exact_text: "Cleo Test"
-    find_link("Add job").send_keys :enter
-    find_field("What needs doing").send_keys "Blocked drain", :tab, "5 Test Road", :tab, "Slow sink", :tab
+    find_link("Book job").send_keys :enter
+    assert_select "Customer", selected: "Cleo Test"
+    find_field("Service address").send_keys "5 Test Road", :tab, "Blocked drain", :tab, "Slow sink", :tab
+    assert_equal "schedule_later", page.active_element[:id]
+    page.active_element.send_keys :space, :tab
     assert_equal "Cancel", page.active_element.text
     page.active_element.send_keys :tab
     assert_equal "Save job", page.active_element.value
@@ -102,11 +159,11 @@ class OfficeBookingTest < ApplicationSystemTestCase
       assert_selector "h1", exact_text: "Book a visit"
     end
 
-    def book(from:, length:)
+    def book(from:, to: nil, button: "Save visit")
       select "Sam", from: "Technician"
       fill_in "Date", with: Date.tomorrow
       select from, from: "Start time"
-      select length, from: "Length"
-      click_button "Save visit"
+      select to, from: "End time" if to
+      click_button button
     end
 end

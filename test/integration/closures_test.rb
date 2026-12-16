@@ -52,7 +52,7 @@ class ClosuresTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { Visit.count } do
       post "/jobs/#{jobs(:tap).id}/visits", params: { booking: { technician_id: users(:sam).id, date: Date.tomorrow,
-        start_time: "10:00", minutes: 120, version: version } }
+        start_time: "10:00", end_time: "12:00", version: version } }
     end
     assert_response :conflict
     assert_select "[role=alert] li", "This job is closed."

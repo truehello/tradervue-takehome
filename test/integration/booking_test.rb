@@ -24,7 +24,7 @@ class BookingTest < ActionDispatch::IntegrationTest
 
   test "an overlap is refused, keeps the first booking, and leaves the second job in the queue" do
     book @job
-    book jobs(:heater), start_time: "11:30", minutes: 60
+    book jobs(:heater), start_time: "11:30", end_time: "12:30"
 
     assert_response :conflict
     assert_select "[role=alert]", /Sam is already booked during that time/
@@ -46,8 +46,10 @@ class BookingTest < ActionDispatch::IntegrationTest
       { date: "" } => /Date can't be blank/,
       { date: "not-a-date" } => /Date can't be blank/,
       { start_time: "6:30" } => /Start time must be chosen/,
-      { start_time: "18:00", minutes: 120 } => /between 7 a.m. and 7 p.m./,
-      { minutes: 30 } => /Minutes must be chosen|Length must be chosen/,
+      { end_time: "19:30" } => /End time must be chosen/,
+      { end_time: "" } => /End time must be chosen/,
+      { end_time: "10:30" } => /at least one hour/,
+      { end_time: "09:00" } => /at least one hour/,
       { technician_id: "" } => /Technician must be chosen/,
       { technician_id: users(:nora).id } => /Technician must be chosen/
     }.each do |changes, message|
@@ -152,7 +154,6 @@ class BookingTest < ActionDispatch::IntegrationTest
       get link
 
       assert_select "input[name='booking[date]'][value='#{expected}']"
-      assert_select "select[name='booking[minutes]'] option[value='']", 0
     end
   end
 
@@ -181,8 +182,9 @@ class BookingTest < ActionDispatch::IntegrationTest
     end
 
     def choices(record, **changes)
-      { technician_id: users(:sam).id, date: Date.tomorrow, start_time: "10:00", minutes: 120,
-        version: record.reload.lock_version }.merge(changes)
+      starts = changes.fetch(:start_time, "10:00")
+      { technician_id: users(:sam).id, date: Date.tomorrow, start_time: starts, version: record.reload.lock_version,
+        end_time: format("%02d:%s", starts.to_i + 2, starts.last(2)) }.merge(changes)
     end
 
     def book(job, **changes)

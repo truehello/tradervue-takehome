@@ -5,12 +5,12 @@ Rails.application.routes.draw do
 
   root "home#show"
   resource :schedule, only: :show
-  resources :customers, except: :destroy, shallow: true do
-    resources :jobs, except: %i[ index destroy ] do
-      resource :closure, only: %i[ new create ]
-      resources :visits, only: %i[ new create edit update ] do
-        resource :cancellation, only: :create
-      end
+  resources :customers, except: :destroy
+  resources :bookings, only: %i[ new create ]
+  resources :jobs, only: %i[ show edit update ], shallow: true do
+    resource :closure, only: %i[ new create ]
+    resources :visits, only: %i[ new create edit update ] do
+      resource :cancellation, only: :create
     end
   end
   resources :my_visits, path: "my-visits", only: %i[ index show update ] do

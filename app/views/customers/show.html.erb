@@ -13,7 +13,7 @@
 
   <div class="mt-9 flex flex-wrap items-center justify-between gap-3">
     <h2 class="section-title">Jobs</h2>
-    <%= link_to new_customer_job_path(@customer), class: "button-primary" do %><%= icon "plus", "size-4" %>Add job<% end %>
+    <%= link_to new_booking_path(customer_id: @customer.id), class: "button-primary" do %><%= icon "plus", "size-4" %>Book job<% end %>
   </div>
 
   <% if @jobs.any? %>

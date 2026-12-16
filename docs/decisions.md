@@ -24,6 +24,15 @@ The app is live at <https://service-job-tracker.onrender.com/> on Render’s fre
 - **Protect the schedule on save.** Two office staff can see the same opening. Enforce the overlap rule in the database so only one conflicting booking can succeed. Adjacent windows are allowed. Sam can take a noon visit after one that ends at noon.
 - **Keep the repair open when work remains.** The technician records the outcome of each visit. If the work carries over to another day, the office books a new visit on the same job. The proposed default lets the technician mark the job complete when the repair is finished.
 
+### Adding a job and booking it on one page
+
+The user agreed to a single **Book job** page, so the office can do everything during one phone call. It replaces the separate "Add job" page. The schedule and each customer’s page link to it.
+
+- **Both or neither.** The job and its visit are saved in one database transaction. If the technician is already booked, neither is saved and the form keeps what was typed. [`JobBooking`](../app/models/job_booking.rb) does this and reuses the same booking rules as every other visit.
+- **Schedule later** saves the job alone, and it appears in the Unscheduled list.
+- **Start and end times** replace start and length on every booking form. Choosing a start suggests an end two hours later. Changing the start afterwards keeps the visit the same length.
+- **Add customer** opens the customer form, then returns with the new customer chosen. Anything already typed on the Book job page is lost, so the customer is the first question.
+
 ### How the booking rules are enforced
 
 - **Overlaps.** [`visits_no_technician_overlap`](../db/migrate/20261216080100_create_visits.rb) is a PostgreSQL exclusion constraint on each technician's time window. Canceled visits are left out of it. If two people save at the same moment, the database accepts one and the other sees "Sam is already booked during that time." A test races two bookings on separate connections ten times.
@@ -71,8 +80,6 @@ Customer lists show the address of the person’s latest job, because addresses 
 
 The screenshots also show these features, which aren’t built because they change how the app works:
 
-- One "Book job" page that picks the customer, describes the job, and books the visit together, with a "Schedule later" choice. Today the office adds a job to a customer, then books a visit.
-- A start and end time when booking. Today it’s a start time and a length.
 - An "En route" status for visits.
 - A list view of the schedule beside the timeline.
 

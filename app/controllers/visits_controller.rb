@@ -40,6 +40,6 @@ class VisitsController < ApplicationController
     end
 
     def booking_params
-      params.fetch(:booking, {}).permit(:technician_id, :date, :start_time, :minutes, :version)
+      params.fetch(:booking, {}).permit(:technician_id, :date, :start_time, :end_time, :version)
     end
 end

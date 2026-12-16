@@ -1,5 +1,8 @@
 <main class="page-wide">
-  <h1 class="page-title">Schedule</h1>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="page-title">Schedule</h1>
+    <%= link_to new_booking_path(date: [ @date, Booking.next_bookable_date ].max), class: "button-primary" do %><%= icon "plus", "size-4" %>Book job<% end %>
+  </div>
 
   <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
     <div class="flex divide-x divide-line rounded-lg border border-line bg-white text-sm font-semibold shadow-xs">

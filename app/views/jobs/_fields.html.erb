@@ -1,0 +1,17 @@
+<%# What the job is. Used by the Book job page and the Edit job page. %>
+<div>
+  <%= form.label :address, "Service address", class: "label" %>
+  <%= form.text_field :address, required: true, maxlength: 200, class: "field" %>
+</div>
+
+<div>
+  <%= form.label :title, "Service", class: "label" %>
+  <%= form.text_field :title, required: true, maxlength: 100, placeholder: "e.g. Furnace inspection", class: "field" %>
+</div>
+
+<div>
+  <%= form.label :description, "Work instructions (optional)", class: "label" %>
+  <p id="description-hint" class="hint">The assigned technician sees this.</p>
+  <%= form.text_area :description, rows: 4, maxlength: 2000, placeholder: "Access details, parts or customer requests",
+    aria: { describedby: "description-hint" }, class: "field" %>
+</div>

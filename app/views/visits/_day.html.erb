@@ -1,0 +1,6 @@
+<h2 class="section-title mt-10">Who's free that day</h2>
+<div class="mt-4">
+  <%= turbo_frame_tag "day-board", src: schedule_path(date: date || Date.current), data: { day_board_target: "frame" } do %>
+    <p class="text-slate-600">Loading the day's visits…</p>
+  <% end %>
+</div>

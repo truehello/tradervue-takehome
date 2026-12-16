@@ -1,0 +1,57 @@
+<% later = @job_booking.schedule_later %>
+
+<main class="page-wide">
+  <div class="mx-auto max-w-2xl">
+    <%= render "shared/back", label: "Schedule", path: schedule_path %>
+    <h1 class="page-title mt-5">Book job</h1>
+  </div>
+
+  <div data-controller="day-board schedule-later" data-day-board-url-value="<%= schedule_path %>">
+    <%= form_with url: bookings_path, class: "mx-auto mt-6 max-w-2xl space-y-5" do |form| %>
+      <%= render "shared/errors", record: @job_booking %>
+
+      <%= fields :job, model: @job_booking.job do |job_form| %>
+        <div class="card space-y-5">
+          <div>
+            <div class="flex items-center justify-between gap-3">
+              <%= job_form.label :customer_id, "Customer", class: "label" %>
+              <%= link_to "Add customer", new_customer_path(for: "booking"), class: "link text-sm" %>
+            </div>
+            <%= job_form.collection_select :customer_id, Customer.order(:name, :id), :id, :name,
+              { prompt: "Choose a customer" }, required: true, class: "field" %>
+          </div>
+
+          <%= render "jobs/fields", form: job_form %>
+        </div>
+      <% end %>
+
+      <div class="card">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg font-bold tracking-tight">Schedule</h2>
+          <label class="flex min-h-11 items-center gap-2.5 text-sm">
+            <%= form.check_box :schedule_later, { checked: later, class: "size-4 accent-brand",
+              data: { schedule_later_target: "box", action: "schedule-later#toggle" } }, "1", nil %>
+            Schedule later
+          </label>
+        </div>
+
+        <%# A disabled fieldset isn't sent or checked by the browser. %>
+        <fieldset class="mt-4" <%= "disabled hidden" if later %> data-schedule-later-target="visit">
+          <legend class="sr-only">First visit</legend>
+          <%= fields :booking, model: @job_booking.booking do |booking_form| %>
+            <%= render "visits/fields", form: booking_form %>
+          <% end %>
+        </fieldset>
+      </div>
+
+      <div class="form-actions">
+        <%= link_to "Cancel", schedule_path, class: "button" %>
+        <%= form.submit "Save job", class: "button-primary" %>
+      </div>
+    <% end %>
+
+    <div data-schedule-later-target="visit" <%= "hidden" if later %>>
+      <%= render "visits/day", date: @job_booking.booking.date %>
+    </div>
+  </div>
+</main>

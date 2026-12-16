@@ -19,7 +19,8 @@ class CustomersController < ApplicationController
     @customer = Customer.new(customer_params)
 
     if @customer.save
-      redirect_to @customer, notice: "Customer added."
+      # "for" only switches between two fixed pages, so it can't send anyone to another site.
+      redirect_to booking_a_job? ? new_booking_path(customer_id: @customer.id) : @customer, notice: "Customer added."
     else
       render :new, status: :unprocessable_entity
     end
@@ -37,6 +38,12 @@ class CustomersController < ApplicationController
   end
 
   private
+    # The Book job page links here to add a new customer, then carries on with them chosen.
+    def booking_a_job?
+      params[:for] == "booking"
+    end
+    helper_method :booking_a_job?
+
     def set_customer
       @customer = Customer.find(params[:id])
     end
