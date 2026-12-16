@@ -18,7 +18,8 @@ module AccessPolicy
       "my_visits" => %w[ index show update start finish ]
     },
     "owner" => {
-      "dashboards" => %w[ show ]
+      "dashboards"    => %w[ show ],
+      "job_histories" => %w[ show ]
     }
   }.freeze
 

@@ -19,4 +19,5 @@ Rails.application.routes.draw do
     end
   end
   resource :dashboard, only: :show
+  resources :job_histories, path: "job-history", only: :show
 end

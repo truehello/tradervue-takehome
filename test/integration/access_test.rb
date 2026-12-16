@@ -28,7 +28,8 @@ class AccessTest < ActionDispatch::IntegrationTest
     "PATCH /my-visits/:id" => %w[ technician ],
     "PATCH /my-visits/:id/start" => %w[ technician ],
     "PATCH /my-visits/:id/finish" => %w[ technician ],
-    "GET /dashboard" => %w[ owner ]
+    "GET /dashboard" => %w[ owner ],
+    "GET /job-history/:id" => %w[ owner ]
   }
   PUBLIC_ROUTES = [ "GET /session/new", "POST /session", "POST /demo_session" ]
   PEOPLE = { "office" => :nora, "technician" => :sam, "owner" => :grace }
@@ -148,7 +149,7 @@ class AccessTest < ActionDispatch::IntegrationTest
 
     def path_for(route)
       route.split.last.sub(%r{/customers/:\w+}, "/customers/#{customers(:ana).id}")
-        .sub(%r{/jobs/:\w+}, "/jobs/#{jobs(:tap).id}").sub(%r{visits/:\w+}) { "visits/#{visit.id}" }
+        .sub(%r{/jobs/:\w+}, "/jobs/#{jobs(:tap).id}").sub(%r{/job-history/:\w+}, "/job-history/#{jobs(:tap).id}").sub(%r{visits/:\w+}) { "visits/#{visit.id}" }
     end
 
     def visit
