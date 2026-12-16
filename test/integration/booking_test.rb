@@ -19,7 +19,25 @@ class BookingTest < ActionDispatch::IntegrationTest
 
     get "/schedule", params: { date: Date.tomorrow }
     assert_select "#queue li", text: /Leaking kitchen tap/, count: 0
-    assert_select "#day-board section", /Sam.*10:00 a\.m\. to 12:00 p\.m\..*Leaking kitchen tap/m
+    assert_select "#day-board section", /Sam.*Leaking kitchen tap/m
+    assert_select "#day-board a[aria-label*='10 a.m. to 12 p.m.']"
+  end
+
+  test "calendar cards keep the window in their accessible details and show the client and status pill" do
+    @job.update!(address: "77 Rental Road, Langford, BC")
+    create_visit from: "13:00", to: "15:00"
+    create_visit job: jobs(:heater), from: "10:30", to: "12:00"
+    create_visit technician: users(:priya), from: "8:00", to: "9:30"
+
+    get "/schedule", params: { date: Date.tomorrow }
+
+    assert_select "#day-board a", text: /1 to 3 p\.m\.|10:30 a\.m\. to 12 p\.m\.|8 to 9:30 a\.m\./, count: 0
+    assert_select "#day-board a[aria-label*='1 to 3 p.m.']"
+    assert_select "#day-board a[aria-label*='10:30 a.m. to 12 p.m.']"
+    assert_select "#day-board a[aria-label*='8 to 9:30 a.m.']"
+    assert_select "#day-board a[href=?]", "/jobs/#{@job.id}", text: /Leaking kitchen tap.*77 Rental Road, Langford, BC.*Ana Demo.*Scheduled/m
+    assert_select "#day-board a span.text-blue-700", text: "Leaking kitchen tap"
+    assert_select "#day-board a .rounded-full svg[aria-hidden=true]", 3
   end
 
   test "an overlap is refused, keeps the first booking, and leaves the second job in the queue" do
@@ -186,6 +204,7 @@ class BookingTest < ActionDispatch::IntegrationTest
 
     assert_select "#day-total", "2 visits"
     assert_select "#day-counts", /Scheduled\s+1\s+In progress\s+1\s+Completed\s+0/
+    assert_select "#day-counts dt .rounded-full svg[aria-hidden=true]", 3
   end
 
   private

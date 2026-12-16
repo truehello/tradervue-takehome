@@ -30,7 +30,11 @@ The schedule opens on the timeline, which has a row for each technician and show
 
 The chosen view is part of the page address (`view=list`), so it stays while moving between days and can be bookmarked. It isn’t remembered after leaving the schedule.
 
-The owner dashboard puts the technician schedule directly below today’s counts. It opens on today’s timeline and shares the office date picker and Timeline / List switch. Changing the displayed day keeps the dashboard’s top counts on today. Schedule links open read-only job histories, and the owner’s list shows customer names without service addresses or phone numbers.
+Timeline cards show the job title on one line, the service address, and the customer’s name. The time is in the card’s hover text and accessible name. The title uses the status accent colour, and an icon and label sit in a pill at the bottom right. Narrow cards can show the icon alone. List uses neutral job titles, repeats the status pills, and shows the time for each visit.
+
+Visit status pills use the same colours and icons across the schedule, technician screens, job histories, and dashboard counts. Scheduled uses a blue calendar, in progress uses an amber clock, and completed uses a green check. Canceled visits use a grey cross.
+
+The owner dashboard puts the technician schedule directly below today’s counts. It opens on today’s timeline and shares the office date picker and Timeline / List switch. Changing the displayed day keeps the dashboard’s top counts on today. Both views show service addresses and link to read-only job histories.
 
 ### Adding a job and booking it on one page
 
@@ -74,7 +78,7 @@ Claude Code chose these while working unattended. Change any that don't fit.
 - A job completes when its latest completed visit finished the repair and no other visit is arranged. If one is still booked, the job stays open until that visit is done or canceled.
 - A completed visit keeps its whole window, even if the work ended early.
 - Technicians see the customer's name and address but no phone number. Canceled and reassigned visits disappear from their view.
-- The owner sees customer names and visit notes, but no phone numbers or addresses.
+- The owner sees customer names, visit notes, and service addresses. The office handles customer phone calls and can see phone numbers.
 - The app reminds the office to call the customer after each booking or cancellation. It doesn't record whether the call happened.
 
 ## Who can do what
@@ -130,7 +134,7 @@ Claude Code made two smaller choices to review. The reason is free text of up to
 
 ## How we’ll protect customer details
 
-- **Collect and display what each role needs.** The proposed first version keeps name, phone number, home address, service address, and work notes as needed. Office staff get the contact details they need for calls. Technicians get the address and work instructions for assigned visits. The owner dashboard shows progress and exceptions, with customer phone numbers kept in the office view.
+- **Collect and display what each role needs.** The proposed first version keeps name, phone number, home address, service address, and work notes as needed. Office staff get the contact details they need for calls. Technicians get the service address and work instructions for assigned visits. The owner sees service addresses on the dashboard schedule and in job history. Customer phone numbers are available in the office view.
 - **Check access on the server.** Require sign-in and enforce the role and visit assignment on every request that reads or changes a record, including direct links and Turbo requests. Serve the hosted demo over HTTPS. [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request) · [Rails security guide](https://guides.rubyonrails.org/security.html#session-hijacking)
 - **Keep customer data out of shared materials.** Use fictional customer details in seed data, screenshots, and AI sessions. Filter customer contact fields, addresses, and free-text job notes from request logs. Keep deployment credentials out of the repository. [Rails log filtering](https://guides.rubyonrails.org/security.html#logging) · [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
 

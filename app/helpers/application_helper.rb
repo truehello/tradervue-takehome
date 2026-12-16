@@ -5,11 +5,12 @@ module ApplicationHelper
     "completed" => "border-emerald-200 bg-emerald-50 text-emerald-950",
     "canceled" => "border-slate-300 bg-slate-100 text-slate-700"
   }.freeze
-  STATUS_DOTS = {
-    "scheduled" => "bg-blue-500",
-    "in_progress" => "bg-amber-500",
-    "completed" => "bg-emerald-500",
-    "canceled" => "bg-slate-500"
+  STATUS_PILL_STYLES = {
+    "scheduled" => [ "calendar", "text-blue-700", "border-blue-200 bg-blue-100" ],
+    "in_progress" => [ "clock", "text-amber-800", "border-amber-200 bg-amber-100" ],
+    "completed" => [ "check-circle", "text-emerald-800", "border-emerald-200 bg-emerald-100" ],
+    "canceled" => [ "x-circle", "text-slate-700", "border-slate-300 bg-slate-100" ],
+    nil => [ "inbox", "text-slate-700", "border-slate-200 bg-slate-100" ]
   }.freeze
 
   AVATAR_STYLES = [
@@ -32,6 +33,8 @@ module ApplicationHelper
     "route" => "M3 11l19-9-9 19-2-8-8-2z",
     "chart" => "M4 21V10h4v11zM10 21V3h4v18zM16 21v-7h4v7z",
     "clock" => "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+    "check-circle" => "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 12l2.5 2.5 5-5",
+    "x-circle" => "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9 9l6 6m0-6-6 6",
     "search" => "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35",
     "inbox" => "M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
     "list" => "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
@@ -62,9 +65,12 @@ module ApplicationHelper
       class: "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold #{AVATAR_STYLES[person.id % AVATAR_STYLES.size]}"
   end
 
-  def status_pill(text, status = nil)
-    tag.span class: "inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold #{STATUS_STYLES.fetch(status, "border-transparent bg-slate-100 text-slate-700")}" do
-      tag.span(class: "size-2 rounded-full #{STATUS_DOTS.fetch(status, "bg-slate-500")}") + text
+  def status_pill(text, status = nil, collapse_label: false)
+    icon_name, accent, tint = STATUS_PILL_STYLES.fetch(status) { STATUS_PILL_STYLES.fetch(nil) }
+    label_class = collapse_label ? "sr-only @[6rem]:not-sr-only @[6rem]:truncate" : "truncate"
+
+    tag.span(title: text, class: "inline-flex max-w-full min-w-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] leading-3.5 font-semibold #{accent} #{tint}") do
+      icon(icon_name, "size-3.5") + tag.span(text, class: label_class)
     end
   end
 
@@ -79,6 +85,14 @@ module ApplicationHelper
 
   def window(visit)
     "#{clock(visit.starts_at)} to #{clock(visit.ends_at)}"
+  end
+
+  def compact_window(visit)
+    start_label, end_label = [ visit.starts_at, visit.ends_at ].map { |time| clock(time).sub(":00", "") }
+    start_period = start_label.split.last
+    start_label = start_label.delete_suffix(" #{start_period}") if end_label.end_with?(start_period)
+
+    "#{start_label} to #{end_label}"
   end
 
   def visit_status(visit)

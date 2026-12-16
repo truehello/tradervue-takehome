@@ -3,8 +3,7 @@
   <dl id="day-counts" class="flex flex-wrap gap-x-6 gap-y-2">
     <% %w[ scheduled in_progress completed ].each do |status| %>
       <div class="flex items-center gap-2">
-        <span class="size-2 rounded-full <%= ApplicationHelper::STATUS_DOTS[status] %>"></span>
-        <dt class="text-slate-600"><%= status.humanize %></dt>
+        <dt><%= status_pill status.humanize, status %></dt>
         <dd class="font-semibold"><%= @day_counts.fetch(status, 0) %></dd>
       </div>
     <% end %>

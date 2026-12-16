@@ -52,11 +52,15 @@ class RolesTest < ApplicationSystemTestCase
     assert_selector "#technician-schedule #day-board", text: "Leaking kitchen tap"
     find_link("List").send_keys :enter
     assert_selector "#technician-schedule #day-list", text: "Ana Demo"
-    assert_no_text jobs(:tap).address
+    heading_color = find("main h1").style("color")["color"]
+    within("#day-list") do
+      assert_equal heading_color, find_link("Leaking kitchen tap").style("color")["color"]
+      assert_text jobs(:tap).address
+    end
 
     find("a[aria-label='Next day']").send_keys :enter
     assert_selector "#day-list li", text: /No hot water.*Priya/m
-    assert_no_text jobs(:heater).address
+    assert_selector "#day-list li", text: jobs(:heater).address
     assert_selector "#day-total", exact_text: "2 visits"
     assert_selector "#scheduled-count", exact_text: "1"
     assert_no_link "Book job"
@@ -67,7 +71,7 @@ class RolesTest < ApplicationSystemTestCase
     assert_selector "h1", exact_text: archived_job.title
     assert_selector "#visits li", text: "Replaced the fixture."
     assert_no_selector "main form"
-    assert_no_text archived_job.address
+    assert_text archived_job.address
   ensure
     page.current_window.resize_to(1200, 800)
   end

@@ -1,0 +1,19 @@
+<% job = visit.job %>
+<% path = office_view ? job_path(job) : job_history_path(job) %>
+<% _, accent = ApplicationHelper::STATUS_PILL_STYLES.fetch(visit.status) %>
+<% status_text = visit_status(visit) %>
+<% details = [job.title, compact_window(visit), job.address, job.customer.name, status_text].join(" · ") %>
+
+<%= link_to path, title: details, aria: { label: details },
+  class: "@container flex h-full min-h-20 min-w-0 flex-col rounded-lg border px-2.5 py-1.5 hover:shadow-md focus-visible:-outline-offset-2 lg:px-1.5 #{ApplicationHelper::STATUS_STYLES.fetch(visit.status)}" do %>
+  <span class="truncate text-sm leading-4 font-semibold <%= accent %>"><%= job.title %></span>
+
+  <span class="mt-1 grid text-[11px] leading-3.5 text-slate-700">
+    <span class="truncate font-medium"><%= job.address %></span>
+    <span class="truncate"><%= job.customer.name %></span>
+  </span>
+
+  <span class="mt-auto flex justify-end pt-1">
+    <%= status_pill status_text, visit.status, collapse_label: true %>
+  </span>
+<% end %>

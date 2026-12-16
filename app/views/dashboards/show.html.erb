@@ -6,9 +6,7 @@
     <dl class="mt-4 grid gap-4 sm:grid-cols-3">
       <% %w[ scheduled in_progress completed ].each do |status| %>
         <div class="card">
-          <dt class="flex items-center gap-2 text-sm font-semibold text-slate-600">
-            <span class="size-2 rounded-full <%= ApplicationHelper::STATUS_DOTS[status] %>"></span><%= status.humanize %>
-          </dt>
+          <dt><%= status_pill status.humanize, status %></dt>
           <dd id="<%= status.dasherize %>-count" class="mt-2 text-4xl font-bold tracking-tight"><%= @counts.fetch(status, 0) %></dd>
         </div>
       <% end %>

@@ -24,6 +24,7 @@ class DashboardTest < ActionDispatch::IntegrationTest
     assert_select "#scheduled-count", "2"
     assert_select "#in-progress-count", "1"
     assert_select "#completed-count", "1"
+    assert_select "section[aria-labelledby='today-heading'] dt .rounded-full svg[aria-hidden=true]", 3
   end
 
   test "shows today's read-only team timeline directly below the stats" do
@@ -36,11 +37,27 @@ class DashboardTest < ActionDispatch::IntegrationTest
     assert_select "main > section[aria-labelledby='today-heading'] + section#technician-schedule" do
       assert_select "#day-board li", 1
       assert_select "#day-board section", text: /Priya.*0 visits/m
-      assert_select "#day-board a[href=?]", "/job-history/#{visit.job_id}", text: /2:00 p\.m\. to 4:00 p\.m\..*Leaking kitchen tap/m
+      assert_select "#day-board a[href=?][aria-label*='2 to 4 p.m.']", "/job-history/#{visit.job_id}", text: /Leaking kitchen tap.*12 Example Street, Victoria.*Ana Demo/m
     end
     assert_select "#queue, main a[href^='/jobs/'], main a[href='/bookings/new']", 0
-    assert_not_includes response.body, visit.job.address
     assert_not_includes response.body, visit.job.customer.phone
+  end
+
+  test "the owner's list and job history show the service address" do
+    job = jobs(:tap)
+    job.update!(address: "77 Rental Road, Langford, BC")
+    create_visit on: Date.current, from: "14:00", to: "16:00"
+
+    get "/dashboard", params: { view: "list" }
+
+    assert_select "#day-list li", text: /Leaking kitchen tap.*Ana Demo.*77 Rental Road, Langford, BC/m
+    assert_select "#day-list a[href=?]", "/job-history/#{job.id}"
+    assert_not_includes response.body, job.customer.phone
+
+    get "/job-history/#{job.id}"
+
+    assert_select "main", text: /77 Rental Road, Langford, BC/
+    assert_not_includes response.body, job.customer.phone
   end
 
   test "lists open visits past their scheduled end, and nothing else" do
@@ -49,6 +66,7 @@ class DashboardTest < ActionDispatch::IntegrationTest
     get "/dashboard"
     assert_select "#overdue li", 1
     assert_select "#overdue a[href=?]", "/job-history/#{late.job_id}"
+    assert_select "#overdue li .rounded-full.bg-blue-100 svg[aria-hidden=true]"
 
     late.start
     late.finish outcome: "finished", notes: ""
@@ -75,6 +93,7 @@ class DashboardTest < ActionDispatch::IntegrationTest
 
     assert_select "#visits li", 2
     assert_select "#visits li", /Canceled/
+    assert_select "#visits li .rounded-full svg[aria-hidden=true]", 2
     assert_select "main form, main button", 0
     assert_not_includes response.body, customers(:ana).phone
   end
@@ -107,6 +126,7 @@ class DashboardTest < ActionDispatch::IntegrationTest
     assert_select "#job-history a[href=?]", "/job-history/#{jobs(:heater).id}", text: "No hot water"
     assert_select "#job-history li", /Leaking kitchen tap.*Complete/m
     assert_select "#job-history li", /No hot water.*Closed without finishing/m
+    assert_select "#job-history li .rounded-full svg[aria-hidden=true]", 2
     assert_select "#job-history li", text: /Open repair/, count: 0
   end
 

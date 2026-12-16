@@ -15,6 +15,7 @@ class ScheduleListTest < ActionDispatch::IntegrationTest
     assert_select "#day-list li:first-child", /8:00 a\.m\. to 9:00 a\.m\..*Leaking kitchen tap.*Ana Demo.*12 Example Street.*Sam.*Scheduled/m
     assert_select "#day-list li:last-child", /1:00 p\.m\. to 3:00 p\.m\..*No hot water.*Ben Sample.*Priya/m
     assert_select "#day-list a[href=?]", "/jobs/#{jobs(:tap).id}"
+    assert_select "#day-list li span.rounded-full svg[aria-hidden=true]", 2
     assert_select "#day-total", "2 visits"
     assert_select "#day-board", 0
     assert_select "#queue"

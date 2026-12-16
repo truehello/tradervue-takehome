@@ -18,6 +18,26 @@ class MyVisitsTest < ActionDispatch::IntegrationTest
     assert_select "#upcoming li", 1
   end
 
+  test "today's visits and visit details use the icon status pills" do
+    completed = create_visit on: Date.current, from: "8:00", to: "9:00"
+    completed.start
+    completed.finish outcome: "return_needed", notes: "Needs a new washer."
+    in_progress = create_visit on: Date.current, from: "10:00", to: "12:00"
+    in_progress.start
+    create_visit on: Date.current, from: "14:00", to: "16:00"
+
+    get "/my-visits"
+
+    assert_select "#today li span.rounded-full svg[aria-hidden=true]", 3
+    assert_select "#today li span.rounded-full.bg-emerald-100", text: "Completed, return visit needed"
+    assert_select "#today li span.rounded-full.bg-amber-100", text: /In progress/
+    assert_select "#today li span.rounded-full.bg-blue-100", text: /Scheduled/
+
+    get "/my-visits/#{in_progress.id}"
+
+    assert_select "main .rounded-full.bg-amber-100 svg[aria-hidden=true]"
+  end
+
   test "a visit shows the address, the problem and earlier notes, but not the phone number" do
     earlier = create_visit technician: users(:priya), on: Date.current - 2
     earlier.start
