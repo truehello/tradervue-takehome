@@ -22,7 +22,7 @@ module ApplicationHelper
   MENU = [
     [ "Schedule", :schedule_path, "show", %w[ schedules bookings jobs visits closures ], "calendar" ],
     [ "Customers", :customers_path, "index", %w[ customers ], "users" ],
-    [ "My visits", :my_visits_path, "index", %w[ my_visits ], "route" ],
+    [ "Jobs", :my_visits_path, "index", %w[ my_visits ], "route" ],
     [ "Dashboard", :dashboard_path, "show", %w[ dashboards job_histories ], "chart" ],
     [ "Settings", :settings_path, "index", %w[ employees ], "settings" ]
   ].freeze

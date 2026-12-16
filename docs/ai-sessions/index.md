@@ -10,6 +10,7 @@
 | 2026-12-15 | 06 | Claude Code | [Build sign-in, roles, and the job tracker](2026-12-15-06-claude-code.md) |
 | 2026-12-16 | 01 | Codex | [Review the hosted Fieldwork demo and Rails code](2026-12-16-01-codex.md) |
 | 2026-12-16 | 02 | Codex | [Build owner settings for employee management](2026-12-16-02-codex.md) |
+| 2026-12-16 | 03 | Claude Code | [Restyle the technician date picker and move completed jobs down](2026-12-16-03-claude-code.md) |
 
 ## Adding sessions
 
@@ -100,4 +101,12 @@
 - Sticking point. The local sandbox blocked PostgreSQL shared memory and socket access. An isolated PostgreSQL 18 database let the Rails and Chrome suites run. The full Rails suite still reports the previously recorded seed chronology failure.
 - Follow-up. The user asked to apply the migration to development. Rails marked it applied, and the owner Settings page and employee form both loaded in the running local app.
 - Sticking point. Add employee still returned an unknown attribute error because the running Rails process had cached the old user columns. A restart fixed it, and the add form and validation worked on localhost.
+- Calendar refinement. The user asked for a slightly larger, darker address and a bottom-left pill. The Chrome check failed before the change, then passed. The preview uses fictional appointments, and its path is marked `[redacted]`.
 - Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. Local file links in the recorded messages are marked `[redacted]`.
+
+### 2026-12-16 · 03 · Claude Code
+
+- Tool switch. The user moved from Codex to Claude Code to continue the uncommitted technician Jobs page.
+- Design direction. The user supplied a screenshot of the office schedule's date picker and asked for the same style on the technician page, with completed jobs at the bottom of the day's list.
+- Sticking point. The first browser test couldn't find the arrow links because Capybara ignores `aria-label` by default. The test now selects them by that label.
+- Scope and gaps. The transcript excludes tool calls, tool output, the attached screenshot, and system-provided context. It stops before the assistant's final summary.

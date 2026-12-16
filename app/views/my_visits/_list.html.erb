@@ -1,21 +1,26 @@
-<section id="<%= id %>" aria-labelledby="<%= id %>-heading" class="mt-8">
-  <h2 id="<%= id %>-heading" class="section-title"><%= title %></h2>
-
-  <% if visits.any? %>
-    <ul class="rows mt-4">
-      <% visits.each do |visit| %>
-        <li class="row">
-          <div class="min-w-0 grow">
-            <p class="text-sm text-slate-600"><%= "#{long_date(visit.starts_at)}, " if show_date %><%= window(visit) %></p>
-            <%= link_to visit.job.title, my_visit_path(visit), class: "row-link text-lg" %>
-            <p class="mb-2 text-sm text-slate-600"><%= visit.job.address %></p>
-            <%= status_pill visit_status(visit), visit.status %>
-          </div>
-          <%= icon "right", "size-4 text-slate-600" %>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p class="empty mt-4">No visits.</p>
-  <% end %>
-</section>
+<% if visits.any? %>
+  <ul class="mt-4 space-y-3">
+    <% visits.each do |visit| %>
+      <% featured = visit == next_visit %>
+      <% card_style = if featured
+           "border-brand/45 bg-brand-soft hover:bg-brand-soft"
+         elsif visit.completed?
+           "border-line bg-slate-100/80 hover:bg-slate-100"
+         else
+           "border-line bg-white"
+         end %>
+      <li class="row rounded-2xl border shadow-xs <%= card_style %>">
+        <div class="min-w-0 grow">
+          <% if featured %><p class="mb-1 text-xs font-bold text-brand-dark">Up next</p><% end %>
+          <p class="text-sm text-slate-600"><%= window(visit) %></p>
+          <%= link_to visit.job.title, my_visit_path(visit), class: class_names("row-link text-lg", "text-slate-700" => visit.completed?) %>
+          <p class="mb-2 text-sm text-slate-600"><%= visit.job.address %></p>
+          <%= status_pill visit_status(visit), visit.status %>
+        </div>
+        <%= icon "right", "size-4 text-slate-600" %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="empty mt-4">No jobs scheduled for this day.</p>
+<% end %>

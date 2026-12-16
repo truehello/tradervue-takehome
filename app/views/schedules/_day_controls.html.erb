@@ -1,28 +1,5 @@
 <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-  <div class="flex divide-x divide-line rounded-lg border border-line bg-white text-sm font-semibold shadow-xs">
-    <%= link_to path_for_day.call(date: @date - 1, view: @view), aria: { label: "Previous day" }, class: "flex min-h-10 items-center rounded-l-lg px-3 hover:bg-slate-50" do %><%= icon "left", "size-4" %><% end %>
-    <%= link_to "Today", path_for_day.call(view: @view), class: "flex min-h-10 items-center px-4 hover:bg-slate-50" %>
-    <%= link_to path_for_day.call(date: @date + 1, view: @view), aria: { label: "Next day" }, class: "flex min-h-10 items-center rounded-r-lg px-3 hover:bg-slate-50" do %><%= icon "right", "size-4" %><% end %>
-  </div>
-
-  <details class="relative" data-controller="menu" data-action="click@window->menu#close keydown.esc@window->menu#escape">
-    <summary class="flex min-h-10 items-center gap-2.5 rounded-lg">
-      <%= icon "calendar", "size-4 text-slate-600" %>
-      <span id="schedule-date" class="text-lg font-semibold tracking-tight"><%= long_date(@date) %>, <%= @date.year %></span>
-      <%= icon "down", "size-4 text-slate-600" %>
-    </summary>
-
-    <div class="menu-panel left-0 w-72">
-      <%= form_with url: path_for_day.call, method: :get do |form| %>
-        <%= form.hidden_field :view, value: @view if @view %>
-        <%= form.label :date, "Go to date", class: "label" %>
-        <div class="mt-2 flex gap-2">
-          <%= form.date_field :date, value: @date, required: true, class: "field mt-0" %>
-          <%= form.submit "Go", name: nil, class: "button-primary" %>
-        </div>
-      <% end %>
-    </div>
-  </details>
+  <%= render "shared/day_picker", path_for_day: path_for_day %>
 
   <div role="group" aria-label="Schedule view" class="flex overflow-hidden rounded-lg border border-line bg-white text-sm font-semibold shadow-xs sm:ml-auto">
     <% [ [ "Timeline", nil, "calendar" ], [ "List", "list", "list" ] ].each do |label, view, icon_name| %>

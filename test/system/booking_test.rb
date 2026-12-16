@@ -33,6 +33,22 @@ class OfficeBookingTest < ApplicationSystemTestCase
     within("#day-board") { assert_text "No hot water" }
   end
 
+  test "timeline cards emphasize the service address and align the status pill on the left" do
+    appointment = create_visit
+    sign_in_as "office"
+    visit "/schedule?date=#{Date.tomorrow.iso8601}"
+
+    job = appointment.job
+    card = find("#day-board a[href='/jobs/#{job.id}']")
+    address = card.find("span", exact_text: job.address)
+    customer = card.find("span", exact_text: job.customer.name)
+    pill = card.find(".rounded-full")
+
+    assert_in_delta 1, address.style("font-size").fetch("font-size").to_f - customer.style("font-size").fetch("font-size").to_f
+    refute_equal customer.style("color"), address.style("color")
+    assert_in_delta address.native.rect.x, pill.native.rect.x, 1
+  end
+
   test "switches the schedule to a list, keeps it when the day changes, and fits a phone" do
     create_visit
     sign_in_as "office"

@@ -9,11 +9,11 @@
   <span class="truncate text-sm leading-4 font-semibold <%= accent %>"><%= job.title %></span>
 
   <span class="mt-1 grid text-[11px] leading-3.5 text-slate-700">
-    <span class="truncate font-medium"><%= job.address %></span>
+    <span class="truncate text-xs/3.5 font-medium text-slate-800"><%= job.address %></span>
     <span class="truncate"><%= job.customer.name %></span>
   </span>
 
-  <span class="mt-auto flex justify-end pt-1">
+  <span class="mt-auto flex pt-1">
     <%= status_pill status_text, visit.status, collapse_label: true %>
   </span>
 <% end %>

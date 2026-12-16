@@ -1,11 +1,16 @@
 class MyVisitsController < ApplicationController
+  include DaySchedule
+
   before_action :set_visit, except: :index
+  helper_method :visit_day_path
 
   def index
-    visits = my_visits.in_time_order.includes(job: :customer)
-    @unfinished = visits.active.where(starts_at: ...Date.current.beginning_of_day)
-    @today = visits.on_day(Date.current)
-    @upcoming = visits.active.where(starts_at: Date.tomorrow.beginning_of_day..7.days.from_now.end_of_day)
+    @date = requested_date
+    visits = my_visits.on_day(@date).in_time_order.includes(:job)
+    now = Time.current
+    @next_visit = visits.find { |visit| visit.scheduled? && visit.starts_at >= now }
+    completed, unfinished = visits.partition(&:completed?)
+    @visits = [ @next_visit, *unfinished, *completed ].compact.uniq
   end
 
   def show
@@ -29,7 +34,7 @@ class MyVisitsController < ApplicationController
 
   def finish
     if @visit.finish(outcome: visit_params[:outcome], notes: visit_params[:notes])
-      redirect_to my_visits_path, notice: finished_message
+      redirect_to visit_day_path, notice: finished_message
     else
       show_errors
     end
@@ -38,6 +43,11 @@ class MyVisitsController < ApplicationController
   private
     def my_visits
       AccessPolicy.visits_for_technician(Current.user)
+    end
+
+    def visit_day_path
+      date = @visit.starts_at.to_date
+      date == Date.current ? my_visits_path : my_visits_path(date: date)
     end
 
     def set_visit

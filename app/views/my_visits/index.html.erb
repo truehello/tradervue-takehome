@@ -1,13 +1,11 @@
 <main class="page">
-  <h1 class="page-title">My visits</h1>
+  <h1 class="page-title">Jobs</h1>
 
-  <% if @unfinished.any? %>
-    <%= render "list", id: "unfinished", title: "Unfinished from earlier days", visits: @unfinished, show_date: true %>
-  <% end %>
+  <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+    <%= render "shared/day_picker", path_for_day: method(:my_visits_path) %>
+  </div>
 
-  <%= render "list", id: "today", title: "Today, #{long_date(Date.current)}", visits: @today, show_date: false %>
-
-  <% if @upcoming.any? %>
-    <%= render "list", id: "upcoming", title: "Next seven days", visits: @upcoming, show_date: true %>
-  <% end %>
+  <section id="jobs" aria-labelledby="schedule-date" class="mt-5">
+    <%= render "list", visits: @visits, next_visit: @next_visit %>
+  </section>
 </main>

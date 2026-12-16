@@ -3,19 +3,40 @@ require "test_helper"
 class MyVisitsTest < ActionDispatch::IntegrationTest
   setup { post "/session", params: { email_address: "sam@example.com", password: "password" } }
 
-  test "lists today's visits in time order, with earlier unfinished work first" do
-    create_visit on: Date.current, from: "14:00", to: "16:00"
-    create_visit job: jobs(:heater), on: Date.current, from: "8:00", to: "10:00"
-    create_visit on: Date.current - 1
-    create_visit on: Date.tomorrow
-    create_visit technician: users(:priya), on: Date.current
+  test "shows just the selected day and defaults to today" do
+    today = create_visit on: Date.current
+    earlier = create_visit on: Date.yesterday
+    tomorrow = create_visit on: Date.tomorrow
+    create_visit technician: users(:priya), on: Date.tomorrow
+    create_visit(from: "14:00", to: "16:00", on: Date.tomorrow).cancel
 
-    get "/my-visits"
+    { nil => today, "bad-date" => today, Date.yesterday.iso8601 => earlier, Date.tomorrow.iso8601 => tomorrow }.each do |date, expected|
+      get "/my-visits", params: { date: date }
 
-    assert_select "#today li", 2
-    assert_select "#today li:first-child", /8:00 a\.m\..*No hot water/m
-    assert_select "#unfinished li", 1
-    assert_select "#upcoming li", 1
+      assert_select "main h1", "Jobs"
+      assert_equal [ "/my-visits/#{expected.id}" ], css_select("main a[href^='/my-visits/']").map { it["href"] }
+    end
+  end
+
+  test "completed visits go last, after the next visit and the rest of the day in time order" do
+    travel_to Time.zone.local(2026, 12, 16, 11) do
+      early_done, late_done = [ %w[ 7:00 8:00 ], %w[ 8:00 9:00 ] ].map do |from, to|
+        create_visit(on: Date.current, from: from, to: to).tap do |visit|
+          visit.start
+          visit.finish outcome: "return_needed", notes: "Needs a washer."
+        end
+      end
+      in_progress = create_visit on: Date.current, from: "9:30", to: "10:30"
+      in_progress.start
+      up_next = create_visit on: Date.current, from: "12:00", to: "14:00"
+      later = create_visit on: Date.current, from: "15:00", to: "17:00"
+      post "/session", params: { email_address: "sam@example.com", password: "password" }
+
+      get "/my-visits"
+
+      assert_equal [ up_next, in_progress, later, early_done, late_done ].map { "/my-visits/#{it.id}" },
+        css_select("#jobs li a").map { it["href"] }
+    end
   end
 
   test "today's visits and visit details use the icon status pills" do
@@ -28,10 +49,10 @@ class MyVisitsTest < ActionDispatch::IntegrationTest
 
     get "/my-visits"
 
-    assert_select "#today li span.rounded-full svg[aria-hidden=true]", 3
-    assert_select "#today li span.rounded-full.bg-emerald-100", text: "Completed, return visit needed"
-    assert_select "#today li span.rounded-full.bg-amber-100", text: /In progress/
-    assert_select "#today li span.rounded-full.bg-blue-100", text: /Scheduled/
+    assert_select "#jobs li span.rounded-full svg[aria-hidden=true]", 3
+    assert_select "#jobs li span.rounded-full.bg-emerald-100", text: "Completed, return visit needed"
+    assert_select "#jobs li span.rounded-full.bg-amber-100", text: /In progress/
+    assert_select "#jobs li span.rounded-full.bg-blue-100", text: /Scheduled/
 
     get "/my-visits/#{in_progress.id}"
 

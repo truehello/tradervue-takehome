@@ -4,7 +4,7 @@ class RolesTest < ApplicationSystemTestCase
   test "test logins switch between the three roles" do
     visit "/session/new"
 
-    { "technician" => [ "My visits" ], "office" => [ "Schedule", "Customers" ], "owner" => [ "Dashboard", "Settings" ] }.each do |role, page_names|
+    { "technician" => [ "Jobs" ], "office" => [ "Schedule", "Customers" ], "owner" => [ "Dashboard", "Settings" ] }.each do |role, page_names|
       click_button role.humanize
       assert_signed_in_as DemoLogin.find_user(role)
       assert_selector "h1", text: page_names.first
@@ -36,7 +36,7 @@ class RolesTest < ApplicationSystemTestCase
     assert_current_path "/dashboard"
     assert_selector "h1", exact_text: "You don't have access to this page"
     click_link "Go to your main screen"
-    assert_selector "h1", exact_text: "My visits"
+    assert_selector "h1", exact_text: "Jobs"
   end
 
   test "the owner browses the daily schedule and opens a finished job's history" do
