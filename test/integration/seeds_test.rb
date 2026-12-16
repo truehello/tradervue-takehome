@@ -22,6 +22,13 @@ class SeedsTest < ActionDispatch::IntegrationTest
     assert_empty users(:sam).visits.on_day(Date.tomorrow), "Sam's next day is free for the booking demo"
   end
 
+  test "has enough realistic customers to search through, each with a unique phone number from the fictional range" do
+    assert_operator Customer.count, :>=, 20
+    assert_equal Customer.count, Customer.distinct.count(:phone)
+    assert Customer.all.all? { it.phone.match?(/\A250-555-01\d\d\z/) }
+    assert_operator Customer.distinct.count(:city), :>=, 5
+  end
+
   test "loading the seeds twice adds nothing" do
     assert_no_difference -> { [ User.count, Customer.count, Job.count, Visit.count ].sum } do
       Rails.application.load_seed

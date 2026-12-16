@@ -1,6 +1,7 @@
 class BookingsController < ApplicationController
   def new
-    @job_booking = JobBooking.new(job: Job.new(customer: Customer.find_by(id: params[:customer_id])),
+    customer = Customer.find_by(id: params[:customer_id])
+    @job_booking = JobBooking.new(job: Job.new(customer: customer, address: customer&.address),
       booking: Booking.new(date: params[:date].presence || Booking.next_bookable_date))
   end
 

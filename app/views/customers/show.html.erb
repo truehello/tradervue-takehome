@@ -5,7 +5,8 @@
       <%= avatar @customer %>
       <div>
         <h1 class="page-title"><%= @customer.name %></h1>
-        <p class="mt-1 text-slate-600"><%= @customer.phone %></p>
+        <p class="mt-1 text-slate-600"><%= @customer.address %></p>
+        <p class="text-slate-600"><%= @customer.phone %></p>
       </div>
     </div>
     <%= link_to "Edit details", edit_customer_path(@customer), class: "button" %>

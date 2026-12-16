@@ -96,6 +96,20 @@ class OfficeBookingTest < ApplicationSystemTestCase
     assert_selector "#visits li", text: "1:00 p.m. to 3:00 p.m."
   end
 
+  test "choosing a customer fills in their address, but never replaces one that was typed" do
+    sign_in_as "office"
+    click_link "Book job"
+
+    select "Ana Demo", from: "Customer"
+    assert_field "Service address", with: "12 Example Street, Victoria, BC"
+    select "Ben Sample", from: "Customer"
+    assert_field "Service address", with: "34 Sample Avenue, Saanich, BC"
+
+    fill_in "Service address", with: "77 Rental Road, Langford, BC"
+    select "Ana Demo", from: "Customer"
+    assert_field "Service address", with: "77 Rental Road, Langford, BC"
+  end
+
   test "choosing a start time suggests two hours, then keeps the chosen length" do
     open_booking_form "Leaking kitchen tap"
 
@@ -133,12 +147,15 @@ class OfficeBookingTest < ApplicationSystemTestCase
     open_page "Customers"
     find_link("Add customer").send_keys :enter
     assert_selector "h1", exact_text: "Add customer"
-    find_field("Name").send_keys "Cleo Test", :tab, "250-555-0199", :enter
+    find_field("First name").send_keys "Cleo", :tab, "Test", :tab, "250-555-0199", :tab, "5 Test Road", :tab, "Sidney", :tab
+    assert_select "Province", selected: "British Columbia"
+    page.active_element.send_keys :tab, :tab, :enter
 
     assert_selector "h1", exact_text: "Cleo Test"
     find_link("Book job").send_keys :enter
     assert_select "Customer", selected: "Cleo Test"
-    find_field("Service address").send_keys "5 Test Road", :tab, "Blocked drain", :tab, "Slow sink", :tab
+    assert_field "Service address", with: "5 Test Road, Sidney, BC"
+    find_field("Service", exact: true).send_keys "Blocked drain", :tab, "Slow sink", :tab
     assert_equal "schedule_later", page.active_element[:id]
     page.active_element.send_keys :space, :tab
     assert_equal "Cancel", page.active_element.text

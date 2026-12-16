@@ -4,8 +4,8 @@ class CustomersAndJobsTest < ActionDispatch::IntegrationTest
   setup { post "/session", params: { email_address: "nora@example.com", password: "password" } }
 
   test "the office adds a customer and a job" do
-    post "/customers", params: { customer: { name: " Cleo Test ", phone: "250-555-0199" } }
-    customer = Customer.find_by!(name: "Cleo Test")
+    post "/customers", params: { customer: { first_name: " Cleo ", last_name: "Test", phone: "250-555-0199", street: "5 Test Road", city: "Sidney", province: "BC" } }
+    customer = Customer.find_by!(last_name: "Test")
     assert_redirected_to "/customers/#{customer.id}"
 
     post "/bookings", params: { schedule_later: "1",
@@ -22,29 +22,31 @@ class CustomersAndJobsTest < ActionDispatch::IntegrationTest
     get "/customers/new", params: { for: "booking" }
     assert_select "form input[name=for][value=booking]"
 
-    post "/customers", params: { for: "booking", customer: { name: "", phone: "" } }
+    post "/customers", params: { for: "booking", customer: { first_name: "", last_name: "", phone: "", street: "", city: "", province: "" } }
     assert_select "form input[name=for][value=booking]"
-    post "/customers", params: { for: "booking", customer: { name: "Cleo Test", phone: "250-555-0199" } }
+    post "/customers", params: { for: "booking", customer: { first_name: "Cleo", last_name: "Test", phone: "250-555-0199", street: "5 Test Road", city: "Sidney", province: "BC" } }
 
-    customer = Customer.find_by!(name: "Cleo Test")
+    customer = Customer.find_by!(last_name: "Test")
     assert_redirected_to "/bookings/new?customer_id=#{customer.id}"
     follow_redirect!
     assert_select "select[name='job[customer_id]'] option[selected]", "Cleo Test"
   end
 
   test "the return address after adding a customer can't be set to another site" do
-    post "/customers", params: { for: "https://example.com", customer: { name: "Cleo Test", phone: "250-555-0199" } }
+    post "/customers", params: { for: "https://example.com", customer: { first_name: "Cleo", last_name: "Test", phone: "250-555-0199", street: "5 Test Road", city: "Sidney", province: "BC" } }
 
-    assert_redirected_to "/customers/#{Customer.find_by!(name: "Cleo Test").id}"
+    assert_redirected_to "/customers/#{Customer.find_by!(last_name: "Test").id}"
   end
 
   test "missing details are explained beside the form" do
     assert_no_difference -> { Customer.count } do
-      post "/customers", params: { customer: { name: "", phone: "" } }
+      post "/customers", params: { customer: { first_name: "", last_name: "", phone: "", street: "", city: "", province: "" } }
     end
     assert_response :unprocessable_entity
-    assert_select "[role=alert] li", "Name can't be blank"
-    assert_select "[role=alert] li", "Phone can't be blank"
+    [ "First name", "Last name", "Phone", "Street", "City" ].each do |field|
+      assert_select "[role=alert] li", "#{field} can't be blank"
+    end
+    assert_select "[role=alert] li", "Province must be chosen from the list"
 
     assert_no_difference -> { Job.count } do
       post "/bookings", params: { schedule_later: "1", job: { customer_id: "", title: "", address: "", description: "" } }
@@ -92,21 +94,25 @@ class CustomersAndJobsTest < ActionDispatch::IntegrationTest
     assert_select "main li", 0
   end
 
-  test "the customer list shows each person's latest service address, and finds people by address" do
-    customers(:ana).jobs.create!(title: "Drain", address: "9 Newest Road", created_at: 1.day.from_now)
-
+  test "customer pages show the full name and address" do
     get "/customers"
-    assert_select "main li", /Ana Demo.*9 Newest Road/m
+    assert_select "main li", /Ana Demo\s+12 Example Street, Victoria, BC\s+250-555-0101/
 
-    # An older job's address still finds the customer.
-    get "/customers", params: { query: "12 example" }
-    assert_select "main li", 1
-    assert_select "main li", /Ana Demo/
+    get "/customers/#{customers(:ana).id}"
+    assert_select "h1", "Ana Demo"
+    assert_select "main", /12 Example Street, Victoria, BC/
+  end
+
+  test "moving a customer leaves the address on their earlier jobs alone" do
+    patch "/customers/#{customers(:ana).id}", params: { customer: { street: "1 New Street", city: "Colwood" } }
+
+    assert_equal "1 New Street, Colwood, BC", customers(:ana).reload.address
+    assert_equal "12 Example Street, Victoria", jobs(:tap).reload.address
   end
 
   test "customer details stay out of request logs" do
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
-    private_details = { "customer" => { "name" => "Ana", "phone" => "250" },
+    private_details = { "customer" => { "first_name" => "Ana", "last_name" => "Demo", "phone" => "250", "street" => "12 Example", "city" => "Victoria" },
       "job" => { "address" => "12 Example", "description" => "Side door", "title" => "Tap" },
       "visit" => { "notes" => "Gate code" }, "closure" => { "reason" => "Moved away" }, "query" => "Ana" }
 

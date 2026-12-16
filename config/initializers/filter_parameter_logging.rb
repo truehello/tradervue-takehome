@@ -6,5 +6,5 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
   # Customer details and free-text notes.
-  /\Acustomer\.name\z/, :phone, :address, :title, :description, :notes, :reason, :query
+  :first_name, :last_name, :phone, :street, :city, :address, :title, :description, :notes, :reason, :query
 ]

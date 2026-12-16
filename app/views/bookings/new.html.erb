@@ -11,14 +11,15 @@
       <%= render "shared/errors", record: @job_booking %>
 
       <%= fields :job, model: @job_booking.job do |job_form| %>
-        <div class="card space-y-5">
+        <div class="card space-y-5" data-controller="customer-address">
           <div>
             <div class="flex items-center justify-between gap-3">
               <%= job_form.label :customer_id, "Customer", class: "label" %>
               <%= link_to "Add customer", new_customer_path(for: "booking"), class: "link text-sm" %>
             </div>
-            <%= job_form.collection_select :customer_id, Customer.order(:name, :id), :id, :name,
-              { prompt: "Choose a customer" }, required: true, class: "field" %>
+            <%= job_form.select :customer_id, Customer.by_name.map { [ it.name, it.id, { data: { address: it.address } } ] },
+              { prompt: "Choose a customer" }, required: true, class: "field",
+              data: { customer_address_target: "customer", action: "customer-address#suggest" } %>
           </div>
 
           <%= render "jobs/fields", form: job_form %>

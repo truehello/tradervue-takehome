@@ -15,11 +15,13 @@
       <% @customers.each do |customer| %>
         <li class="row">
           <%= avatar customer %>
-          <div class="min-w-0 grow">
-            <%= link_to customer.name, customer, class: "row-link" %>
-            <p class="mt-0.5 text-sm text-slate-600"><%= customer.latest_address || "No jobs yet" %></p>
+          <div class="min-w-0 grow sm:flex sm:items-center sm:justify-between sm:gap-4">
+            <div>
+              <%= link_to customer.name, customer, class: "row-link" %>
+              <p class="mt-0.5 text-sm text-slate-600"><%= customer.address %></p>
+            </div>
+            <p class="mt-0.5 shrink-0 text-sm sm:mt-0"><%= customer.phone %></p>
           </div>
-          <p class="shrink-0 text-sm"><%= customer.phone %></p>
           <%= icon "right", "size-4 text-slate-600" %>
         </li>
       <% end %>

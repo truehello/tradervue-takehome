@@ -90,6 +90,7 @@ class JobBookingTest < ActionDispatch::IntegrationTest
     get "/customers/#{customers(:ben).id}"
     get css_select("main a").find { it.text.strip == "Book job" }["href"]
     assert_select "select[name='job[customer_id]'] option[selected]", "Ben Sample"
+    assert_select "input[name='job[address]'][value=?]", "34 Sample Avenue, Saanich, BC"
   end
 
   private

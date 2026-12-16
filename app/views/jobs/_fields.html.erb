@@ -1,7 +1,7 @@
 <%# What the job is. Used by the Book job page and the Edit job page. %>
 <div>
   <%= form.label :address, "Service address", class: "label" %>
-  <%= form.text_field :address, required: true, maxlength: 200, class: "field" %>
+  <%= form.text_field :address, required: true, maxlength: 200, class: "field", data: { customer_address_target: "address" } %>
 </div>
 
 <div>

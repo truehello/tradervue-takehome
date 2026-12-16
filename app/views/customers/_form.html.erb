@@ -1,16 +1,37 @@
-<%= form_with model: customer, class: "mt-6 space-y-5" do |form| %>
+<%# Autocomplete is off so the browser doesn't offer the office worker's own details. %>
+<%= form_with model: customer, class: "mt-6 space-y-5", autocomplete: "off" do |form| %>
   <%= render "shared/errors", record: customer %>
   <%= hidden_field_tag :for, "booking", id: nil if booking_a_job? %>
 
-  <div class="card space-y-5">
+  <div class="card grid gap-5 sm:grid-cols-2">
     <div>
-      <%= form.label :name, class: "label" %>
-      <%= form.text_field :name, required: true, maxlength: 100, class: "field" %>
+      <%= form.label :first_name, class: "label" %>
+      <%= form.text_field :first_name, required: true, maxlength: 50, class: "field" %>
     </div>
 
     <div>
+      <%= form.label :last_name, class: "label" %>
+      <%= form.text_field :last_name, required: true, maxlength: 50, class: "field" %>
+    </div>
+
+    <div class="sm:col-span-2">
       <%= form.label :phone, class: "label" %>
       <%= form.telephone_field :phone, required: true, maxlength: 30, class: "field" %>
+    </div>
+
+    <div class="sm:col-span-2">
+      <%= form.label :street, class: "label" %>
+      <%= form.text_field :street, required: true, maxlength: 120, placeholder: "e.g. 1420 Alder Street", class: "field" %>
+    </div>
+
+    <div>
+      <%= form.label :city, class: "label" %>
+      <%= form.text_field :city, required: true, maxlength: 60, class: "field" %>
+    </div>
+
+    <div>
+      <%= form.label :province, class: "label" %>
+      <%= form.select :province, Customer::PROVINCES.invert.to_a, {}, required: true, class: "field" %>
     </div>
   </div>
 

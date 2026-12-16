@@ -1,7 +1,15 @@
 ana:
-  name: Ana Demo
+  first_name: Ana
+  last_name: Demo
   phone: 250-555-0101
+  street: 12 Example Street
+  city: Victoria
+  province: BC
 
 ben:
-  name: Ben Sample
+  first_name: Ben
+  last_name: Sample
   phone: 250-555-0102
+  street: 34 Sample Avenue
+  city: Saanich
+  province: BC

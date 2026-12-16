@@ -33,6 +33,14 @@ The user agreed to a single **Book job** page, so the office can do everything d
 - **Start and end times** replace start and length on every booking form. Choosing a start suggests an end two hours later. Changing the start afterwards keeps the visit the same length.
 - **Add customer** opens the customer form, then returns with the new customer chosen. Anything already typed on the Book job page is lost, so the customer is the first question.
 
+### Customer names and addresses
+
+The user asked for more detailed customer records: first name, last name, street, city, and province, plus the phone number. They decided against a postal code. All of these are required. Province is a list that starts on British Columbia.
+
+- **A job keeps its own service address.** Book job fills it in from the customer, and the office can change it, for example when a landlord calls about a rental. If a customer moves, their earlier jobs keep the address where the work was done.
+- **Search** looks in the full name, phone number, the customer’s address, and the addresses of their jobs.
+- **Demo customers** are 24 invented people with made-up street names in towns around Victoria. The street names weren’t checked against a map. Phone numbers come from the 555-0100 to 555-0199 range reserved for fiction.
+
 ### How the booking rules are enforced
 
 - **Overlaps.** [`visits_no_technician_overlap`](../db/migrate/20261216080100_create_visits.rb) is a PostgreSQL exclusion constraint on each technician's time window. Canceled visits are left out of it. If two people save at the same moment, the database accepts one and the other sees "Sam is already booked during that time." A test races two bookings on separate connections ten times.
@@ -76,8 +84,6 @@ Claude Code chose these while working unattended. Change any that don't fit.
 
 The user supplied four screenshots of a design called Fieldwork (sign-in, schedule, booking, and customers) and asked for the app to match. The app now uses that name, logo, and style on every screen, including the technician and owner pages the screenshots didn’t cover. Shared colours and controls are in [`application.css`](../app/assets/tailwind/application.css). Icons and status colours are in [`application_helper.rb`](../app/helpers/application_helper.rb).
 
-Customer lists show the address of the person’s latest job, because addresses belong to jobs. Searching finds any of their job addresses.
-
 The screenshots also show these features, which aren’t built because they change how the app works:
 
 - An "En route" status for visits.
@@ -103,7 +109,7 @@ Claude Code made two smaller choices to review. The reason is free text of up to
 
 ## How we’ll protect customer details
 
-- **Collect and display what each role needs.** The proposed first version keeps name, phone number, service address, and work notes as needed. Office staff get the contact details they need for calls. Technicians get the address and work instructions for assigned visits. The owner dashboard shows progress and exceptions, with customer phone numbers kept in the office view.
+- **Collect and display what each role needs.** The proposed first version keeps name, phone number, home address, service address, and work notes as needed. Office staff get the contact details they need for calls. Technicians get the address and work instructions for assigned visits. The owner dashboard shows progress and exceptions, with customer phone numbers kept in the office view.
 - **Check access on the server.** Require sign-in and enforce the role and visit assignment on every request that reads or changes a record, including direct links and Turbo requests. Serve the hosted demo over HTTPS. [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request) · [Rails security guide](https://guides.rubyonrails.org/security.html#session-hijacking)
 - **Keep customer data out of shared materials.** Use fictional customer details in seed data, screenshots, and AI sessions. Filter customer contact fields, addresses, and free-text job notes from request logs. Keep deployment credentials out of the repository. [Rails log filtering](https://guides.rubyonrails.org/security.html#logging) · [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude)
 
