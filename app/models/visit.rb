@@ -62,9 +62,10 @@ class Visit < ApplicationRecord
     end
   end
 
-  def cancel
+  def cancel(expected_version: lock_version)
     change_status do
       next refuse("This visit can't be canceled because it's #{status.humanize.downcase}.") unless scheduled?
+      next refuse("Review the current appointment before canceling. It may have changed since you opened this page.") unless expected_version == lock_version
 
       update(status: "canceled", canceled_at: Time.current) && job.update_completion
     end

@@ -69,6 +69,35 @@ class OfficeBookingTest < ApplicationSystemTestCase
     assert_link "Book visit"
   end
 
+  test "canceling from an old page asks the office to confirm the current appointment" do
+    create_visit
+    coworker = User.create!(name: "Theo", email_address: "theo@example.com", role: :office, password: "password")
+    job_path = "/jobs/#{jobs(:tap).id}"
+    sign_in_as "office"
+    visit job_path
+    assert_selector "#visits li", text: "10:00 a.m. to 12:00 p.m."
+
+    using_session("second office worker") do
+      sign_in coworker
+      assert_signed_in_as coworker
+      visit job_path
+      visit find_link("Reschedule")[:href]
+      assert_selector "h1", exact_text: "Reschedule visit"
+      select "Priya", from: "Technician"
+      select "2:00 p.m.", from: "Start time"
+      click_button "Save visit"
+      assert_selector "#visits li", text: /2:00 p\.m\. to 4:00 p\.m\..*Priya/m
+    end
+
+    accept_confirm { click_button "Cancel visit" }
+
+    assert_selector "[role=alert]", text: "Review the current appointment before canceling."
+    assert_selector "#visits li", text: /2:00 p\.m\. to 4:00 p\.m\..*Priya.*Scheduled/m
+    accept_confirm(/Cancel Priya's visit.*2:00 p\.m\. to 4:00 p\.m\./) { click_button "Cancel visit" }
+
+    assert_selector "#visits li", text: "Canceled"
+  end
+
   test "closes a job the customer no longer wants, once a reason is given" do
     sign_in_as "office"
     visit "/jobs/#{jobs(:tap).id}"

@@ -24,7 +24,8 @@
             <div class="mt-4 flex flex-wrap gap-3">
               <%= link_to "Reschedule", edit_visit_path(visit), class: "button" %>
               <%= button_to "Cancel visit", visit_cancellation_path(visit), class: "button",
-                form: { data: { turbo_confirm: "Cancel #{visit.technician.name}'s visit on #{long_date(visit.starts_at)}?" } } %>
+                params: { version: visit.lock_version },
+                form: { data: { turbo_confirm: "Cancel #{visit.technician.name}'s visit on #{long_date(visit.starts_at)} from #{window(visit)}?" } } %>
             </div>
           <% end %>
         </li>

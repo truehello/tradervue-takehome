@@ -116,6 +116,8 @@ Starting a visit checks the signed-in technician against the assignment again wh
 
 The office cancels a scheduled visit. Keep the original appointment and its canceled status in the job history, free the technician’s reserved window, and remove the visit from the active schedule. Keeping the record shows what was originally booked. When work remains and there’s no other visit scheduled or in progress, the job returns to the office queue. If another visit is already arranged, keep it on the schedule. The office calls the customer to confirm the change when needed.
 
+The cancellation confirmation shows the technician, date, and time window. The server checks the version from the confirmation against the locked visit. If the appointment changed, the office sees the current appointment and must confirm again.
+
 ## When a customer abandons a repair
 
 The office closes the job and must give a reason, such as "Customer hired someone else." The user chose this so an abandoned job doesn’t stay in the office queue forever. The job leaves the queue and the owner’s list of jobs waiting for a return. Its visits, notes, and reason are kept, and the office and owner can both read the reason.

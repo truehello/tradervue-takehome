@@ -107,7 +107,7 @@ class BookingTest < ActionDispatch::IntegrationTest
 
     reschedule visit, start_time: "14:00"
     assert_response :conflict
-    post "/visits/#{visit.id}/cancellation"
+    post "/visits/#{visit.id}/cancellation", params: { version: visit.lock_version }
     follow_redirect!
     assert_select "[role=alert]", /can't be canceled because it's in progress/
     assert visit.reload.in_progress?
@@ -116,7 +116,7 @@ class BookingTest < ActionDispatch::IntegrationTest
   test "canceling keeps the visit in the job's history and returns the job to the queue" do
     visit = create_visit
 
-    post "/visits/#{visit.id}/cancellation"
+    post "/visits/#{visit.id}/cancellation", params: { version: visit.lock_version }
 
     assert_redirected_to "/jobs/#{@job.id}"
     follow_redirect!
@@ -125,6 +125,18 @@ class BookingTest < ActionDispatch::IntegrationTest
     get "/schedule", params: { date: Date.tomorrow }
     assert_select "#queue li", /Leaking kitchen tap/
     assert_select "#day-board li", 0
+  end
+
+  test "canceling requires a valid version from the confirmation form" do
+    visit = create_visit
+
+    [ {}, { version: "invalid" } ].each do |form|
+      post "/visits/#{visit.id}/cancellation", params: form
+      follow_redirect!
+
+      assert_select "[role=alert]", /Review the current appointment before canceling/
+      assert visit.reload.scheduled?
+    end
   end
 
   test "the queue shows why a return visit is needed" do

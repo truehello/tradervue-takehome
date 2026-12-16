@@ -85,3 +85,4 @@
 - Scope and gaps. The request started in voice mode and the review finished in text. The transcript includes the available voice handoff and excludes tool calls, tool output, and system-provided context. Local source links are relative.
 - Follow-up direction. The user deferred both demo-data findings and chose three separate changes in review order. The owner change also needs the technician schedule directly below the dashboard stats.
 - First change. The visit start now checks assignment under the existing lock. The new regression went from failing to passing. The full suite still reports the known seed chronology failure. The conversation pauses for review before stale cancellations.
+- Second change. The office now confirms the current version of a visit before canceling. The two-browser test had an initial navigation failure in setup. After using the reschedule link's address directly, the test exposed the stale cancellation and passed with the fix.
