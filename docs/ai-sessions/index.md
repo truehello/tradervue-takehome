@@ -67,5 +67,6 @@
 - Sticking point. One check that was meant to prove the permission tests work hadn't actually disabled the rule. Claude Code noticed and redid it.
 - Abandoned jobs. Asked whether the office should be able to close an abandoned job with a reason, the user said yes.
 - Sticking point. The first race test between booking and closing a job still passed with the safety check removed, because closing always won. Varying the head start fixed the test.
+- Usability. The user was happy with the basic functionality and moved on to usability. They asked to hide the health check button and take people straight to their main screen after sign-in.
 - Open question. The user hasn't answered the interview question about why checking for overlaps first in Rails isn't enough.
-- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary of the job-closing change. "Tool loaded." appears as a user message but looks like it came from the tool. A local folder path is marked `[redacted]`.
+- Scope and gaps. The transcript excludes tool calls, tool output, and system-provided context. It stops before the assistant's final summary of the sign-in landing change. "Tool loaded." appears as a user message but looks like it came from the tool. A local folder path is marked `[redacted]`.

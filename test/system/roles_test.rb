@@ -7,9 +7,8 @@ class RolesTest < ApplicationSystemTestCase
     { "technician" => [ "My visits" ], "office" => [ "Schedule", "Customers" ], "owner" => [ "Dashboard" ] }.each do |role, page_names|
       click_button "Sign in as #{role}"
       assert_text "(#{role})"
-      within("nav") { assert_equal [ "Home", *page_names ], all("a").map(&:text) }
-      click_link page_names.first
       assert_selector "h1", text: page_names.first
+      within("nav") { assert_equal page_names, all("a").map(&:text) }
 
       click_button "Sign out"
       assert_current_path "/session/new"
@@ -23,8 +22,8 @@ class RolesTest < ApplicationSystemTestCase
 
     assert_current_path "/dashboard"
     assert_selector "h1", exact_text: "You don't have access to this page"
-    click_link "Go to the homepage"
-    assert_selector "h1", exact_text: "Service Job Tracker"
+    click_link "Go to your main screen"
+    assert_selector "h1", exact_text: "My visits"
   end
 
   test "adding a role to the form before submitting it doesn't change the role" do

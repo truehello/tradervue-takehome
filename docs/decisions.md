@@ -61,6 +61,8 @@ Claude Code chose these while working unattended. Change any that don't fit.
 - **Ten sign-in attempts per IP address in three minutes.** Successful sign-ins count too. People in one office may share an address, so they share the limit. An attacker using many addresses isn't stopped by this.
 - **Test logins.** The sign-in page has one button each for a fictional office worker, technician, and owner, so a demo can switch roles without typing. They need no password, so they're on in development and tests only. Production needs `DEMO_LOGINS=true`, and anyone who can open the site could then sign in as any of the three.
 
+- **Straight to work after signing in.** The office lands on the schedule, a technician on their visits, and the owner on the dashboard. There is no separate homepage, so `/` sends each person to that same screen. Someone who opened a particular page first still goes to that page. The user asked to hide the health check button for now. `/up` still answers, because Render uses it to check the app.
+
 ## Where permissions live
 
 [`app/policies/access_policy.rb`](../app/policies/access_policy.rb) lists every page each role can open. Rails checks it before each action, and anything not listed is refused. The role comes from the user's database row on every request, so a role sent in a form, address, or cookie is ignored, and a role change applies on the next click. Links are hidden when a role can't use them, but the server check is what protects the page.

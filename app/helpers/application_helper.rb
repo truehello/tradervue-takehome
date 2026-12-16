@@ -6,7 +6,7 @@ module ApplicationHelper
     "canceled" => "border-slate-300 bg-slate-100 text-slate-700"
   }.freeze
 
-  # The pages in the menu that this person's role can open.
+  # The pages in the menu that this person's role can open. The first is where they land after signing in.
   def menu_pages
     [
       [ "Schedule", schedule_path, "schedules", "show" ],

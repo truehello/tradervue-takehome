@@ -1,7 +1,7 @@
 <header class="border-b border-slate-200">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-slate-700 sm:px-6">
     <nav aria-label="Main" class="flex flex-wrap gap-4">
-      <% [ [ "Home", root_path ], *menu_pages ].each do |label, path| %>
+      <% menu_pages.each do |label, path| %>
         <%= link_to label, path, class: "link", aria: { current: ("page" if current_page?(path)) } %>
       <% end %>
     </nav>

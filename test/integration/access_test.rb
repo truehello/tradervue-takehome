@@ -67,10 +67,21 @@ class AccessTest < ActionDispatch::IntegrationTest
   test "each role only sees links to its own pages" do
     { nora: %w[ /schedule /customers ], sam: %w[ /my-visits ], grace: %w[ /dashboard ] }.each do |person, paths|
       sign_in person
-      get "/"
+      get paths.first
 
-      assert_equal [ "/", *paths ], css_select("nav a").map { it["href"] }
-      assert_select "main a[href=?]", paths.first
+      assert_equal paths, css_select("nav a").map { it["href"] }
+    end
+  end
+
+  test "signing in leads each role straight to its main screen" do
+    { nora: "/schedule", sam: "/my-visits", grace: "/dashboard" }.each do |person, path|
+      sign_in person
+      follow_redirect!
+      assert_redirected_to path
+
+      follow_redirect!
+      assert_response :ok
+      assert_select "a, button", text: /health check/i, count: 0
     end
   end
 

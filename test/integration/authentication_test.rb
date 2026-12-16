@@ -18,7 +18,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     cookie = session_cookie_header
     assert_match(/httponly/i, cookie)
     assert_match(/samesite=lax/i, cookie)
-    get "/"
+    get "/my-visits"
     assert_response :ok
   end
 
@@ -63,7 +63,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   test "a copied cookie stops working after sign-out" do
     sign_in
     copied_cookie = cookies[:session_id]
-    get "/"
+    get "/my-visits"
     assert_response :ok
 
     delete "/session"
@@ -71,7 +71,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_empty @sam.sessions
 
     cookies[:session_id] = copied_cookie
-    get "/"
+    get "/my-visits"
     assert_redirected_to "/session/new"
   end
 
@@ -82,18 +82,18 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
 
     delete "/session"
 
-    phone.get "/"
+    phone.get "/my-visits"
     phone.assert_response :ok
   end
 
   test "a session ends 12 hours after sign-in, even if it is in use" do
     sign_in
     travel 11.hours + 59.minutes
-    get "/"
+    get "/my-visits"
     assert_response :ok
 
     travel 2.minutes
-    get "/"
+    get "/my-visits"
     assert_redirected_to "/session/new"
   end
 
@@ -101,7 +101,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     sign_in
     @sam.sessions.update_all(created_at: 12.hours.ago - 1.second)
 
-    get "/"
+    get "/my-visits"
 
     assert_redirected_to "/session/new"
   end
@@ -117,7 +117,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
   end
 
   test "signing in starts a fresh Rails session" do
-    get "/"
+    get "/my-visits"
     before = session.id.to_s
     assert_predicate before, :present?
 
@@ -130,7 +130,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     sign_in
     cookies[:session_id] = "#{cookies[:session_id]}x"
 
-    get "/"
+    get "/my-visits"
 
     assert_redirected_to "/session/new"
   end
@@ -140,7 +140,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_equal "no-store", response.headers["cache-control"]
 
     sign_in
-    get "/"
+    get "/my-visits"
     assert_equal "no-store", response.headers["cache-control"]
   end
 
@@ -168,7 +168,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
         delete "/session"
       end
       assert_response :unprocessable_entity
-      get "/"
+      get "/my-visits"
       assert_response :ok
     end
   end

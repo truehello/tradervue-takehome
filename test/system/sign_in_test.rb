@@ -12,7 +12,7 @@ class SignInTest < ApplicationSystemTestCase
     page.active_element.send_keys "password", :enter
 
     assert_text "Signed in as sam@example.com"
-    assert_current_path "/"
+    assert_current_path "/my-visits"
   end
 
   test "a wrong password shows an error and keeps the email" do
