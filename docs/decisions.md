@@ -8,6 +8,8 @@ Build for one home-service company in Victoria, BC, with fictional data for eigh
 
 The first version covers office scheduling, a technician’s phone view, and an owner-only dashboard. Confirm bookings and changes by phone. Automated customer emails or texts when a job changes status are a stretch goal.
 
+The first runnable slice is a homepage and a Rails liveness endpoint. It uses Ruby 3.4.13, Rails 8.1.4.1, Hotwire via import maps, Tailwind, and Minitest. Development, test, and GitHub Actions all use PostgreSQL 18. The liveness endpoint returns a fixed response with an empty HTML body.
+
 ## Jobs, visits, and booking
 
 - **A job can have multiple visits.** Each visit has one technician, one reserved time window, and its own progress and notes. We considered one visit per job. If Sam needs a part and comes back tomorrow, keeping both visits on the same job preserves the history of one repair.
@@ -39,7 +41,7 @@ The office cancels a scheduled visit. Keep the original appointment and its canc
 | Topic | Current direction and trade-off |
 | --- | --- |
 | Closing time | For planning, treat 7 p.m. as the latest scheduled end. A one-hour visit can start at 6 p.m. A 6:30–7:30 p.m. visit depends on whether 7 p.m. is the end of the service day or the cutoff for starts. |
-| Database and hosting | Prefer Render Postgres. Its exclusion constraint expresses the overlap rule directly for each technician’s time ranges. SQLite can enforce the same half-hour schedule with unique slots reserved in a transaction. On a Render disk, that setup is limited to a single service instance. Hosting is still open. [PostgreSQL range constraints](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-CONSTRAINT) · [SQLite uniqueness](https://www.sqlite.org/lang_createtable.html#unique_constraints) · [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [Render disk limits](https://render.com/docs/disks#disk-limitations-and-considerations) |
+| Database and hosting | Use PostgreSQL 18 during development and testing. Its exclusion constraint expresses the overlap rule directly for each technician’s time ranges. We considered SQLite, where unique half-hour slots reserved in a transaction can enforce the same rule. On a Render disk, that setup is limited to a single service instance. Render Postgres remains the hosting preference. [PostgreSQL range constraints](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-CONSTRAINT) · [SQLite uniqueness](https://www.sqlite.org/lang_createtable.html#unique_constraints) · [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [Render disk limits](https://render.com/docs/disks#disk-limitations-and-considerations) |
 | Cancellation and contact details | A visit cancellation preserves the job. Decide separately how the office closes a job when a customer abandons the repair entirely. Revisit technician access to customer phone numbers if field staff need to call directly. |
 | Customer updates | Keep phone confirmation in the first version. Revisit automated email or text status updates after the core workflow is working. |
 

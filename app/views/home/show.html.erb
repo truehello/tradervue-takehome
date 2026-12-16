@@ -1,0 +1,23 @@
+<main class="mx-auto max-w-2xl px-6 py-16">
+  <h1 class="text-4xl font-semibold tracking-tight text-slate-950">Service Job Tracker</h1>
+  <p class="mt-4 text-lg leading-7 text-slate-700">
+    Schedule service visits and track jobs through completion.
+  </p>
+
+  <div class="mt-8" data-controller="disclosure">
+    <button type="button"
+            class="rounded-md border border-slate-400 px-3 py-2 font-medium text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
+            aria-expanded="false"
+            aria-controls="health-check-details"
+            data-disclosure-target="button"
+            data-action="disclosure#toggle">
+      Health check details
+    </button>
+
+    <div id="health-check-details" class="mt-3 text-slate-700" data-disclosure-target="panel" hidden>
+      <p>The health check shows whether Rails is responding.</p>
+      <%= link_to "Open health check", rails_health_check_path,
+        class: "mt-2 inline-block font-medium text-slate-900 underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900" %>
+    </div>
+  </div>
+</main>

@@ -21,6 +21,7 @@
 - Scheduling and access. The user chose one Victoria company, an owner-only dashboard, technician access by assignment, an unassigned queue, and booking hours and durations. They asked to compare PostgreSQL with SQLite for overlap prevention before settling on a database.
 - Booking decision. The user confirmed that the office assigns a technician before confirming a visit window with the customer.
 - Review checkpoint. The user asked for a decision file with alternatives, cancellation, customer data protection, and a five-minute demo, then paused to review the plan.
+- First implementation. The user asked for a Rails homepage, a request test for a data-free health check, PostgreSQL parity across environments, and proof of startup from a fresh checkout.
 - Scope and gaps. The transcript starts with the requested opening message. It excludes the earlier attempt, tool calls and output, and system-provided context. Local attachment paths are marked `[redacted]`. Links to files in the project use relative paths.
 
 ### 2026-12-15 · 02 · Claude Code

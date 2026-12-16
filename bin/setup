@@ -1,0 +1,24 @@
+#!/usr/bin/env ruby
+require "fileutils"
+
+APP_ROOT = File.expand_path("..", __dir__)
+
+def system!(*args)
+  system(*args, exception: true)
+end
+
+FileUtils.chdir APP_ROOT do
+  puts "== Installing dependencies =="
+  system("bundle check") || system!("bundle install")
+
+  puts "\n== Preparing database =="
+  system!("bin/rails", "db:prepare")
+
+  puts "\n== Building stylesheet =="
+  system!("bin/rails", "tailwindcss:build")
+
+  unless ARGV.include?("--skip-server")
+    STDOUT.flush
+    exec "bin/rails", "server"
+  end
+end
